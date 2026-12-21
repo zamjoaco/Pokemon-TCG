@@ -1,0 +1,21 @@
+name: Decisión de diseño
+description: Proponer o cambiar una decisión (termina en un ADR)
+title: "Decisión: "
+labels: ["decision"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Opciones y consecuencias
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta

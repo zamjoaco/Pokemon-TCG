@@ -12,14 +12,20 @@ updated: 2026-12-21
 - Decisiones de alcance y stack con el equipo.
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
+- Dirección visual "Grading slab" elegida y maquetas de las seis pantallas clave en `design/mockups/` (ver [ADR-014](decisions/014-direccion-visual-grading-slab.md) y `DESIGN.md`).
+- Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
+
+- Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
+
 ## En revisión
+- La dirección visual "Grading slab" fue rechazada (ADR-014): el frontend se rediseña de cero antes de construir la UI. No bloquea el backend.
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
 2. Commit inicial en `main`, crear `develop`, subir al repositorio remoto (cuando lo pidan).
-3. Configurar el repo profesional (protección de ramas, plantillas, CODEOWNERS, labels, Project de GitHub).
+3. Crear en GitHub los milestones, labels, plantillas de issue, el Project y los issues del Sprint 0 y 1 (falta el permiso `project` de `gh`).
 4. Mockups visuales: lobby, tablero, Deck Builder, tienda, apertura de sobres, panel admin.
 5. Sprint 0 (ver [roadmap](roadmap.md)).
 
