@@ -1,0 +1,27 @@
+name: Tarea técnica
+description: Trabajo necesario sin valor visible por sí solo: infra, refactor, spike (TT-XX-YY)
+title: "TT-XX-YY · "
+labels: ["tarea-tecnica"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Objetivo
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Criterios de cierre
+      description: Qué se tiene que poder demostrar al terminar
+    validations:
+      required: true
+  - type: dropdown
+    id: points
+    attributes:
+      label: Puntos
+      options: ["1", "2", "3", "5", "8"]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notas y dependencias

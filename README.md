@@ -14,6 +14,8 @@ Versión digital del Juego de Cartas Coleccionables Pokémon para dos jugadores,
 | [`docs/architecture.md`](docs/architecture.md) | Componentes, módulos, modelo de datos y flujos principales |
 | [`docs/requirements-traceability.md`](docs/requirements-traceability.md) | Matriz de requisitos (RF/RNF del documento base y extras) |
 | [`docs/decisions/`](docs/decisions/) | Decisiones de diseño (ADR) |
+| [`docs/proceso/scrum.md`](docs/proceso/scrum.md) | Cómo trabajamos: roles, sprints, DoR/DoD, tablero |
+| [`docs/backlog/`](docs/backlog/README.md) | Épicas, historias y plan de los primeros sprints |
 | [`docs/roadmap.md`](docs/roadmap.md) | Fases, sprints y camino a la versión 1.0 |
 | [`docs/status.md`](docs/status.md) | Estado actual y próximos pasos |
 | [`docs/handoff.md`](docs/handoff.md) | Guía de arranque para quien se suma al proyecto |

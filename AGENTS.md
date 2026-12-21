@@ -53,6 +53,16 @@ Modules talk through public interfaces or application events only. No cross-modu
 - Frontend: `npm ci && npm run lint && npm test` inside `frontend/`.
 - Coverage gates: >= 80% global, >= 90% on `RuleValidator`, `DamageCalculator`, `StatusEffectManager`.
 
+## Skills and tooling (use if installed; say so if missing)
+- `ponytail`: simplest change that works. `ponytail-review` on a diff, `ponytail-audit` on the whole repo.
+- Frontend work: `impeccable` (design, critique, polish), the Emil Kowalski skills (`emil-design-eng`, `animate`,
+  `review-animations`, `gestures`, `fix-layout-shift`, `interrupt-ui`) and `taste-skill`.
+- Docs under `docs/` may be opened in Obsidian: `obsidian-markdown`, `obsidian-cli`, `obsidian-bases`, `json-canvas`, `defuddle`.
+- Orchestration with Orca workers: `orchestration`. Workers read this file and `docs/status.md` first, commit on a local
+  `feature/*` branch from `develop`, and never push, merge or touch `main`/`develop`. The coordinator owns `docs/decisions/`
+  and `docs/status.md`.
+- Visual direction is provisional: `DESIGN.md` and `design/mockups/` are being redone. Do not treat them as final.
+
 ## Language and attribution
 - All code, comments, identifiers, commit messages, branch names, PR text and `AGENTS.md` are in English.
 - Project documentation under `docs/` is in Spanish. User-facing UI text goes through i18n (es/en).

@@ -1,0 +1,33 @@
+name: Historia de usuario
+description: Algo que un usuario o el sistema logra (HU-XX-YY)
+title: "HU-XX-YY · "
+labels: ["historia"]
+body:
+  - type: input
+    id: story
+    attributes:
+      label: Historia
+      description: Como <rol> quiero <algo> para <beneficio>
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      description: Formato Dado / Cuando / Entonces, uno por línea
+    validations:
+      required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: Requisitos
+      description: RF-.. / RNF-.. / EX-..
+  - type: dropdown
+    id: points
+    attributes:
+      label: Puntos
+      options: ["1", "2", "3", "5", "8"]
+  - type: textarea
+    id: out
+    attributes:
+      label: Fuera de alcance / dependencias
