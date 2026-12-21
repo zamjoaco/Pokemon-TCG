@@ -1,0 +1,33 @@
+name: Branch flow
+
+# Enforces Git Flow: main only accepts release/* and hotfix/*,
+# develop only accepts feature/*, bugfix/*, release/*, hotfix/* and dependabot/*.
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-flow:
+    name: Branch flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate source branch
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$BASE" = "main" ]; then
+            if [[ ! "$HEAD" =~ ^(release|hotfix)/ ]]; then
+              echo "::error::PRs into main must come from release/* or hotfix/* (got '$HEAD'). develop cannot be merged into main directly."
+              exit 1
+            fi
+          elif [ "$BASE" = "develop" ]; then
+            if [[ ! "$HEAD" =~ ^(feature|bugfix|release|hotfix|dependabot)/ ]]; then
+              echo "::error::PRs into develop must come from feature/*, bugfix/*, release/*, hotfix/* or dependabot/* (got '$HEAD')."
+              exit 1
+            fi
+          fi
+          echo "Branch flow OK: $HEAD -> $BASE"
