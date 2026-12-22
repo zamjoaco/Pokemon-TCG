@@ -17,43 +17,57 @@
 .arena__main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 
 /* ---------- Battle banner ---------- */
+/* Title on top, one bar at the bottom in the same place for every mode, the art (or your cards) between. */
 .battle {
   position: relative;
   display: flex;
   flex: none;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-3);
   min-height: clamp(360px, calc(100dvh - 190px), 780px);
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-5) var(--space-5);
   overflow: hidden;
   container-type: inline-size;
   background:
-    linear-gradient(90deg, rgb(14 15 16 / 0.92) 0 24%, rgb(14 15 16 / 0.08) 65%),
+    linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 65%, rgb(14 15 16 / 0.75)),
     url("../../img/stadium-arena.svg") center 38% / cover,
     var(--surface);
   clip-path: var(--clip-cut);
   --cut: 26px;
+  isolation: isolate;
 }
-.battle__setup { display: flex; flex-direction: column; gap: var(--space-2); width: min(320px, 100%); }
-.battle h2 { max-width: 8ch; font-size: clamp(2.75rem, 5vw, 4.25rem); line-height: 0.92; text-transform: uppercase; }
-/* One row always: one button fills it, two split it in equal halves, so the banner never grows. */
-.battle__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); }
+/* One scene per queue mode, cross-faded over the default stadium (which Friend and Bot keep). */
+.battle__scene { position: absolute; inset: 0; z-index: -1; opacity: 0; scale: 1.06; background: center 65% / cover; transition: opacity 500ms var(--ease-out), scale 900ms var(--ease-out); }
+.battle__scene--casual { background-image: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 70%, rgb(14 15 16 / 0.6)), url("../../img/stadium-quick.jpg"); }
+.battle__scene--ranked { background-image: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 70%, rgb(14 15 16 / 0.6)), url("../../img/stadium-ranked.jpg"); }
+.battle[data-mode="casual"] .battle__scene--casual,
+.battle[data-mode="ranked"] .battle__scene--ranked { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: reduce) { .battle__scene { scale: none !important; } }
+.battle h2 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 0.95; text-align: center; text-transform: uppercase; text-shadow: 0 2px 16px rgb(0 0 0 / 0.8); }
+
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-2); width: min(780px, 100%); }
+.bar__error { grid-column: 1 / -1; justify-self: center; padding: var(--space-1) var(--space-3); background: var(--surface); border-radius: var(--radius-sm); }
+/* One row always: one button fills the cell, two split it in equal halves. */
+.battle__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
 .battle__actions .pd-btn { padding-inline: var(--space-4); white-space: nowrap; }
 .battle__actions:has(#join-code:not([hidden])) .pd-btn { padding-inline: var(--space-2); font-size: var(--text-lg); }
 .battle__actions .pd-btn--primary:focus-visible { outline-color: #fff; }
+.pick { min-height: 60px; }
 
-/* Deck picker. Browsers without customizable select keep the native .pd-select. */
+/* Mode and deck pickers. Browsers without customizable select keep the native .pd-select. */
 @supports (appearance: base-select) {
-  .deck-select, .deck-select::picker(select) { appearance: base-select; }
-  .deck-select { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-3); color: var(--ink); background: var(--surface); transition: border-color var(--dur-fast) ease; }
-  .deck-select:open { border-color: var(--sun); }
-  .deck-select > button { display: flex; flex: 1; min-width: 0; }
-  .deck-select selectedcontent { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; }
-  .deck-select::picker-icon { content: ""; width: 8px; height: 8px; margin-right: var(--space-2); border: solid var(--ink-soft); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--dur-base) var(--ease-out); }
-  .deck-select:open::picker-icon { rotate: 225deg; }
+  .pick, .pick::picker(select) { appearance: base-select; }
+  .pick { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); color: var(--ink); background: var(--surface); transition: border-color var(--dur-fast) ease; }
+  .pick:open { border-color: var(--sun); }
+  .pick > button { display: flex; flex: 1; min-width: 0; }
+  .pick selectedcontent { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; }
+  .pick::picker-icon { content: ""; width: 8px; height: 8px; margin-right: var(--space-2); border: solid var(--ink-soft); border-width: 0 2px 2px 0; rotate: 225deg; transition: rotate var(--dur-base) var(--ease-out); }
+  .pick:open::picker-icon { rotate: 45deg; }
 
-  .deck-select::picker(select) {
+  /* The bar sits at the bottom, so the lists open upwards. */
+  .pick::picker(select) {
+    position-area: top span-right;
     width: anchor-size(width);
     margin-block: var(--space-2);
     padding: var(--space-1);
@@ -64,41 +78,31 @@
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-lg);
     opacity: 0;
-    translate: 0 -8px;
+    translate: 0 8px;
     scale: 0.97;
-    transform-origin: top center;
+    transform-origin: bottom center;
     transition: opacity 120ms var(--ease-out), translate 120ms var(--ease-out), scale 120ms var(--ease-out), overlay 120ms allow-discrete, display 120ms allow-discrete;
   }
-  .deck-select:open::picker(select) { opacity: 1; translate: 0; scale: 1; transition-duration: var(--dur-base); }
-  @starting-style { .deck-select:open::picker(select) { opacity: 0; translate: 0 -8px; scale: 0.97; } }
+  .pick:open::picker(select) { opacity: 1; translate: 0; scale: 1; transition-duration: var(--dur-base); }
+  @starting-style { .pick:open::picker(select) { opacity: 0; translate: 0 8px; scale: 0.97; } }
 
-  .deck-select option { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: 52px; padding: var(--space-2); color: var(--ink); background: transparent; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--dur-fast) ease; }
-  .deck-select option::checkmark { order: 1; margin-left: auto; content: ""; flex: none; width: 6px; height: 12px; margin-right: var(--space-2); border: solid var(--ember-hi); border-width: 0 3px 3px 0; rotate: 45deg; visibility: hidden; }
-  .deck-select option:checked { background: var(--surface-2); }
-  .deck-select option:checked::checkmark { visibility: visible; }
-  .deck-select option:is(:hover, :focus-visible):not(:disabled) { background: var(--cream-deep); }
-  .deck-select option:disabled { color: var(--ink-soft); cursor: not-allowed; }
-  .deck-select option:disabled .pd-type { filter: grayscale(1) brightness(0.7); }
-  .deck-option { display: grid; min-width: 0; line-height: 1.25; text-align: left; }
-  .deck-option strong { overflow: hidden; font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: 0.03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-  .deck-option small { font-size: var(--text-xs); color: var(--ink-soft); }
+  .pick option { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: 48px; padding: var(--space-1) var(--space-2); color: var(--ink); background: transparent; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--dur-fast) ease; }
+  .pick option::checkmark { order: 1; margin-left: auto; content: ""; flex: none; width: 6px; height: 12px; margin-right: var(--space-2); border: solid var(--ember-hi); border-width: 0 3px 3px 0; rotate: 45deg; visibility: hidden; }
+  .pick option:checked { background: var(--surface-2); }
+  .pick option:checked::checkmark { visibility: visible; }
+  .pick option:is(:hover, :focus-visible):not(:disabled) { background: var(--cream-deep); }
+  .pick option:disabled { color: var(--ink-soft); cursor: not-allowed; }
+  .pick option:disabled .pd-type { filter: grayscale(1) brightness(0.7); }
+  .pick__icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--sun); background: var(--surface-2); border-radius: 50%; }
+  .pick__text { display: grid; min-width: 0; line-height: 1.25; text-align: left; }
+  .pick__text strong { overflow: hidden; font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: 0.03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+  .pick__text small { font-size: var(--text-xs); color: var(--ink-soft); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .deck-select::picker(select) { translate: none; scale: none; }
+  .pick::picker(select) { translate: none; scale: none; }
 }
-
-.modes { display: grid; grid-template-columns: repeat(3, 1fr); min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
-.modes label { position: relative; cursor: pointer; }
-.modes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.modes span { display: grid; place-items: center; min-height: 44px; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); transition: transform var(--dur-fast) var(--ease-out); }
-.modes label:active span { transform: scale(0.97); }
-.modes input:checked + span { color: var(--ink); background: var(--surface-2); box-shadow: inset 0 -3px 0 var(--ember-hi); }
-.modes input:focus-visible + span { outline: 2px solid var(--sun); outline-offset: -4px; }
-
-/* Your deck against an unknown rival. The slot holds the fan angle; the card keeps its own hover lift. */
-.battle__versus { display: flex; align-items: center; gap: var(--space-3); --duel-w: clamp(96px, 9.5vw, 150px); }
-.battle__versus strong { font-family: var(--font-display); font-size: var(--text-3xl); color: var(--ember-hi); }
-.fan { display: flex; }
+/* Three cards of the chosen deck, small, above its picker. The slot holds the fan angle; the card keeps its own hover lift. */
+.fan { display: flex; margin-top: auto; padding-bottom: var(--space-3); --duel-w: clamp(64px, 6.5vw, 92px); }
 .fan__slot { position: relative; rotate: var(--angle, 0deg); translate: 0 var(--drop, 0); transition: rotate var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
 .fan__slot + .fan__slot { margin-left: calc(var(--duel-w) * -0.2); }
 .fan__slot:nth-child(1) { --angle: -8deg; --drop: 10px; }
@@ -106,9 +110,6 @@
 .fan__slot:hover, .fan__slot:focus-within { z-index: var(--z-raised); }
 .fan .pd-card { --card-w: var(--duel-w); }
 @starting-style { .fan__slot { opacity: 0; translate: 0 24px; } }
-.duel-card { position: relative; display: grid; flex: none; place-items: center; width: var(--duel-w); aspect-ratio: 63 / 88; font-family: var(--font-display); font-size: var(--text-3xl); color: var(--sun); background: var(--surface); border: 1px solid #4a4f53; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); rotate: 7deg; }
-.duel-card::before { content: ""; position: absolute; inset: 7px; border: 1px solid var(--sun); border-radius: var(--radius-sm); opacity: 0.55; }
-.duel-card small { position: absolute; bottom: 14px; font-size: var(--text-sm); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
 /* The fan opens when the main action is about to be used, by pointer or keyboard. */
 @media (prefers-reduced-motion: no-preference) {
   .battle:has(.battle__actions :focus-visible) .fan__slot:nth-child(1) { --angle: -13deg; }
@@ -118,8 +119,7 @@
   .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(1) { --angle: -13deg; }
   .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(3) { --angle: 13deg; }
 }
-@container (max-width: 760px) { .battle__versus > strong, .battle__versus > .duel-card { display: none; } }
-@container (max-width: 560px) { .battle__versus { display: none; } }
+@container (max-width: 640px) { .bar { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Dock: two dropdowns that float over the page, so opening one never adds scroll ---------- */
 .dock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
@@ -183,7 +183,7 @@
 /* ---------- Modals ---------- */
 .lobby-play { width: min(600px, calc(100vw - 32px)); }
 .modal-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-4); }
-.modal-form { display: grid; gap: var(--space-3); }
+.modal-form, .levels { display: grid; gap: var(--space-3); }
 .modal-form .pd-error { min-height: 1.3em; }
 
 /* Searching */
@@ -215,7 +215,6 @@
 }
 @media (max-width: 600px) {
   .battle { min-height: calc(100dvh - 340px); }
-  .battle__setup { width: 100%; }
   .pd-head .ticker { order: 1; flex-basis: 100%; }
   .ticker__text { white-space: normal; }
   .quest { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "bar" "action"; }

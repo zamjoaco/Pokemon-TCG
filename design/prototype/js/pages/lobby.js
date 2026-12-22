@@ -10,7 +10,8 @@
   var MODES = [
     { key: 'casual', name: 'Quick match' },
     { key: 'ranked', name: 'Ranked' },
-    { key: 'friendly', name: 'Friendly room' }
+    { key: 'friendly', name: 'Friendly room' },
+    { key: 'bot', name: 'Bot match' }
   ];
   var NEWS = [
     'Double XP weekend starts Friday at 18:00.',
@@ -18,6 +19,11 @@
     'New quest rotation every day at midnight.',
     'Ranked season 3 ends in 9 days.'
   ];
+  var BOTS = {
+    easy: { name: 'Easy bot', avatar: 'sprout', level: 5 },
+    medium: { name: 'Medium bot', avatar: 'ripple', level: 15 },
+    hard: { name: 'Hard bot', avatar: 'dusk', level: 30 }
+  };
   var QUESTS = [
     { id: 'q-win', text: 'Win 1 match', progress: 1, goal: 1, reward: 100 },
     { id: 'q-energy', text: 'Attach 20 Energy cards', progress: 13, goal: 20, reward: 80 },
@@ -132,6 +138,30 @@
   var mode = PD.store.get('lobbyMode', 'casual');
   if (!MODES.some(function (m) { return m.key === mode; })) mode = 'casual';
 
+  var level = PD.store.get('lobbyLevel', 'easy');
+  if (!BOTS[level]) level = 'easy';
+
+  /* Every way to start a match. */
+  var CHOICES = [
+    { value: 'casual', name: 'Quick', icon: 'zap' },
+    { value: 'ranked', name: 'Ranked', icon: 'diamond' },
+    { value: 'friendly', name: 'Friend', icon: 'users' },
+    { value: 'bot', name: 'Bot', icon: 'gear' }
+  ];
+  // Rich options only where the select can draw them; a native list would glue the texts together.
+  var rich = window.CSS && CSS.supports('appearance', 'base-select');
+  function option(value, name, lead, note) {
+    var node = el('option', null, rich ? undefined : name + (note ? ' (' + note.toLowerCase() + ')' : ''));
+    node.value = value;
+    if (rich) {
+      var text = el('span', 'pick__text');
+      text.append(el('strong', null, name));
+      if (note) text.append(el('small', null, note));
+      node.append(lead, text);
+    }
+    return node;
+  }
+
   /* The deck's three toughest Pokémon, toughest in the middle. */
   function renderFan() {
     var ids = (deck || decks[0] || { cardIds: [] }).cardIds;
@@ -152,26 +182,18 @@
 
   function renderActions() {
     var friendly = mode === 'friendly';
-    $('play').textContent = friendly ? 'Create room' : 'Find match';
+    document.querySelector('.battle').dataset.mode = mode;
+    $('play').textContent = friendly ? 'Create room' : mode === 'bot' ? 'Play vs bot' : 'Find match';
     $('join-code').hidden = !friendly;
     $('play').disabled = $('join-code').disabled = !deck;
   }
 
 
-  // Rich options only where the select can draw them; a native list would glue the texts together.
-  var rich = window.CSS && CSS.supports('appearance', 'base-select');
   decks.forEach(function (d) {
-    var option = el('option', null, rich ? undefined : d.name + (d.valid ? '' : ' (not legal)'));
-    if (rich) {
-      var text = el('span', 'deck-option');
-      text.append(el('strong', null, d.name));
-      if (!d.valid) text.append(el('small', null, 'Not legal'));
-      option.append(PD.typeIcon(d.coverType, 32), text);
-    }
-    option.value = d.id;
-    option.disabled = !d.valid;
-    option.selected = Boolean(deck) && d.id === deck.id;
-    $('deck').appendChild(option);
+    var node = option(d.id, d.name, PD.typeIcon(d.coverType, 32), d.valid ? null : 'Not legal');
+    node.disabled = !d.valid;
+    node.selected = Boolean(deck) && d.id === deck.id;
+    $('deck').appendChild(node);
   });
   if (!deck) $('deck').prepend(new Option('No legal deck', '', true, true));
   $('deck').disabled = !deck;
@@ -182,9 +204,15 @@
     PD.store.set('lobbyDeck', id);
     renderFan();
   });
-  $('modes').querySelector('input[value="' + mode + '"]').checked = true;
-  $('modes').addEventListener('change', function (event) {
-    mode = event.target.value;
+  CHOICES.forEach(function (choice) {
+    var icon = el('span', 'pick__icon');
+    icon.appendChild(PD.icon(choice.icon));
+    var node = option(choice.value, choice.name, icon);
+    node.selected = choice.value === mode;
+    $('mode').appendChild(node);
+  });
+  $('mode').addEventListener('change', function () {
+    mode = this.value;
     PD.store.set('lobbyMode', mode);
     renderActions();
   });
@@ -266,6 +294,23 @@
     }
   }
 
+  /* No queue against a bot: pick how hard it plays and go to the board. The last pick has the focus. */
+  function askLevel() {
+    var list = el('div', 'levels');
+    PD.openModal({ title: 'Choose difficulty', body: list });
+    var buttons = Object.keys(BOTS).map(function (key) {
+      var name = key.charAt(0).toUpperCase() + key.slice(1);
+      var node = button(name, 'pd-btn--lg' + (key === level ? ' pd-btn--primary' : ''), function () {
+        PD.store.set('lobbyLevel', key);
+        PD.store.set('duel', BOTS[key]);
+        PD.go('board.html');
+      });
+      list.appendChild(node);
+      return node;
+    });
+    buttons[Object.keys(BOTS).indexOf(level)].focus();
+  }
+
   function askCode() {
     var form = el('form', 'modal-form');
     form.noValidate = true;
@@ -300,7 +345,10 @@
     input.focus();
   }
 
-  $('play').addEventListener('click', function () { openPlay(mode === 'friendly' ? 'host' : 'queue'); });
+  $('play').addEventListener('click', function () {
+    if (mode !== 'bot') { openPlay(mode === 'friendly' ? 'host' : 'queue'); return; }
+    askLevel();
+  });
   $('join-code').addEventListener('click', askCode);
 
 })(window.PD);

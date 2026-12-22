@@ -25,25 +25,18 @@
     <div class="arena">
       <div class="arena__main">
         <section class="battle" aria-labelledby="battle-title">
-          <div class="battle__setup">
-            <h2 id="battle-title">Find a match</h2>
-            <fieldset class="modes" id="modes">
-              <legend class="pd-sr-only">Mode</legend>
-              <label><input type="radio" name="mode" value="casual"><span>Quick</span></label>
-              <label><input type="radio" name="mode" value="ranked"><span>Ranked</span></label>
-              <label><input type="radio" name="mode" value="friendly"><span>Friend</span></label>
-            </fieldset>
-            <select class="pd-select deck-select" id="deck" aria-label="Deck"><button type="button"><selectedcontent></selectedcontent></button></select>
-            <p class="pd-error" id="no-deck" hidden>You need a legal 60-card deck to play. <a href="decks.html">Build one</a></p>
+          <div class="battle__scene battle__scene--casual" aria-hidden="true"></div>
+          <div class="battle__scene battle__scene--ranked" aria-hidden="true"></div>
+          <h2 id="battle-title">Find a match</h2>
+          <div class="fan" id="fan"></div>
+          <div class="bar">
+            <p class="pd-error bar__error" id="no-deck" hidden>You need a legal 60-card deck to play. <a href="decks.html">Build one</a></p>
+            <select class="pd-select pick" id="mode" aria-label="Mode"><button type="button"><selectedcontent></selectedcontent></button></select>
+            <select class="pd-select pick" id="deck" aria-label="Deck"><button type="button"><selectedcontent></selectedcontent></button></select>
             <div class="battle__actions">
               <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="play" aria-haspopup="dialog">Find match</button>
               <button type="button" class="pd-btn pd-btn--lg" id="join-code" aria-haspopup="dialog" hidden>Enter code</button>
             </div>
-          </div>
-          <div class="battle__versus">
-            <div class="fan" id="fan"></div>
-            <strong aria-hidden="true">VS</strong>
-            <span class="duel-card" aria-hidden="true">?<small>Rival</small></span>
           </div>
         </section>
 
