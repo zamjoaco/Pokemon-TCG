@@ -1,5 +1,5 @@
 /*
- * Lobby page: battle banner, quests and the mock matchmaking flow.
+ * Lobby page: match setup banner, quests and the mock matchmaking flow.
  * Test states: lobby.html?demo=empty (no legal decks) and ?demo=long (very long names).
  */
 (function (PD) {
@@ -8,9 +8,9 @@
   var demo = new URLSearchParams(window.location.search).get('demo');
   var LONG = 'Maximiliano Bartholomew Featherstonehaugh the Third';
   var MODES = [
-    { key: 'casual', name: 'Quick match', hint: 'Just for fun' },
-    { key: 'ranked', name: 'Ranked', hint: 'Climb the ladder' },
-    { key: 'friendly', name: 'Friendly room', hint: 'Invite a friend' }
+    { key: 'casual', name: 'Quick match' },
+    { key: 'ranked', name: 'Ranked' },
+    { key: 'friendly', name: 'Friendly room' }
   ];
   var NEWS = [
     'Double XP weekend starts Friday at 18:00.',
@@ -50,10 +50,6 @@
 
   PD.mountShell({ active: 'lobby' });
 
-  /* ---------- Battle banner ---------- */
-  $('battle-avatar').prepend(PD.avatar(getProfile().avatar, 64));
-  var ready = PD.getDecks().filter(function (d) { return PD.validateDeck(d.cardIds).valid; }).length;
-  $('battle-deck').textContent = ready + (ready === 1 ? ' deck' : ' decks') + ' ready. Quick, ranked or with a friend.';
   /* ---------- Online counter and news ---------- */
   var online = 1284;
   setInterval(function () {
@@ -68,7 +64,6 @@
   $('ticker-toggle').appendChild(PD.icon('pause'));
   $('ticker-toggle').addEventListener('click', function () {
     newsPaused = !newsPaused;
-    this.setAttribute('aria-pressed', String(newsPaused));
     this.replaceChildren(PD.icon(newsPaused ? 'play' : 'pause'));
     this.setAttribute('aria-label', newsPaused ? 'Resume news' : 'Pause news');
   });
@@ -79,7 +74,9 @@
     setTimeout(function () {
       newsIndex = (newsIndex + 1) % NEWS.length;
       node.textContent = node.title = NEWS[newsIndex];
-      node.classList.remove('is-out');
+      node.classList.replace('is-out', 'is-in');
+      void node.offsetWidth; // place the new line below before it rises
+      node.classList.remove('is-in');
     }, 220);
   }, 5000);
 
@@ -99,132 +96,133 @@
       bar.setAttribute('aria-label', quest.text);
       PD.setProgress(bar, quest.progress, quest.goal);
 
-      var label = taken ? 'Claimed' : (done ? 'Claim ' : '') + '+' + quest.reward;
-      var claim = button(label, 'pd-btn--sm', function () {
-        var list = PD.store.get('claimedQuests', []);
-        if (list.indexOf(quest.id) !== -1) return;
-        PD.store.set('claimedQuests', list.concat(quest.id));
-        PD.setProfile({ coins: PD.getProfile().coins + quest.reward });
-        renderQuests();
-        PD.toast('+' + quest.reward + ' coins added!', 'success');
-        $('quests-title').tabIndex = -1;
-        $('quests-title').focus({ preventScroll: true });
-      });
-      claim.disabled = !done || taken;
-      if (!taken) claim.prepend(PD.icon('coin'));
-      claim.setAttribute('aria-label', taken ? quest.text + ': reward claimed' : (done ? 'Claim ' : 'Reward: ') + quest.reward + ' coins, ' + quest.text);
-      item.append(text, claim, bar);
+      // Only a claimable reward is a button; the rest is plain text.
+      var action;
+      if (done && !taken) {
+        action = button('Claim +' + quest.reward, 'pd-btn--sm quest__action', function () {
+          var list = PD.store.get('claimedQuests', []);
+          if (list.indexOf(quest.id) !== -1) return;
+          PD.store.set('claimedQuests', list.concat(quest.id));
+          PD.setProfile({ coins: PD.getProfile().coins + quest.reward });
+          var coins = document.querySelector('.pd-player .pd-coins');
+          if (coins) coins.classList.add('is-bumped');
+          renderQuests();
+          PD.toast('+' + quest.reward + ' coins added!', 'success');
+          $('quests-title').tabIndex = -1;
+          $('quests-title').focus({ preventScroll: true });
+        });
+        action.prepend(PD.icon('coin'));
+        action.setAttribute('aria-label', 'Claim ' + quest.reward + ' coins, ' + quest.text);
+      } else {
+        action = el('span', 'quest__reward quest__action');
+        action.append(PD.icon(taken ? 'check' : 'coin'), el('span', null, taken ? 'Claimed' : '+' + quest.reward + ' coins'));
+      }
+      item.append(text, bar, action);
       return item;
     }));
   }
   renderQuests();
 
+  /* ---------- Match setup ---------- */
+  var decks = PD.getDecks().map(function (deck) {
+    var valid = PD.validateDeck(deck.cardIds).valid && demo !== 'empty';
+    return { id: deck.id, name: demo === 'long' ? deck.name + ' ' + LONG : deck.name, cardIds: deck.cardIds, coverType: deck.coverType, valid: valid };
+  });
+  var saved = PD.store.get('lobbyDeck', null);
+  var deck = decks.find(function (d) { return d.valid && d.id === saved; }) || decks.find(function (d) { return d.valid; }) || null;
+  var mode = PD.store.get('lobbyMode', 'casual');
+  if (!MODES.some(function (m) { return m.key === mode; })) mode = 'casual';
+
+  /* The deck's three toughest Pokémon, toughest in the middle. */
+  function renderFan() {
+    var ids = (deck || decks[0] || { cardIds: [] }).cardIds;
+    var best = ids.filter(function (id, i) { return ids.indexOf(id) === i; })
+      .map(function (id) { return PD.data.getCard(id); })
+      .filter(function (card) { return card && card.supertype === 'Pokemon'; })
+      .sort(function (a, b) { return b.hp - a.hp; })
+      .slice(0, 3);
+    if (best.length === 3) best = [best[1], best[0], best[2]];
+    $('fan').replaceChildren.apply($('fan'), best.map(function (card) {
+      var slot = el('span', 'fan__slot');
+      var face = PD.renderCard(card);
+      face.addEventListener('click', function () { PD.openCardModal(card); });
+      slot.appendChild(face);
+      return slot;
+    }));
+  }
+
+  function renderActions() {
+    var friendly = mode === 'friendly';
+    $('play').textContent = friendly ? 'Create room' : 'Find match';
+    $('join-code').hidden = !friendly;
+    $('play').disabled = $('join-code').disabled = !deck;
+  }
+
+  // Rich options only where the select can draw them; a native list would glue the texts together.
+  var rich = window.CSS && CSS.supports('appearance', 'base-select');
+  decks.forEach(function (d) {
+    var option = el('option', null, rich ? undefined : d.name + (d.valid ? '' : ' (not legal)'));
+    if (rich) {
+      var text = el('span', 'deck-option');
+      text.append(el('strong', null, d.name));
+      if (!d.valid) text.append(el('small', null, 'Not legal'));
+      option.append(PD.typeIcon(d.coverType, 32), text);
+    }
+    option.value = d.id;
+    option.disabled = !d.valid;
+    option.selected = Boolean(deck) && d.id === deck.id;
+    $('deck').appendChild(option);
+  });
+  if (!deck) $('deck').prepend(new Option('No legal deck', '', true, true));
+  $('deck').disabled = !deck;
+  $('no-deck').hidden = Boolean(deck);
+  $('deck').addEventListener('change', function () {
+    var id = this.value;
+    deck = decks.find(function (d) { return d.id === id; });
+    PD.store.set('lobbyDeck', id);
+    renderFan();
+  });
+  $('modes').querySelector('input[value="' + mode + '"]').checked = true;
+  $('modes').addEventListener('change', function (event) {
+    mode = event.target.value;
+    PD.store.set('lobbyMode', mode);
+    renderActions();
+  });
+  renderFan();
+  renderActions();
+
   /* ---------- Play flow ---------- */
-  function legalDecks() {
-    var decks = PD.getDecks().map(function (deck) {
-      var result = PD.validateDeck(deck.cardIds);
-      var valid = result.valid && demo !== 'empty';
-      return { id: deck.id, name: demo === 'long' ? deck.name + ' ' + LONG : deck.name, coverType: deck.coverType, total: result.total, valid: valid, reason: result.errors[0] || 'Not available.' };
-    });
-    return decks;
-  }
-
-  function choice(name, value, checked, title, hint, lead) {
-    var label = el('label', 'choice');
-    var input = el('input');
-    input.type = 'radio';
-    input.name = name;
-    input.value = value;
-    input.checked = checked;
-    var text = el('span');
-    text.append(el('strong', null, title), el('small', null, hint));
-    label.append(input);
-    if (lead) label.appendChild(lead);
-    label.appendChild(text);
-    return label;
-  }
-
-  function fieldset(legend, className) {
-    var node = el('fieldset', 'choices ' + (className || ''));
-    node.appendChild(el('legend', 'pd-label', legend));
-    return node;
-  }
-
-  /* options: { opponent?: {name, avatar, level}, mode?: string } */
-  function openPlay(options) {
-    options = options || {};
+  /* kind: 'queue' (matchmaking), 'host' (own room) or 'join' (a friend's room). */
+  function openPlay(kind) {
     var timer = null;
-    var selected = { mode: options.mode || 'casual', deckId: null };
+    var clock = null;
+    function stop() { clearTimeout(timer); clearInterval(clock); }
+
     var body = el('div');
-    var modal = PD.openModal({ title: 'Choose your duel', body: body, className: 'lobby-play', onClose: function () { clearTimeout(timer); } });
+    var title = { queue: 'Searching for opponent…', host: 'Waiting for your friend', join: 'Joining room' }[kind];
+    var modal = PD.openModal({ title: title, body: body, className: 'lobby-play', onClose: stop });
     var heading = modal.el.querySelector('h2');
     // Closing must stop a pending search at once, not after the exit transition.
     new MutationObserver(function () {
-      if (!modal.el.classList.contains('is-open')) clearTimeout(timer);
+      if (!modal.el.classList.contains('is-open')) stop();
     }).observe(modal.el, { attributes: true, attributeFilter: ['class'] });
 
-    function setup() {
-      heading.textContent = options.opponent ? 'Join ' + options.opponent.name : 'Choose your duel';
-      body.replaceChildren();
-      var decks = legalDecks();
-      var firstLegal = decks.find(function (d) { return d.valid; });
-      if (!decks.some(function (d) { return d.id === selected.deckId && d.valid; })) selected.deckId = firstLegal ? firstLegal.id : null;
-
-      if (!options.opponent) {
-        var modes = fieldset('Mode', 'choices--row');
-        MODES.forEach(function (mode) {
-          modes.appendChild(choice('mode', mode.key, mode.key === selected.mode, mode.name, mode.hint));
-        });
-        body.appendChild(modes);
-      }
-
-      var list = fieldset('Deck');
-      decks.forEach(function (deck) {
-        var item = choice('deck', deck.id, deck.id === selected.deckId, deck.name,
-          deck.valid ? deck.total + ' cards, ready' : 'Not legal: ' + deck.reason, PD.typeIcon(deck.coverType, 32));
-        item.querySelector('input').disabled = !deck.valid;
-        list.appendChild(item);
-      });
-      body.appendChild(list);
-
-      if (!firstLegal) {
-        var note = el('p', 'pd-error', 'You need a legal 60-card deck to play. ');
-        var link = el('a', null, 'Build one');
-        link.href = 'decks.html';
-        note.appendChild(link);
-        body.appendChild(note);
-      }
-
-      var go = button(options.opponent ? 'Join duel' : 'Find match', 'pd-btn--primary pd-btn--lg', function () {
-        var mode = body.querySelector('input[name="mode"]:checked');
-        if (mode) selected.mode = mode.value;
-        selected.deckId = body.querySelector('input[name="deck"]:checked').value;
-        search();
-      });
-      go.disabled = !firstLegal;
-      var end = el('div', 'modal-end');
-      end.appendChild(go);
-      body.appendChild(end);
-    }
-
-    function search() {
-      var friendly = selected.mode === 'friendly' && !options.opponent;
-      heading.textContent = friendly ? 'Waiting for your friend' : 'Searching for opponent…';
-      var view = el('div', 'searching');
-      var radar = el('div', 'radar');
-      radar.appendChild(PD.avatar(getProfile().avatar, 72));
-      var status = el('p', null, options.opponent ? 'Connecting to the room…' : friendly ? 'Share room code 4821.' : modeName(selected.mode) + ' queue. This takes a few seconds.');
-      status.setAttribute('role', 'status');
-      var cancel = button('Cancel', 'pd-btn--danger', function () {
-        clearTimeout(timer);
-        setup();
-        body.querySelector('input:checked').focus();
-      });
-      view.append(radar, status, cancel);
-      body.replaceChildren(view);
-      cancel.focus();
-      timer = setTimeout(found, options.opponent ? 1400 : 3200);
-    }
+    var view = el('div', 'searching');
+    var radar = el('div', 'radar');
+    radar.appendChild(PD.avatar(getProfile().avatar, 72));
+    var status = el('p', null, kind === 'join' ? 'Connecting to the room…' : kind === 'host' ? 'Share room code 4821.' : modeName(mode) + ' with ' + deck.name + '.');
+    status.setAttribute('role', 'status');
+    var elapsed = el('p', 'pd-muted', '0:00');
+    var seconds = 0;
+    clock = setInterval(function () {
+      seconds += 1;
+      elapsed.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    }, 1000);
+    var cancel = button('Cancel', 'pd-btn--danger', modal.close);
+    view.append(radar, status, elapsed, cancel);
+    body.appendChild(view);
+    cancel.focus();
+    timer = setTimeout(found, kind === 'join' ? 1400 : 3200);
 
     function fighter(className, player, line) {
       var node = el('div', 'fighter ' + className);
@@ -233,13 +231,11 @@
     }
 
     function found() {
-      var me = getProfile();
-      var foe = options.opponent || { name: demo === 'long' ? LONG : 'Nova', avatar: 'volt', level: 17 };
-      var deck = legalDecks().find(function (d) { return d.id === selected.deckId; });
+      stop();
+      var foe = { name: demo === 'long' ? LONG : 'Nova', avatar: 'volt', level: 17 };
       heading.textContent = 'Match found!';
       var versus = el('div', 'versus');
-      var vs = el('span', 'versus__vs', 'VS');
-      versus.append(fighter('', me, deck ? deck.name : 'Your deck'), vs, fighter('fighter--foe', foe, modeName(selected.mode)));
+      versus.append(fighter('', getProfile(), deck.name), el('span', 'versus__vs', 'VS'), fighter('fighter--foe', foe, modeName(kind === 'queue' ? mode : 'friendly')));
       var enter = button('Enter the duel', 'pd-btn--primary', function () {
         PD.store.set('duel', { name: foe.name, avatar: foe.avatar, level: foe.level });
         window.location.href = 'board.html';
@@ -249,10 +245,43 @@
       body.replaceChildren(versus, end);
       enter.focus({ preventScroll: true });
     }
-
-    setup();
   }
 
-  $('play').addEventListener('click', function () { openPlay(); });
+  function askCode() {
+    var form = el('form', 'modal-form');
+    form.noValidate = true;
+    var label = el('label', 'pd-label', 'Room code (4 digits)');
+    label.htmlFor = 'room-code';
+    var input = el('input', 'pd-input');
+    input.id = 'room-code';
+    input.inputMode = 'numeric';
+    input.maxLength = 4;
+    input.autocomplete = 'off';
+    input.setAttribute('aria-describedby', 'room-code-error');
+    var error = el('span', 'pd-error');
+    error.id = 'room-code-error';
+    error.setAttribute('role', 'alert');
+    var submit = button('Join', 'pd-btn--primary');
+    submit.type = 'submit';
+    var end = el('div', 'modal-end');
+    end.appendChild(submit);
+    form.append(el('p', null, 'Demo: any 4 digits work, except 0000.'), label, input, error, end);
+    var modal = PD.openModal({ title: 'Join a friend', body: form });
+    var done = false;
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (done) return;
+      var ok = /^\d{4}$/.test(input.value) && input.value !== '0000';
+      error.textContent = ok ? '' : 'No room with that code. Check it with your friend.';
+      if (!ok) { input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      done = true;
+      modal.close();
+      setTimeout(function () { openPlay('join'); }, 180); // let the first dialog finish closing
+    });
+    input.focus();
+  }
+
+  $('play').addEventListener('click', function () { openPlay(mode === 'friendly' ? 'host' : 'queue'); });
+  $('join-code').addEventListener('click', askCode);
 
 })(window.PD);

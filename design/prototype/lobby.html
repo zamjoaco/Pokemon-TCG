@@ -25,18 +25,30 @@
     <div class="arena">
       <div class="arena__main">
         <section class="battle" aria-labelledby="battle-title">
-          <h2 id="battle-title">Find a match</h2>
-          <p class="battle__deck" id="battle-deck"></p>
-          <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="play" aria-haspopup="dialog">Play now</button>
-          <div class="battle__versus" aria-hidden="true">
-            <span class="duel-card duel-card--mine" id="battle-avatar"><small>You</small></span>
-            <strong>VS</strong>
-            <span class="duel-card duel-card--unknown">?<small>Rival</small></span>
+          <div class="battle__setup">
+            <h2 id="battle-title">Find a match</h2>
+            <fieldset class="modes" id="modes">
+              <legend class="pd-sr-only">Mode</legend>
+              <label><input type="radio" name="mode" value="casual"><span>Quick</span></label>
+              <label><input type="radio" name="mode" value="ranked"><span>Ranked</span></label>
+              <label><input type="radio" name="mode" value="friendly"><span>Friend</span></label>
+            </fieldset>
+            <select class="pd-select deck-select" id="deck" aria-label="Deck"><button type="button"><selectedcontent></selectedcontent></button></select>
+            <p class="pd-error" id="no-deck" hidden>You need a legal 60-card deck to play. <a href="decks.html">Build one</a></p>
+            <div class="battle__actions">
+              <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="play" aria-haspopup="dialog">Find match</button>
+              <button type="button" class="pd-btn pd-btn--lg" id="join-code" aria-haspopup="dialog" hidden>Enter code</button>
+            </div>
+          </div>
+          <div class="battle__versus">
+            <div class="fan" id="fan"></div>
+            <strong aria-hidden="true">VS</strong>
+            <span class="duel-card" aria-hidden="true">?<small>Rival</small></span>
           </div>
         </section>
 
         <details class="pd-disclosure quests-box" open>
-          <summary><h2 id="quests-title">Daily quests</h2><span class="pd-badge" id="quests-ready" hidden></span></summary>
+          <summary><h2 id="quests-title">Daily quests</h2><span class="pd-badge" id="quests-ready" hidden></span><span class="quests-box__reset">New at midnight</span></summary>
           <ul class="quests" id="quests"></ul>
         </details>
       </div>
