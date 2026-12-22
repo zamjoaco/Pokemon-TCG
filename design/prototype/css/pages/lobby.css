@@ -1,32 +1,36 @@
-/* Lobby: the arena. One loud thing (Battle); rooms and quests are plain lists. */
+/* Lobby: the stadium. One loud thing (Battle); quests are a plain list. */
 
 /* ---------- Heading line ---------- */
 .ticker { display: flex; flex: 1 1 260px; align-items: center; gap: var(--space-3); min-width: 0; }
 .ticker__text { flex: 1; min-width: 0; max-width: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); color: var(--ink-soft); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
 .ticker__text.is-out { opacity: 0; transform: translateY(8px); }
-.ticker .pd-btn { min-width: 80px; }
+.ticker__toggle { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: var(--ink-soft); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-sm); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
+.ticker__toggle:active { transform: scale(0.95); }
+.ticker__toggle:hover { color: var(--ink); }
+.ticker__text { flex: 0 1 auto; }
 .online { display: inline-flex; align-items: center; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .online__dot { width: 8px; height: 8px; margin-right: var(--space-2); background: var(--leaf); border-radius: 50%; }
 #online { min-width: 5ch; text-align: right; }
 
 /* ---------- Layout ---------- */
-.arena { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 390px); gap: var(--space-6); align-items: stretch; }
+.arena { display: grid; }
 .arena__main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 
 /* ---------- Battle banner ---------- */
 .battle {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: var(--space-3);
-  min-height: 280px;
+  height: clamp(280px, 50dvh, 400px);
   padding: var(--space-6);
   overflow: hidden;
   background:
-    linear-gradient(112deg, transparent 0 58%, var(--ember) 58% 59%, transparent 59% 61%, rgb(207 58 34 / 0.28) 61%),
+    linear-gradient(90deg, rgb(14 15 16 / 0.92) 0 24%, rgb(14 15 16 / 0.08) 65%),
+    url("../../img/stadium-arena.svg") center 38% / cover,
     var(--surface);
   clip-path: var(--clip-cut);
   --cut: 26px;
@@ -36,31 +40,28 @@
 .battle .pd-btn { min-width: 220px; margin-top: var(--space-2); }
 .battle__versus { position: absolute; right: var(--space-6); top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: var(--space-3); }
 .battle__versus strong { font-family: var(--font-display); font-size: var(--text-3xl); color: var(--ember-hi); }
-.battle__unknown { display: grid; place-items: center; width: 96px; height: 96px; font-family: var(--font-display); font-size: var(--text-3xl); color: var(--ink-soft); background: #0b0d11; border: 2px dashed var(--line); border-radius: 50%; }
-@media (max-width: 1280px) { .battle__versus { flex-direction: column; gap: var(--space-1); } .battle__versus .pd-avatar { --avatar-size: 80px !important; } .battle__unknown { width: 80px; height: 80px; } }
+.duel-card { position: relative; display: grid; place-items: center; width: 104px; aspect-ratio: 63 / 88; background: repeating-linear-gradient(135deg, #1d2023 0 6px, #191c1e 6px 12px); border: 1px solid #4a4f53; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); transition: transform var(--dur-base) var(--ease-out); }
+.duel-card::before { content: ""; position: absolute; inset: 7px; border: 1px solid var(--sun); border-radius: var(--radius-sm); opacity: 0.55; }
+.duel-card small { position: absolute; bottom: 14px; font-family: var(--font-display); font-size: var(--text-sm); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.duel-card--mine { transform: rotate(-7deg); }
+.duel-card--unknown { transform: rotate(7deg); font-family: var(--font-display); font-size: var(--text-3xl); color: var(--sun); }
+@media (hover: hover) and (pointer: fine) {
+  .battle:has(#play:hover) .duel-card--mine { transform: rotate(-3deg) translateX(8px); }
+  .battle:has(#play:hover) .duel-card--unknown { transform: rotate(3deg) translateX(-8px); }
+}
+@media (max-width: 1280px) { .duel-card { width: 84px; } .battle__versus { gap: var(--space-2); } }
 
 /* ---------- Quests ---------- */
 .quests-box { border-bottom: 1px solid var(--line); }
-.quests-box h2, .rooms h2 { font-size: var(--text-lg); text-transform: uppercase; }
+.quests-box h2 { font-size: var(--text-lg); text-transform: uppercase; }
 .quests { display: grid; padding-bottom: var(--space-2); }
-.quest { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: var(--space-1) var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.quest { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: var(--space-1) var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 .quest__text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
 .quest__count { font-size: var(--text-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .quest .pd-progress { grid-column: 1; height: 4px; }
-.quest .pd-btn { grid-column: 2; grid-row: 1 / span 2; padding-inline: var(--space-2); }
+.quest .pd-btn { grid-column: 2; grid-row: 1 / span 2; padding-inline: var(--space-2); white-space: nowrap; }
+.quest .pd-btn:not(:disabled) { color: var(--sun); }
 
-/* ---------- Rooms ---------- */
-.rooms { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.rooms__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.rooms__list { display: grid; align-content: start; flex: 1; }
-.room { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 92px; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
-.room h3 { font-size: var(--text-lg); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.2; }
-.room__meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); color: var(--ink-soft); }
-.room__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
-.room__tags .pd-icon { width: 0.9em; height: 0.9em; }
-.room .pd-btn { min-width: 72px; padding-inline: var(--space-3); }
-.room.is-new { animation: room-in var(--dur-pop) var(--ease-out); }
-@keyframes room-in { from { opacity: 0; transform: translateX(12px); } }
 /* ---------- Modals ---------- */
 .lobby-play { width: min(600px, calc(100vw - 32px)); }
 .choices { border: 0; min-width: 0; display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
@@ -105,9 +106,6 @@
 @keyframes vs-in { from { opacity: 0; transform: scale(1.8); } }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1100px) {
-  .arena { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 600px) {
   .battle__versus { display: none; }
   .quest { grid-template-columns: minmax(0, 1fr); }
@@ -117,7 +115,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .radar::before, .radar::after, .versus__vs, .fighter, .room.is-new { animation: none; }
+  .radar::before, .radar::after, .versus__vs, .fighter { animation: none; }
   .radar::before { opacity: 1; }
   .ticker__text.is-out { transform: none; }
 }
+
+.battle__deck { max-width: 26ch; }

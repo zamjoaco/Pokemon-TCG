@@ -32,7 +32,7 @@ body::before {
   z-index: var(--z-background);
   pointer-events: none;
   background:
-    radial-gradient(90% 60% at 80% -10%, rgb(207 58 34 / 0.2), transparent 70%);
+    radial-gradient(90% 60% at 80% -10%, rgb(158 47 31 / 0.16), transparent 70%);
 }
 h1, h2, h3, h4 {
   font-family: var(--font-display);

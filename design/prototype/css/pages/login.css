@@ -1,18 +1,6 @@
 /* Login: title screen and account forms. */
 
-/* Muted war-room palette, scoped to this screen until it is promoted to tokens.css. */
 .login {
-  --ground: #0e0f10;
-  --surface: #151719;
-  --surface-2: #212427;
-  --line: #373b3e;
-  --ink: #e9e6de;
-  --ink-soft: #9fa19c;
-  --ember: #9e2f1f;
-  --ember-hi: #e0705a;
-  --sun: #b59a62;          /* brass */
-  --berry: #8e2436;
-
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -146,8 +134,8 @@
 .avatars__list { display: flex; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
 .avatars__item { position: relative; cursor: pointer; border-radius: 50%; }
 .avatars__item input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.avatars__item .pd-avatar { display: block; filter: saturate(0.35); transition: filter var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
-.avatars__item input:checked + .pd-avatar { filter: saturate(0.8); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sun); }
+.avatars__item .pd-avatar { display: block; filter: brightness(0.8); transition: filter var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+.avatars__item input:checked + .pd-avatar { filter: brightness(1.25); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sun); }
 .avatars__item:active .pd-avatar { transform: scale(0.96); }
 .avatars__item input:focus-visible + .pd-avatar { outline: 2px dashed var(--ink); outline-offset: 7px; }
 

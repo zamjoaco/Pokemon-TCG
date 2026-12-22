@@ -17,7 +17,7 @@
       <div class="ticker">
         <span class="pd-badge">News</span>
         <p class="ticker__text" id="ticker"></p>
-        <button type="button" class="pd-btn pd-btn--sm" id="ticker-toggle" aria-pressed="false">Pause</button>
+        <button type="button" class="ticker__toggle" id="ticker-toggle" aria-pressed="false" aria-label="Pause news"></button>
       </div>
       <p class="online pd-head__end"><span class="online__dot" aria-hidden="true"></span><span id="online">1,284</span>&nbsp;online</p>
     </div>
@@ -25,13 +25,13 @@
     <div class="arena">
       <div class="arena__main">
         <section class="battle" aria-labelledby="battle-title">
-          <h2 id="battle-title">Enter the arena</h2>
+          <h2 id="battle-title">Find a match</h2>
           <p class="battle__deck" id="battle-deck"></p>
-          <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="play" aria-haspopup="dialog">Battle</button>
+          <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="play" aria-haspopup="dialog">Play now</button>
           <div class="battle__versus" aria-hidden="true">
-            <span id="battle-avatar"></span>
+            <span class="duel-card duel-card--mine" id="battle-avatar"><small>You</small></span>
             <strong>VS</strong>
-            <span class="battle__unknown">?</span>
+            <span class="duel-card duel-card--unknown">?<small>Rival</small></span>
           </div>
         </section>
 
@@ -40,15 +40,6 @@
           <ul class="quests" id="quests"></ul>
         </details>
       </div>
-
-      <section class="rooms" aria-labelledby="rooms-title">
-        <div class="rooms__head">
-          <h2 id="rooms-title">Open rooms</h2>
-          <button type="button" class="pd-btn pd-btn--sm" id="create-room" aria-haspopup="dialog">Create room</button>
-        </div>
-        <ul class="rooms__list" id="rooms"></ul>
-        <nav id="rooms-pager" aria-label="Room pages"></nav>
-      </section>
     </div>
   </main>
   <script src="js/mock-data.js"></script>

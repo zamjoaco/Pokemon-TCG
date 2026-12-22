@@ -38,20 +38,7 @@
     dragon: 'M2 5c9 0 14 6 13 17C12 14 8 9 2 5zm8-3c9 1 14 8 11 17-1-8-5-13-11-17zM2 12c5 1 8 5 7 10-1.500-4-3.500-7-7-10z',
     colorless: 'M12 2l3 6.500 7 .8-5.200 4.800 1.500 7L12 17.500 5.700 21.100l1.500-7L2 9.300l7-.8z',
     trainer: 'M7 7a5 5 0 0 1 10 0h3.500L19 22H5L3.500 7zm2.500 0h5a2.500 2.500 0 0 0-5 0z',
-    lobby: 'M7 6h10a5 5 0 0 1 5 5v3.500a3.500 3.500 0 0 1-6.300 2.100L14.500 15h-5l-1.200 1.600A3.500 3.500 0 0 1 2 14.500V11a5 5 0 0 1 5-5zm0 2.500v1.800H5.200v2H7V14h2v-1.700h1.800v-2H9V8.500zm9 1a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z',
-    collection: 'M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z',
-    decks: 'M8 2h11a2 2 0 0 1 2 2v13h-2.500V4.500H8zM5 6h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z',
     profile: 'M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 12c5 0 9 2.700 9 6v2H3v-2c0-3.300 4-6 9-6z',
-    store: 'M3 3h18l1.500 6a3 3 0 0 1-1.500 2.800V21h-7v-6h-4v6H3v-9.200A3 3 0 0 1 1.500 9z',
-    coin: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 4.500L10.300 10l-3.800.5 2.800 2.600-.7 3.800 3.400-1.800 3.400 1.800-.7-3.800 2.800-2.600-3.800-.5z',
-    search: 'M10.500 2a8.500 8.500 0 0 1 6.800 13.600l4.800 4.800-2.400 2.400-4.800-4.800A8.500 8.500 0 1 1 10.500 2zm0 3.200a5.300 5.300 0 1 0 0 10.600 5.300 5.300 0 0 0 0-10.600z',
-    close: 'M5.500 3 12 9.500 18.500 3 21 5.500 14.500 12l6.500 6.500-2.500 2.500-6.500-6.500L5.500 21 3 18.500 9.500 12 3 5.500z',
-    lock: 'M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10zm3 0h4V7a2 2 0 0 0-4 0z',
-    check: 'M9 16.200 4.800 12 2 14.800l7 7 13-13L19.200 6z',
-    plus: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',
-    minus: 'M3 10h18v4H3z',
-    eye: 'M12 5c5.5 0 9.5 4.500 10.500 7-1 2.500-5 7-10.500 7S2.500 14.500 1.500 12C2.500 9.500 6.500 5 12 5zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
-    gear: 'M10 2h4l.6 2.700 2 1.200 2.700-.9 2 3.500-2.100 1.900v2.200l2.100 1.900-2 3.500-2.700-.9-2 1.200L14 22h-4l-.6-2.700-2-1.200-2.700.9-2-3.500 2.100-1.900v-2.200L2.700 9.500l2-3.500 2.700.9 2-1.200zm2 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z',
     circle: 'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z',
     diamond: 'M12 3l8 9-8 9-8-9z'
   };
@@ -63,12 +50,44 @@
     return node;
   }
 
+  /* UI icons from Lucide (ISC). Static markup only. */
+  var LINE_ICONS = {
+    collapse: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+    expand: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+    lobby: '<path d="m13 19 6-6"/> <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/> <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/> <path d="m16 16 4 4"/> <path d="m19 21 2-2"/> <path d="m5 14 4 4"/> <path d="m5 21-2-2"/> <path d="M7.5 16.5 4 20"/>',
+    collection: '<rect width="7" height="7" x="3" y="3" rx="1"/> <rect width="7" height="7" x="14" y="3" rx="1"/> <rect width="7" height="7" x="14" y="14" rx="1"/> <rect width="7" height="7" x="3" y="14" rx="1"/>',
+    decks: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    store: '<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+    coin: '<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/> <path d="M15 6h1v4"/> <path d="m6.134 14.768.866-.5 2 3.464"/> <circle cx="16" cy="8" r="6"/>',
+    lock: '<circle cx="12" cy="16" r="1"/> <rect x="3" y="10" width="18" height="12" rx="2"/> <path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
+    close: '<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
+    search: '<path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/>',
+    eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/> <circle cx="12" cy="12" r="3"/>',
+    gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/> <circle cx="12" cy="12" r="3"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    plus: '<path d="M5 12h14"/> <path d="M12 5v14"/>',
+    minus: '<path d="M5 12h14"/>',
+    pause: '<rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/>',
+    play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/>',
+    flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+    droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/>',
+    sprout: '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/> <path d="M5 21h14"/>',
+    zap: '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
+    moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>'
+  };
+
   PD.icon = function (name) {
     var svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('class', 'pd-icon');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
+    if (LINE_ICONS[name]) {
+      svg.setAttribute('class', 'pd-icon pd-icon--line');
+      svg.innerHTML = LINE_ICONS[name];
+      return svg;
+    }
     var path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', ICONS[name] || ICONS.colorless);
     path.setAttribute('fill-rule', 'evenodd');
@@ -88,20 +107,18 @@
     return node;
   };
 
-  var AVATARS = { ember: '#ff6b3d', ripple: '#49a6f7', sprout: '#63c84f', volt: '#ffd522', dusk: '#b56be0' };
+  var AVATARS = {
+    ember: ['#4a241d', 'flame'], ripple: ['#1f3340', 'droplet'], sprout: ['#24382b', 'sprout'],
+    volt: ['#453a1c', 'zap'], dusk: ['#322a40', 'moon']
+  };
 
   PD.avatar = function (key, size) {
-    var color = AVATARS[key] || AVATARS.ember;
+    var emblem = AVATARS[key] || AVATARS.ember;
     var node = el('span', 'pd-avatar');
     node.setAttribute('aria-hidden', 'true');
+    node.style.background = emblem[0];
     if (size) node.style.setProperty('--avatar-size', size + 'px');
-    // Static markup only: no user data goes into innerHTML.
-    node.innerHTML = '<svg viewBox="0 0 48 48"><rect width="48" height="48" fill="' + color + '"/>' +
-      '<path d="M6 48c0-16 8-27 18-27s18 11 18 27z" fill="#fff6dd" stroke="#1a1446" stroke-width="3"/>' +
-      '<circle cx="18" cy="33" r="3.500" fill="#1a1446"/><circle cx="30" cy="33" r="3.500" fill="#1a1446"/>' +
-      '<circle cx="19" cy="32" r="1.200" fill="#fff"/><circle cx="31" cy="32" r="1.200" fill="#fff"/>' +
-      '<path d="M20 40q4 4 8 0" fill="none" stroke="#1a1446" stroke-width="2.500" stroke-linecap="round"/>' +
-      '<path d="M24 21q-2-10 8-12-1 9-8 12z" fill="#1a1446"/></svg>';
+    node.appendChild(PD.icon(emblem[1]));
     return node;
   };
 

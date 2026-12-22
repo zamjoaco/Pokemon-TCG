@@ -25,6 +25,8 @@
 
 /* ---------- Icons ---------- */
 .pd-icon { width: 1.25em; height: 1.25em; flex: none; fill: currentColor; }
+/* Lucide icons are stroked; type symbols stay filled. */
+.pd-icon--line { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Buttons ---------- */
 .pd-btn {
@@ -68,7 +70,7 @@
 .pd-btn:active:not(:disabled, [aria-disabled="true"]),
 .pd-btn.is-pressed { transform: translateY(var(--press)) scale(0.98); transition-duration: var(--dur-press); }
 .pd-btn:disabled,
-.pd-btn[aria-disabled="true"] { --btn-bg: #1d212a; --btn-fg: #6f7789; }
+.pd-btn[aria-disabled="true"] { --btn-bg: #1b1d1f; --btn-fg: #70736f; }
 
 /* ---------- Surfaces ---------- */
 .pd-panel {
@@ -180,10 +182,10 @@ button.pd-chip:active { transform: scale(0.95); }
   overflow: hidden;
   background: var(--surface-2);
 }
-.pd-avatar svg { width: 100%; height: 100%; }
+.pd-avatar svg { width: 56%; height: 56%; margin: 22%; color: var(--ink); }
 
 /* ---------- Progress ---------- */
-.pd-progress { position: relative; height: 8px; overflow: hidden; background: #2b303c; border-radius: 2px; }
+.pd-progress { position: relative; height: 8px; overflow: hidden; background: var(--surface-2); border-radius: 2px; }
 .pd-progress__fill {
   position: absolute;
   inset: 0;
@@ -376,7 +378,7 @@ body[data-shell] { padding-left: var(--side-w); }
   gap: var(--space-6);
   width: var(--side-w);
   padding: var(--space-5) var(--space-3);
-  background: #0b0d11;
+  background: var(--sky-deep);
   border-right: 1px solid var(--line);
 }
 .pd-brand { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
@@ -404,7 +406,7 @@ body[data-shell] { padding-left: var(--side-w); }
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .pd-nav__link[aria-current="page"] { color: #fff; background: var(--ember); clip-path: var(--clip-cut); }
-.pd-nav__link[aria-disabled="true"] { color: #6f7789; }
+.pd-nav__link[aria-disabled="true"] { color: #70736f; }
 @media (hover: hover) and (pointer: fine) {
   .pd-nav__link:hover:not([aria-current="page"], [aria-disabled="true"]) { color: var(--ink); background: var(--surface-2); }
 }
@@ -578,3 +580,42 @@ button.pd-card:active { transform: scale(0.97); transition-duration: var(--dur-p
 .pd-card.is-missing .pd-card__body { visibility: hidden; }
 .pd-card.is-missing .pd-type { filter: grayscale(1) brightness(0.45); }
 .pd-card.is-missing .pd-card__shine { display: none; }
+/* ---------- Soft appearance ---------- */
+/* Anything that gets shown or re-rendered fades and settles instead of popping in. */
+.pd-tabpanel, .pd-empty, .room, #grid, #binder, #dk-root > *, .choices, .searching {
+  transition: opacity var(--dur-pop) var(--ease-out), translate var(--dur-pop) var(--ease-out);
+}
+@starting-style {
+  .pd-tabpanel, .pd-empty, .room, #grid, #binder, #dk-root > *, .choices, .searching { opacity: 0; translate: 0 var(--enter-distance); }
+}
+
+/* Collapsibles open and close by height (browsers without ::details-content just toggle). */
+.pd-disclosure { interpolate-size: allow-keywords; }
+.pd-disclosure::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: block-size var(--dur-pop) var(--ease-out), opacity var(--dur-base) var(--ease-out), content-visibility var(--dur-pop) allow-discrete;
+}
+.pd-disclosure[open]::details-content { block-size: auto; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .pd-disclosure::details-content { transition: opacity var(--dur-fast) ease, content-visibility var(--dur-fast) allow-discrete; }
+}
+/* ---------- Collapsible sidebar (wide screens; narrower ones already use the rail) ---------- */
+.pd-side__toggle { flex: none; margin-top: auto; min-height: 40px; font-size: var(--text-md); cursor: pointer; }
+.pd-side__toggle + .pd-player { margin-top: calc(var(--space-6) * -1 + var(--space-2)); }
+.pd-brand, .pd-nav__link, .pd-player__link { overflow: hidden; white-space: nowrap; }
+.pd-brand > *, .pd-nav__link > .pd-icon { flex: none; }
+@media (max-width: 1100px) { .pd-side__toggle { display: none; } .pd-side__toggle + .pd-player { margin-top: auto; } }
+@media (min-width: 1101px) {
+  .pd-collapsed { --side-w: 72px; }
+  .pd-brand__name, .pd-nav__link > span, .pd-player__id, .pd-player__link > .pd-progress, .pd-player__link > .pd-coins {
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+  .pd-collapsed :is(.pd-brand__name, .pd-nav__link > span, .pd-player__id, .pd-player__link > .pd-progress, .pd-player__link > .pd-coins) { opacity: 0; }
+  .pd-collapsed .pd-player__link { grid-template-columns: 44px 0; column-gap: 0; padding-inline: 2px; }
+  .pd-collapsed .pd-player__link > .pd-progress, .pd-collapsed .pd-player__link > .pd-coins { width: 0; overflow: hidden; }
+  .pd-side-animate .pd-side { transition: width var(--dur-pop) var(--ease-out); }
+  .pd-side-animate body[data-shell] { transition: padding-left var(--dur-pop) var(--ease-out); }
+}
+@media (min-width: 701px) { .pd-nav { grid-template-columns: minmax(0, 1fr); } .pd-nav > * { min-width: 0; } }

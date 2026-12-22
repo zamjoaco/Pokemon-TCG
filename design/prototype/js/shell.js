@@ -274,7 +274,7 @@
     var brand = el('a', 'pd-brand');
     brand.href = 'lobby.html';
     var mark = el('span', 'pd-brand__mark');
-    mark.appendChild(PD.icon('lightning'));
+    mark.appendChild(PD.icon('lobby'));
     brand.append(mark, el('span', 'pd-brand__name', 'Pok\u00e9Duelist'));
     brand.setAttribute('aria-label', 'Pok\u00e9Duelist, go to lobby');
 
@@ -299,9 +299,27 @@
     tip.append(store, bubble);
     nav.appendChild(tip);
 
+    var toggle = el('button', 'pd-nav__link pd-side__toggle');
+    toggle.type = 'button';
+    function setCollapsed(on) {
+      document.documentElement.classList.toggle('pd-collapsed', on);
+      toggle.setAttribute('aria-expanded', String(!on));
+      toggle.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar');
+      toggle.title = on ? 'Expand sidebar' : '';
+      toggle.replaceChildren(PD.icon(on ? 'expand' : 'collapse'), el('span', null, 'Collapse'));
+    }
+    setCollapsed(PD.store.get('sideCollapsed', false));
+    toggle.addEventListener('click', function () {
+      // Animate only on request, never while the page loads.
+      document.documentElement.classList.add('pd-side-animate');
+      var on = !document.documentElement.classList.contains('pd-collapsed');
+      PD.store.set('sideCollapsed', on);
+      setCollapsed(on);
+    });
+
     var player = el('div', 'pd-player');
     player.dataset.active = active || '';
-    side.append(brand, nav, player);
+    side.append(brand, nav, toggle, player);
     document.body.prepend(side);
     if (main) {
       var skip = el('a', 'pd-skip', 'Skip to content');

@@ -1,6 +1,6 @@
 /*
- * Lobby page: battle banner, quests, paged rooms and the mock matchmaking flow.
- * Test states: lobby.html?demo=empty (no rooms, no legal decks) and ?demo=long (very long names).
+ * Lobby page: battle banner, quests and the mock matchmaking flow.
+ * Test states: lobby.html?demo=empty (no legal decks) and ?demo=long (very long names).
  */
 (function (PD) {
   'use strict';
@@ -51,9 +51,9 @@
   PD.mountShell({ active: 'lobby' });
 
   /* ---------- Battle banner ---------- */
-  $('battle-avatar').appendChild(PD.avatar(getProfile().avatar, 96));
+  $('battle-avatar').prepend(PD.avatar(getProfile().avatar, 64));
   var ready = PD.getDecks().filter(function (d) { return PD.validateDeck(d.cardIds).valid; }).length;
-  $('battle-deck').textContent = ready + (ready === 1 ? ' deck' : ' decks') + ' ready for battle';
+  $('battle-deck').textContent = ready + (ready === 1 ? ' deck' : ' decks') + ' ready. Quick, ranked or with a friend.';
   /* ---------- Online counter and news ---------- */
   var online = 1284;
   setInterval(function () {
@@ -65,10 +65,11 @@
   var newsIndex = 0;
   var newsPaused = false;
   $('ticker').textContent = $('ticker').title = NEWS[0];
+  $('ticker-toggle').appendChild(PD.icon('pause'));
   $('ticker-toggle').addEventListener('click', function () {
     newsPaused = !newsPaused;
     this.setAttribute('aria-pressed', String(newsPaused));
-    this.textContent = newsPaused ? 'Play' : 'Pause';
+    this.replaceChildren(PD.icon(newsPaused ? 'play' : 'pause'));
     this.setAttribute('aria-label', newsPaused ? 'Resume news' : 'Pause news');
   });
   setInterval(function () {
@@ -254,167 +255,4 @@
 
   $('play').addEventListener('click', function () { openPlay(); });
 
-  /* ---------- Rooms ---------- */
-  function rooms() {
-    if (demo === 'empty') return PD.store.get('myRooms', []);
-    var all = PD.store.get('myRooms', []).concat(PD.data.rooms);
-    if (demo !== 'long') return all;
-    return all.map(function (room) { return Object.assign({}, room, { name: room.name + ' ' + LONG, host: LONG }); });
-  }
-
-  function askCode(room, onValid) {
-    var form = el('form', 'modal-form');
-    form.noValidate = true;
-    var label = el('label', 'pd-label', 'Room code (4 digits)');
-    label.htmlFor = 'room-code';
-    var input = el('input', 'pd-input');
-    input.id = 'room-code';
-    input.inputMode = 'numeric';
-    input.maxLength = 4;
-    input.autocomplete = 'off';
-    input.setAttribute('aria-describedby', 'room-code-error');
-    var error = el('span', 'pd-error');
-    error.id = 'room-code-error';
-    error.setAttribute('role', 'alert');
-    var submit = button('Unlock', 'pd-btn--primary');
-    submit.type = 'submit';
-    var end = el('div', 'modal-end');
-    end.appendChild(submit);
-    form.append(el('p', null, 'Demo: any 4 digits work, except 0000.'), label, input, error, end);
-    var modal = PD.openModal({ title: 'Private room', body: form });
-    var done = false;
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      if (done) return;
-      var ok = /^\d{4}$/.test(input.value) && input.value !== '0000';
-      error.textContent = ok ? '' : 'That code does not open this room.';
-      if (!ok) { input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
-      done = true;
-      modal.close();
-      setTimeout(onValid, 180); // let the first dialog finish closing
-    });
-    input.focus();
-  }
-
-  function roomItem(room) {
-    var item = el('li', 'room');
-    var text = el('div');
-    text.style.minWidth = '0';
-    var tags = el('div', 'room__tags');
-    tags.append(el('span', 'pd-badge pd-badge--' + (room.mode === 'ranked' ? 'info' : 'neutral'), modeName(room.mode)),
-      el('span', 'pd-badge pd-badge--neutral', room.players + '/' + room.capacity + ' players'));
-    if (room.status === 'private') {
-      var lock = el('span', 'pd-badge');
-      lock.append(PD.icon('lock'), el('span', null, 'Private'));
-      tags.appendChild(lock);
-    }
-    var title = el('h3', null, room.name);
-    title.title = room.name;
-    var age = room.minutesAgo ? room.minutesAgo + ' min ago' : 'just now';
-    var meta = el('p', 'room__meta', room.mine ? 'Your room · ' + age : room.host + ' · Lv ' + room.hostLevel + ' · ' + age);
-    text.append(title, meta, tags);
-
-    var action;
-    if (room.mine) {
-      action = button('Close', 'pd-btn--sm pd-btn--danger', function () {
-        PD.store.set('myRooms', PD.store.get('myRooms', []).filter(function (r) { return r.id !== room.id; }));
-        renderRooms();
-        $('create-room').focus();
-        PD.toast('Room closed.', 'info');
-      });
-    } else {
-      action = button('Join', 'pd-btn--sm', function () {
-        var join = function () {
-          openPlay({ mode: room.mode, opponent: { name: room.host, avatar: room.hostAvatar, level: room.hostLevel } });
-        };
-        if (room.status === 'private') askCode(room, join);
-        else join();
-      });
-    }
-    action.setAttribute('aria-label', (room.mine ? 'Close room ' : 'Join ' + (room.status === 'private' ? 'private room ' : '')) + room.name);
-    item.append(PD.avatar(room.mine ? getProfile().avatar : room.hostAvatar), text, action);
-    return item;
-  }
-
-  /* Stands in for GET /rooms?page=&size=: the server pages the list, the client only asks for one page. */
-  var PAGE_SIZE = 4;
-  var roomPage = 0;
-  function fetchRooms(page) {
-    var all = rooms();
-    var pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
-    page = Math.max(0, Math.min(page, pages - 1));
-    return { items: all.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), page: page, pages: pages };
-  }
-
-  function renderRooms(newId) {
-    var result = fetchRooms(newId ? 0 : roomPage);
-    roomPage = result.page;
-    var host = $('rooms');
-    host.replaceChildren();
-    PD.renderPager($('rooms-pager'), { page: result.page, pages: result.pages, onChange: function (page) { roomPage = page; renderRooms(); } });
-    if (!result.items.length) {
-      var empty = el('li', 'pd-empty');
-      empty.append(el('h3', null, 'No open rooms'), el('p', null, 'Be the first: create one and invite a friend.'));
-      host.appendChild(empty);
-      return;
-    }
-    result.items.forEach(function (room) {
-      var item = roomItem(room);
-      if (room.id === newId) item.classList.add('is-new');
-      host.appendChild(item);
-    });
-  }
-  renderRooms();
-  $('create-room').addEventListener('click', function () {
-    var form = el('form', 'modal-form');
-    form.noValidate = true;
-    var nameLabel = el('label', 'pd-label', 'Room name');
-    nameLabel.htmlFor = 'room-name';
-    var name = el('input', 'pd-input');
-    name.id = 'room-name';
-    name.maxLength = 30;
-    name.autocomplete = 'off';
-    name.placeholder = 'Sunday duels';
-    name.setAttribute('aria-describedby', 'room-name-error');
-    var error = el('span', 'pd-error');
-    error.id = 'room-name-error';
-    var modeLabel = el('label', 'pd-label', 'Mode');
-    modeLabel.htmlFor = 'room-mode';
-    var mode = el('select', 'pd-select');
-    mode.id = 'room-mode';
-    MODES.forEach(function (m) {
-      var option = el('option', null, m.name);
-      option.value = m.key;
-      mode.appendChild(option);
-    });
-    var check = el('label', 'modal-check');
-    var secret = el('input');
-    secret.type = 'checkbox';
-    check.append(secret, el('span', null, 'Private (friends need a code)'));
-    var submit = button('Create', 'pd-btn--primary');
-    submit.type = 'submit';
-    var end = el('div', 'modal-end');
-    end.appendChild(submit);
-    form.append(nameLabel, name, error, modeLabel, mode, check, end);
-    var modal = PD.openModal({ title: 'Create room', body: form });
-    var done = false;
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      if (done) return;
-      var value = name.value.trim();
-      if (value.length < 3) {
-        error.textContent = 'Give the room a name with 3 characters or more.';
-        name.setAttribute('aria-invalid', 'true');
-        name.focus();
-        return;
-      }
-      done = true;
-      var room = { id: 'mine-' + Date.now().toString(36), mine: true, name: value, mode: mode.value, status: secret.checked ? 'private' : 'open', players: 1, capacity: 2, minutesAgo: 0 };
-      PD.store.set('myRooms', [room].concat(PD.store.get('myRooms', [])).slice(0, 3));
-      renderRooms(room.id);
-      modal.close();
-      PD.toast(secret.checked ? 'Private room ready. Code: 4821.' : 'Room created. Waiting for a rival.', 'success');
-    });
-    name.focus();
-  });
 })(window.PD);

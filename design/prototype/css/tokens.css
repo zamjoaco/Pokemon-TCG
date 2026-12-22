@@ -5,28 +5,28 @@
 :root {
   color-scheme: dark;
 
-  /* Ground and surfaces: arena steel */
-  --ground: #0f1115;
-  --surface: #181b22;
-  --surface-2: #232834;
-  --line: #353c4b;
-  --ink: #eef0f4;          /* primary text */
-  --ink-soft: #a6aebe;
+  /* Ground and surfaces: war-room slate */
+  --ground: #0e0f10;
+  --surface: #151719;
+  --surface-2: #212427;
+  --line: #373b3e;
+  --ink: #e9e6de;          /* primary text */
+  --ink-soft: #9fa19c;
   --paper: var(--surface-2);
   --cream: var(--surface);
-  --cream-deep: #262b37;
+  --cream-deep: #262a2d;
   --sky: var(--ground);
-  --sky-deep: #0b0c10;
+  --sky-deep: #0a0b0c;
   --sky-light: var(--surface-2);
   --on-accent: #16120f;    /* text on gold, leaf and type colors */
 
   /* Actions and states */
-  --ember: #cf3a22;        /* primary action, white text */
-  --ember-hi: #ff6a45;     /* ember on dark ground: rules, focus, text */
-  --sun: #f0b429;          /* rewards, XP, ownership counts */
-  --sun-light: #3a2f17;
-  --berry: #b81f3c;        /* destructive, white text */
-  --leaf: #4cc38a;
+  --ember: #9e2f1f;        /* primary action, white text */
+  --ember-hi: #e0705a;     /* ember on dark ground: rules, focus, text */
+  --sun: #b59a62;          /* brass: rewards, XP, ownership counts */
+  --sun-light: #2e2818;
+  --berry: #8e2436;        /* destructive, white text */
+  --leaf: #6fae86;
   --flame: #ff7a2f;
 
   /* Pokemon type colors (pair each with its -ink for icons and text) */
