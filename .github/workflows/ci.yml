@@ -11,12 +11,19 @@ on:
       - develop
       - main
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       engine: ${{ steps.filter.outputs.engine }}
       app: ${{ steps.filter.outputs.app }}
@@ -56,9 +63,11 @@ jobs:
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
 
-  engine:
+  modules:
     needs: changes
-    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.engine == 'true'
+    if: >-
+      needs.changes.outputs.full != 'true' &&
+      (needs.changes.outputs.engine == 'true' || needs.changes.outputs.app == 'true' || needs.changes.outputs.gateway == 'true')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,33 +76,21 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - run: ./mvnw -B -pl backend/engine -amd verify
-
-  app:
-    needs: changes
-    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: maven
-      - run: ./mvnw -B -pl backend/app -amd verify
-
-  gateway:
-    needs: changes
-    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.gateway == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: maven
-      - run: ./mvnw -B -pl backend/gateway -amd verify
+      - id: select-modules
+        env:
+          ENGINE_CHANGED: ${{ needs.changes.outputs.engine }}
+          APP_CHANGED: ${{ needs.changes.outputs.app }}
+          GATEWAY_CHANGED: ${{ needs.changes.outputs.gateway }}
+        run: |
+          modules=()
+          if [[ "$ENGINE_CHANGED" == "true" ]]; then modules+=("backend/engine"); fi
+          if [[ "$APP_CHANGED" == "true" ]]; then modules+=("backend/app"); fi
+          if [[ "$GATEWAY_CHANGED" == "true" ]]; then modules+=("backend/gateway"); fi
+          MODULES=$(IFS=,; echo "${modules[*]}")
+          echo "modules=$MODULES" >> "$GITHUB_OUTPUT"
+      - env:
+          MODULES: ${{ steps.select-modules.outputs.modules }}
+        run: ./mvnw -B -pl "$MODULES" -am -amd verify
 
   full-build:
     needs: changes
@@ -112,21 +109,17 @@ jobs:
     if: always()
     needs:
       - changes
-      - engine
-      - app
-      - gateway
+      - modules
       - full-build
     runs-on: ubuntu-latest
     steps:
       - name: Check required jobs
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
-          ENGINE_RESULT: ${{ needs.engine.result }}
-          APP_RESULT: ${{ needs.app.result }}
-          GATEWAY_RESULT: ${{ needs.gateway.result }}
+          MODULES_RESULT: ${{ needs.modules.result }}
           FULL_BUILD_RESULT: ${{ needs.full-build.result }}
         run: |
-          for result in "$CHANGES_RESULT" "$ENGINE_RESULT" "$APP_RESULT" "$GATEWAY_RESULT" "$FULL_BUILD_RESULT"; do
+          for result in "$CHANGES_RESULT" "$MODULES_RESULT" "$FULL_BUILD_RESULT"; do
             if [ "$result" = failure ] || [ "$result" = cancelled ]; then
               echo "A required CI job ended with: $result"
               exit 1
