@@ -172,9 +172,22 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **Binder:** nine pockets per page in number order. Filters dim what does not match and open the first matching page.
 - **Modal:** dark, with an ember top edge. For details and short forms.
 
+## Match board
+
+A fixed 1310x714 scene without the sidebar, scaled to the window, over an original arena backdrop (`design/prototype/img/arena.svg`).
+
+- **Sides:** the opponent's plate sits top left and yours bottom left. A plate shows prizes left and the cards in hand, in deck and discarded, each with its label.
+- **Opponent:** the Bench is public and labelled with their name; the hand is shown as card backs only. Clicking the trainer or the name opens a profile summary.
+- **Cards:** always upright. Energy icons overlap the top edge; HP, bar, Tool and condition sit below with no box behind them.
+- **Special conditions:** each one animates on the card (asleep, burned, poisoned, paralyzed, confused) and is also written as a tag.
+- **Turn:** one button at the top right holds turn, player and phase. It drops down the phases and the match log.
+- **Stadium:** the slot is visible only when a Stadium is in play or a dragged card can be dropped there.
+- **Card menu:** the actions of the card; viewing it is an eye icon.
+- **Settings:** a gear opens language, music and effects volume, card animations and surrender.
+
 ## Motion
 
-Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn is the one authored movement. Reduced motion removes travel and keeps fades.
+Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn and the special conditions are the authored movements. Reduced motion removes travel and keeps fades.
 
 ## Do's and Don'ts
 
@@ -194,7 +207,8 @@ Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The bin
 ## Not decided yet
 
 - Real card art (placeholders until the XY1 import).
-- The match board, store and admin panels in this direction.
+- The store, pack opening and admin panels in this direction.
+- The trainers on the board (flat stand-ins for the customizable 3D models).
 - The title and login screen, which still has the earlier playful illustration on the new ground.
 - The deck builder layout, which only changed color: it keeps two panels with inner scroll.
 - A light theme (none planned).

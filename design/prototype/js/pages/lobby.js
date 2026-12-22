@@ -239,13 +239,11 @@
       var versus = el('div', 'versus');
       var vs = el('span', 'versus__vs', 'VS');
       versus.append(fighter('', me, deck ? deck.name : 'Your deck'), vs, fighter('fighter--foe', foe, modeName(selected.mode)));
-      var note = el('p', 'pd-muted', 'The duel board is not part of this prototype yet.');
-      note.setAttribute('role', 'status');
-      var back = button('Back to lobby', 'pd-btn--primary', modal.close);
+      var enter = button('Enter the duel', 'pd-btn--primary', function () { window.location.href = 'board.html'; });
       var end = el('div', 'modal-end');
-      end.appendChild(back);
-      body.replaceChildren(versus, note, end);
-      back.focus({ preventScroll: true });
+      end.append(button('Back to lobby', '', modal.close), enter);
+      body.replaceChildren(versus, end);
+      enter.focus({ preventScroll: true });
     }
 
     setup();

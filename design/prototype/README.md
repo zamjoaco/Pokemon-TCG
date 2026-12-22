@@ -17,12 +17,14 @@ Fonts in `fonts/` are Saira and Saira Condensed, from Google Fonts, under the SI
 | `js/mock-data.js` | `PD.data` and `PD.validateDeck` |
 | `js/card.js` | Card, modal, icons, avatars |
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
+| `board.html`, `js/pages/board.js`, `css/pages/board.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
+| `img/arena.svg` | Board backdrop, original artwork |
 | `_foundation-demo.html` | Every component on one page |
 
 ## Page template
 
 Screen pages live next to the demo and are named `lobby.html`, `collection.html`, `decks.html`,
-`profile.html` (the sidebar links to these names). Do not edit the shared files from a screen task;
+`profile.html` (the sidebar links to these names). `board.html` is reached from the lobby. Do not edit the shared files from a screen task;
 put page-only styles in the page.
 
 ```html
@@ -58,7 +60,7 @@ call `PD.initTabs()` there if it uses tabs.
 | `PD.renderCard(card, {size, owned, missing, draggable, interactive}) -> HTMLElement` | `size`: `'sm'`, `'md'` (default), `'lg'`. `<button>` unless `interactive: false`. No click handler attached. Drag data is `text/plain` = card id |
 | `PD.openCardModal(card) -> {el, close()}` | Large tilting card with attacks |
 | `PD.openModal({title, body, actions, className, onClose}) -> {el, close()}` | `body`: Node or plain string. `actions`: `[{label, variant, onClick(close)}]` |
-| `PD.icon(name) -> SVGElement` | Type names, `trainer`, `lobby`, `collection`, `decks`, `profile`, `store`, `coin`, `search`, `close`, `lock`, `check`, `plus`, `minus`, `circle`, `diamond` |
+| `PD.icon(name) -> SVGElement` | Type names, `trainer`, `lobby`, `collection`, `decks`, `profile`, `store`, `coin`, `search`, `close`, `lock`, `check`, `plus`, `minus`, `circle`, `diamond`, `eye`, `gear` |
 | `PD.typeIcon(type, size?) -> HTMLElement` | Round labelled type badge; `size` in px |
 | `PD.avatar(key, size?) -> HTMLElement` | `ember`, `ripple`, `sprout`, `volt`, `dusk` |
 | `PD.mountShell({active}) -> HTMLElement` | `active`: `lobby`, `collection`, `decks`, `profile` |
