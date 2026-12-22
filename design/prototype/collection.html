@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Collection · PokéDuelist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/collection.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head">
+      <h1 class="pd-page-title">My Collection</h1>
+      <details class="pd-disclosure col-set" id="set">
+        <summary><span id="set-total"></span><span class="pd-progress" id="set-progress" aria-label="Set completion"></span></summary>
+        <div class="col-set__panel">
+          <p class="pd-muted" id="total-copies"></p>
+          <div id="rarity-list"></div>
+        </div>
+      </details>
+      <div class="col-switch pd-head__end" role="group" aria-label="View" id="view-switch">
+        <button type="button" class="col-seg" data-value="grid" aria-pressed="true">Grid</button>
+        <button type="button" class="col-seg" data-value="binder" aria-pressed="false">Binder</button>
+      </div>
+    </div>
+
+    <div class="col-toolbar" role="search" aria-label="Filter cards">
+      <div class="col-types" id="types" role="group" aria-label="Types"></div>
+      <div class="col-switch" id="kind" role="group" aria-label="Card kind">
+        <button type="button" class="col-seg" data-value="all">All</button>
+        <button type="button" class="col-seg" data-value="Pokemon">Pokémon</button>
+        <button type="button" class="col-seg" data-value="Trainer">Trainer</button>
+      </div>
+      <div class="pd-search col-search" id="search-box">
+        <label class="pd-sr-only" for="search">Search by name</label>
+        <input class="pd-input" id="search" type="search" placeholder="Search by name (press /)" autocomplete="off" maxlength="60">
+      </div>
+      <output class="pd-sr-only" id="count" for="search" aria-live="polite"></output>
+    </div>
+
+    <div id="results">
+      <ul class="col-grid" id="grid" aria-label="Cards"></ul>
+      <nav id="grid-pager" aria-label="Card pages"></nav>
+
+      <section id="binder" aria-label="Binder" hidden>
+        <div class="col-stage">
+          <button type="button" class="pd-btn pd-btn--sm" id="prev">Prev</button>
+          <div class="col-book" id="book" tabindex="-1"></div>
+          <button type="button" class="pd-btn pd-btn--sm" id="next">Next</button>
+        </div>
+        <p class="col-pageno"><span id="pageno" aria-live="polite"></span><span id="found"></span></p>
+      </section>
+
+      <div class="pd-empty" id="empty" hidden>
+        <h2>No cards match</h2>
+        <p>Try another name or loosen a filter.</p>
+        <button type="button" class="pd-btn pd-btn--primary" id="empty-clear">Clear filters</button>
+      </div>
+    </div>
+  </main>
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/collection.js"></script>
+</body>
+</html>

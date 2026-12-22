@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lobby · PokéDuelist</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/lobby.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head">
+      <h1 class="pd-page-title">Lobby</h1>
+      <div class="ticker">
+        <span class="pd-badge">News</span>
+        <p class="ticker__text" id="ticker"></p>
+        <button type="button" class="pd-btn pd-btn--sm" id="ticker-toggle" aria-pressed="false">Pause</button>
+      </div>
+      <p class="online pd-head__end"><span class="online__dot" aria-hidden="true"></span><span id="online">1,284</span>&nbsp;online</p>
+    </div>
+
+    <div class="arena">
+      <div class="arena__main">
+        <section class="battle" aria-labelledby="battle-title">
+          <h2 id="battle-title">Enter the arena</h2>
+          <p class="battle__deck" id="battle-deck"></p>
+          <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="play" aria-haspopup="dialog">Battle</button>
+          <div class="battle__versus" aria-hidden="true">
+            <span id="battle-avatar"></span>
+            <strong>VS</strong>
+            <span class="battle__unknown">?</span>
+          </div>
+        </section>
+
+        <details class="pd-disclosure quests-box" open>
+          <summary><h2 id="quests-title">Daily quests</h2><span class="pd-badge" id="quests-ready" hidden></span></summary>
+          <ul class="quests" id="quests"></ul>
+        </details>
+      </div>
+
+      <section class="rooms" aria-labelledby="rooms-title">
+        <div class="rooms__head">
+          <h2 id="rooms-title">Open rooms</h2>
+          <button type="button" class="pd-btn pd-btn--sm" id="create-room" aria-haspopup="dialog">Create room</button>
+        </div>
+        <ul class="rooms__list" id="rooms"></ul>
+        <nav id="rooms-pager" aria-label="Room pages"></nav>
+      </section>
+    </div>
+  </main>
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/lobby.js"></script>
+</body>
+</html>
