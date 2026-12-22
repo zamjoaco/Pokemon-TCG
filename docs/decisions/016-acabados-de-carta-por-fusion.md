@@ -10,16 +10,9 @@ date: 2026-12-22
 Al abrir sobres se acumulan copias repetidas que hoy no sirven para nada. En modo colección ([ADR-011](011-modos-de-mazo.md)) un mazo usa hasta 4 copias con el mismo nombre, así que las demás sobran. Queremos darles un uso sin crear ventajas en la partida.
 
 ## Decisión (propuesta)
-Fusionar copias sobrantes desbloquea un **acabado visual** para esa carta. Hay cinco niveles, que se desbloquean en orden.
+Cada carta de la colección puede subir por **cinco niveles de acabado**, en orden, fusionando sus copias sobrantes. El nivel 0 es la carta original.
 
-| Nivel | Acabado | Identificador | Aspecto | Movimiento |
-|---|---|---|---|---|
-| 0 | Original | `NONE` | La carta tal como viene del catálogo | No |
-| 1 | Bronce | `BRONZE` | Marco metálico cobrizo | No |
-| 2 | Plata | `SILVER` | Marco metálico claro | No |
-| 3 | Oro | `GOLD` | Marco metálico dorado | No |
-| 4 | Plasma | `PLASMA` | Marco de neón magenta y naranja | Solo el resplandor, que gira alrededor del marco |
-| 5 | Cósmico | `COSMIC` | Marco violeta y azul con un efecto, resplandor y brillo sobre la carta | Marco, efecto, brillo y entrada |
+**La cantidad de niveles está confirmada. Su aspecto no:** el diseño visual se define más adelante. Hasta entonces la interfaz solo indica el número de nivel.
 
 ### Reglas
 - El acabado es **solo cosmético**: no cambia HP, daño, reglas ni emparejamiento. El `engine` no lo conoce.
@@ -27,7 +20,7 @@ Fusionar copias sobrantes desbloquea un **acabado visual** para esa carta. Hay c
 - El acabado pertenece a la carta del jugador, no a una copia: se aplica a todas las que tenga.
 - El jugador puede mostrar cualquier nivel que ya haya desbloqueado, incluido el original.
 - Las Energías Básicas no se fusionan, porque no tienen límite de copias.
-- Los marcos son los mismos para todas las cartas, sin importar su tipo de energía.
+- Los niveles se identifican por número (1 a 5) en datos y código, para que los nombres y el diseño puedan cambiar sin migraciones.
 
 ### Costo inicial, en copias sobrantes
 | Rareza | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 | Nivel 5 | Total |
@@ -38,12 +31,24 @@ Fusionar copias sobrantes desbloquea un **acabado visual** para esa carta. Hay c
 
 Son valores de partida. Se ajustan con una simulación de apertura de sobres (TT-09-01) antes de implementarlos, y viven en configuración, no en el código.
 
-### Presentación
-- Todo son capas de CSS y SVG sobre la imagen oficial, que **no se modifica**. No se generan imágenes por nivel.
-- Unas gemas en el borde inferior indican el nivel, para no depender solo del color.
-- **Cartas EX, niveles 4 y 5:** el Pokémon sobresale del marco. Cada carta necesita su contorno trazado a mano; si no lo tiene, se muestra el marco sin recorte. En `xy1` son 14 cartas, contando las 2 Mega. Lo recortado no debe tapar el nombre, los HP ni los ataques.
-- Con `prefers-reduced-motion` no hay movimiento. En el tablero, las animaciones se limitan al Pokémon Activo.
-- La inclinación al pasar el mouse es decorativa: ninguna acción depende de ella.
+### Referencia visual (provisoria)
+Se hizo una maqueta para ver cómo podría quedar. Sirve de punto de partida, **no es una especificación**:
+
+| Nivel | Idea explorada | Movimiento |
+|---|---|---|
+| 1 | Marco bronce | No |
+| 2 | Marco plata | No |
+| 3 | Marco oro | No |
+| 4 | Marco de neón magenta y naranja | Solo el resplandor |
+| 5 | Marco violeta y azul con un efecto (rayos o nebulosa) | Marco, efecto y brillo sobre la carta |
+
+También se probó que en las cartas EX, desde el nivel 4, el Pokémon sobresalga del marco. Requiere trazar a mano el contorno de cada carta (14 en `xy1`, contando las 2 Mega).
+
+El diseño final deberá respetar esto:
+- La imagen oficial no se modifica: los efectos son capas encima.
+- El nivel no se distingue solo por el color.
+- Nada tapa el nombre, los HP ni los ataques.
+- Se respeta `prefers-reduced-motion` y se limita la cantidad de animaciones en el tablero.
 
 ### Datos y consistencia
 - Módulo `store`. Tabla `card_finishes`: usuario, carta, nivel desbloqueado y nivel mostrado, con una sola fila por usuario y carta.
@@ -59,10 +64,10 @@ Son valores de partida. Se ajustan con una simulación de apertura de sobres (TT
 ## Consecuencias
 - Las repetidas tienen un uso y la tienda gana sentido a largo plazo.
 - Un nivel 5 pide muchas copias: 19 de una común o 9 de una EX, contando las 4 que se conservan. Puede hacer falta otra vía además de los sobres.
-- Trazar contornos es trabajo manual y se repite con cada expansión.
-- Los marcos deben convivir con la dirección visual que se apruebe (ADR-015, en revisión).
+- La fusión se puede construir y probar sin esperar el diseño visual.
+- El diseño deberá convivir con la dirección visual que se apruebe (ADR-015, en revisión).
 
 ## Por definir
-- Efecto del nivel 5: **rayos** (recomendado, se distingue mejor en tamaño chico) o **nebulosa**.
-- Si se puede completar una fusión con monedas (HU-09-08) y vender copias sobrantes (HU-09-09), y a qué precio.
+- Diseño visual y nombres de los cinco niveles (HU-13-01).
+- Si se puede completar una fusión con monedas (HU-09-07) y vender copias sobrantes (HU-09-08), y a qué precio.
 - Pasa a `aceptada` cuando ambos integrantes la aprueben.
