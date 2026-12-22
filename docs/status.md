@@ -13,13 +13,14 @@ updated: 2026-12-22
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
+- Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-13).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
 
 ## En revisión
-- PR #82 (prototipo y ADR-015, ya `aceptada`) abierto contra `develop`.
-- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad).
+- PR #82 (prototipo, ADR-015 ya `aceptada` y ADR-016) abierto contra `develop`.
+- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 016 (salas solo por código).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 
 ## Próximos pasos
@@ -35,6 +36,7 @@ updated: 2026-12-22
 - Duración de los sprints (1 o 2 semanas).
 - Alcance exacto del código a copiar del curso (auth/gateway) y de un posible WAF.
 - Verificar términos vigentes del hosting gratuito.
+- Partidas contra bots (EX-13): si dan monedas y si avanzan misiones.
 - Política de retención de logs de partida.
 - Detalle de efectos de las 146 cartas de `xy1` (nivel 1/2/3) y cuáles entran en el mazo temático inicial.
 - Estrategia de seguridad adicional: 2FA, recuperación de contraseña, sesiones concurrentes.

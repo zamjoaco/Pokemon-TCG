@@ -76,6 +76,11 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - HU-07-06 · Observer: publicar eventos de juego (knockout, Premio, condición, fin de turno) · 3 · Must
 - HU-07-07 · Reconstrucción de una partida desde el log · 5 · Should
 
+**EX-13 — Partidas contra bots** (sin estimar)
+- Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.
+  - El bot juega en el backend con las mismas reglas y solo ve la información que vería un jugador.
+  - Pendiente de decidir: si dan monedas y si avanzan misiones.
+
 ## EP-08 Tablero y UI (v0.4)
 - TT-08-01 · Rediseño visual y sistema de diseño (el anterior fue rechazado) · 8 · Must
 - HU-08-01 · Lobby: crear y unirse a partidas · 5 · Must

@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, backlog]
 status: borrador
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Backlog de producto
@@ -18,7 +18,7 @@ Reglas de trabajo en [`../proceso/scrum.md`](../proceso/scrum.md). Requisitos en
 | EP-04 | Mazos | RF-04 | Must | v0.3 | B | 25 |
 | EP-05 | Motor de juego (núcleo) | RF-01, RF-02, RNF-02b, RNF-04 | Must | v0.2 | A | 80 |
 | EP-06 | Efectos de cartas | RF-02, ENT-05 | Must | v0.2 a v0.4 | A | 60 |
-| EP-07 | Servicio de partida y tiempo real | RF-03, RF-05, RF-06 | Must | v0.4 | A | 45 |
+| EP-07 | Servicio de partida y tiempo real | RF-03, RF-05, RF-06, EX-13 | Must | v0.4 | A | 45 |
 | EP-08 | Tablero y UI | RF-07, RNF-06 | Must | v0.4 | A y B | 70 |
 | EP-09 | Economía y tienda | EX-05..07 | Should | v0.5 | B | 40 |
 | EP-10 | Roles y moderación | EX-03, EX-04 | Should | v0.6 | B | 30 |
