@@ -47,10 +47,22 @@
           </div>
         </section>
 
-        <details class="pd-disclosure quests-box" open>
-          <summary><h2 id="quests-title">Daily quests</h2><span class="pd-badge" id="quests-ready" hidden></span><span class="quests-box__reset">New at midnight</span></summary>
-          <ul class="quests" id="quests"></ul>
-        </details>
+        <div class="dock">
+          <div class="dock__item">
+            <button type="button" class="dock__btn" popovertarget="panel-quests">Daily quests <span class="pd-badge" id="quests-ready" hidden></span></button>
+            <section class="dock__panel" id="panel-quests" popover aria-labelledby="quests-title">
+              <header class="dock__head"><h2 id="quests-title" tabindex="-1">Daily quests</h2><span>New at midnight</span></header>
+              <ul class="quests" id="quests"></ul>
+            </section>
+          </div>
+          <div class="dock__item">
+            <button type="button" class="dock__btn" popovertarget="panel-history">Recent matches</button>
+            <section class="dock__panel" id="panel-history" popover aria-labelledby="history-title">
+              <header class="dock__head"><h2 id="history-title">Recent matches</h2><a href="profile.html">Full history</a></header>
+              <ul class="rows" id="history"></ul>
+            </section>
+          </div>
+        </div>
       </div>
     </div>
   </main>

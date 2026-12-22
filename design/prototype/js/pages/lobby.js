@@ -1,5 +1,5 @@
 /*
- * Lobby page: match setup banner, quests and the mock matchmaking flow.
+ * Lobby page: match setup banner, the quests and history dropdowns and the mock matchmaking flow.
  * Test states: lobby.html?demo=empty (no legal decks) and ?demo=long (very long names).
  */
 (function (PD) {
@@ -85,7 +85,7 @@
     var claimed = PD.store.get('claimedQuests', []);
     var claimable = QUESTS.filter(function (q) { return q.progress >= q.goal && claimed.indexOf(q.id) === -1; }).length;
     $('quests-ready').hidden = !claimable;
-    $('quests-ready').textContent = claimable + ' to claim';
+    $('quests-ready').replaceChildren(String(claimable), el('span', null, ' to claim'));
     $('quests').replaceChildren.apply($('quests'), QUESTS.map(function (quest) {
       var done = quest.progress >= quest.goal;
       var taken = claimed.indexOf(quest.id) !== -1;
@@ -108,7 +108,6 @@
           if (coins) coins.classList.add('is-bumped');
           renderQuests();
           PD.toast('+' + quest.reward + ' coins added!', 'success');
-          $('quests-title').tabIndex = -1;
           $('quests-title').focus({ preventScroll: true });
         });
         action.prepend(PD.icon('coin'));
@@ -158,6 +157,7 @@
     $('play').disabled = $('join-code').disabled = !deck;
   }
 
+
   // Rich options only where the select can draw them; a native list would glue the texts together.
   var rich = window.CSS && CSS.supports('appearance', 'base-select');
   decks.forEach(function (d) {
@@ -190,6 +190,25 @@
   });
   renderFan();
   renderActions();
+
+  /* ---------- Recent matches ---------- */
+  function row(avatar, title, detail, end) {
+    var item = el('li', 'row');
+    var text = el('span', 'row__text');
+    var strong = el('strong', null, title);
+    strong.title = title;
+    text.append(strong, el('small', null, detail));
+    item.append(PD.avatar(avatar), text, end);
+    return item;
+  }
+
+  $('history').replaceChildren.apply($('history'), PD.data.history.slice(0, 3).map(function (match) {
+    var won = match.result === 'win';
+    var used = decks.find(function (d) { return d.id === match.deckId; });
+    var end = el('span', 'row__result' + (won ? '' : ' row__result--loss'), won ? 'Win' : 'Loss');
+    end.appendChild(el('small', null, '+' + match.coins + ' coins'));
+    return row(match.opponentAvatar, match.opponent, (used ? used.name + ' · ' : '') + match.minutes + ' min', end);
+  }));
 
   /* ---------- Play flow ---------- */
   /* kind: 'queue' (matchmaking), 'host' (own room) or 'join' (a friend's room). */

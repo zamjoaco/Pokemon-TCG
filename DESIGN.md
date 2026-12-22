@@ -140,7 +140,7 @@ Numbers that change use tabular figures.
 - **Shell:** fixed sidebar of 224px; a 72px icon rail at 1100px and below; a bottom bar at 700px and below. The player block at the foot is the only way into the profile.
 - **Content:** max width 1280px, padding 24px 32px.
 - **Heading line:** title, related status and controls share one row. No row exists only to hold a button.
-- **One viewport:** long lists paginate (history 5, decks 6, cards as many as fit). The open room list of the backlog is not designed yet; when it is, the server pages it. Narrow screens may scroll.
+- **One viewport:** long lists paginate (history 5, decks 6, cards as many as fit). Narrow screens may scroll.
 - **One primary action per screen:** Find match (or Create room) in the lobby; New deck as a floating button on the deck list.
 - **No repetition:** what the sidebar shows (navigation, level, XP, coins) is not shown again in the content.
 
@@ -166,7 +166,7 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **Tabs:** text on a 1px line, with a 3px ember underline on the selected one.
 - **Segmented control:** a bordered strip; the pressed option is ember. In the lobby it is an ember underline, so the main action stays the only ember fill.
 - **Row list:** the default container for quests, decks and history: rows divided by 1px lines, no boxes. A deck row expands to show its actions.
-- **Dropdown and collapsible:** native `details`, for secondary information such as set progress and daily quests.
+- **Dropdown and collapsible:** native `details`, for secondary information such as set progress. The lobby has a row of two dropdowns (daily quests, recent matches) that float over the page, one at a time, so opening one never adds scroll.
 - **Banner:** the one large surface per screen (profile trainer with the favorite cards fanned; lobby match setup: mode, deck and main action on the left, three Pokémon of the chosen deck fanned against an unknown rival on the right). The lobby remembers the last mode and deck.
 - **Card:** a light printed object with dark text, in three sizes. Missing cards are blacked out with a dashed edge. Copies show as a gold count.
 - **Binder:** nine pockets per page in number order. Filters dim what does not match and open the first matching page.
