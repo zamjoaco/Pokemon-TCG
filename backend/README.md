@@ -16,9 +16,9 @@ Run from the repository root:
 # Full build: all modules, tests and JaCoCo reports
 ./mvnw -B verify
 
-# One module plus the modules that depend on it
-./mvnw -B -pl <module> -amd verify
-# e.g. ./mvnw -B -pl backend/engine -amd verify
+# One module, the modules it needs, and the modules that depend on it
+./mvnw -B -pl <module> -am -amd verify
+# e.g. ./mvnw -B -pl backend/engine -am -amd verify
 ```
 
 On Windows use `mvnw.cmd` instead of `./mvnw`.

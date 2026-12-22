@@ -48,7 +48,7 @@ Modules talk through public interfaces or application events only. No cross-modu
 - Do not commit or push unless the user asks.
 
 ## Build and test (path-aware)
-- Changed one module: `./mvnw -B -pl <module> -amd verify` (module plus its dependents).
+- Changed one module: `./mvnw -B -pl <module> -am -amd verify` (module, its dependencies and its dependents).
 - Full verification (PR to `develop`/`main`, nightly): `./mvnw -B verify` (includes JaCoCo gates and Testcontainers).
 - Frontend: `npm ci && npm run lint && npm test` inside `frontend/`.
 - Coverage gates: >= 80% global, >= 90% on `RuleValidator`, `DamageCalculator`, `StatusEffectManager`.
