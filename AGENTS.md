@@ -61,7 +61,7 @@ Modules talk through public interfaces or application events only. No cross-modu
 - Orchestration with Orca workers: `orchestration`. Workers read this file and `docs/status.md` first, commit on a local
   `feature/*` branch from `develop`, and never push, merge or touch `main`/`develop`. The coordinator owns `docs/decisions/`
   and `docs/status.md`.
-- Visual direction is provisional: `DESIGN.md` and `design/mockups/` are being redone. Do not treat them as final.
+- Visual direction: `DESIGN.md` and `design/prototype/` (ADR-015). Build UI on those tokens and patterns.
 
 ## Language and attribution
 - All code, comments, identifiers, commit messages, branch names, PR text and `AGENTS.md` are in English.

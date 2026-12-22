@@ -67,6 +67,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-07 Servicio de partida y tiempo real (v0.4)
 - HU-07-01 · Crear partida, lobby y emparejamiento · 5 · Must
+  - La lista de salas abiertas se pagina en el backend (`page`, `size`); el lobby pide de a una página.
 - TT-07-01 · Adaptador del engine: aplicar comando, cargar y guardar estado · 5 · Must
 - HU-07-02 · Persistencia de snapshot JSONB y log de eventos inmutable en una transacción · 8 · Must
 - HU-07-03 · WebSocket con STOMP, autenticado en el handshake · 8 · Must
