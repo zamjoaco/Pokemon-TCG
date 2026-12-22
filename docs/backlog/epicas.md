@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, backlog, epicas]
 status: borrador
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Épicas e historias
@@ -92,6 +92,12 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - HU-09-03 · Tienda y apertura de sobres con RNG por rareza · 8 · Should
 - HU-09-04 · Recompensas por partida con reglas anti-abuso · 5 · Should
 - HU-09-05 · Moneda idempotente (compras sin duplicar) · 3 · Should
+- TT-09-01 · Simulación de apertura de sobres para calibrar los costos de fusión · 2 · Should
+- HU-09-06 · Fusión de copias sobrantes y desbloqueo de acabados (5 niveles, [ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · 5 · Should
+- HU-09-07 · Marcos de los 5 acabados en la carta y elección del que se muestra · 5 · Should
+- HU-09-08 · Completar una fusión con monedas · 3 · Could
+- HU-09-09 · Venta de copias sobrantes por monedas · 3 · Could
+- TT-09-02 · Contornos de las 14 cartas EX de `xy1` para que el Pokémon sobresalga del marco · 3 · Could
 
 ## EP-10 Roles y moderación (v0.6)
 - HU-10-01 · Reportes de usuarios (bug o trampa) · 5 · Should

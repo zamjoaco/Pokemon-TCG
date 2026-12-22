@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, requisitos]
 status: borrador
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Matriz de trazabilidad de requisitos
@@ -105,3 +105,4 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | EX-10 | 3D con Three.js (cartas, apertura de sobres, avatar) | frontend | Pendiente |
 | EX-11 | Despliegue público y versionado de releases | infra | Pendiente |
 | EX-12 | Expansiones adicionales y Megaevolución | catalog, engine | Pendiente |
+| EX-13 | Acabados de carta por fusión de repetidas, 5 niveles ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)) | store, frontend | Pendiente |
