@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 
 on:
   pull_request:
@@ -22,6 +22,7 @@ jobs:
       app: ${{ steps.filter.outputs.app }}
       gateway: ${{ steps.filter.outputs.gateway }}
       build: ${{ steps.filter.outputs.build }}
+      full: ${{ steps.mode.outputs.full }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -40,10 +41,24 @@ jobs:
               - 'mvnw.cmd'
               - '.mvn/**'
               - '.github/workflows/ci.yml'
+      - id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          BUILD_CHANGED: ${{ steps.filter.outputs.build }}
+        run: |
+          full=false
+          if [[ "$EVENT_NAME" == "pull_request" && ( "$BASE_REF" == "main" || "$BASE_REF" == release/* ) ]] ||
+             [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "develop" || "$REF_NAME" == "main" ) ]] ||
+             [[ "$BUILD_CHANGED" == "true" ]]; then
+            full=true
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
 
   engine:
     needs: changes
-    if: needs.changes.outputs.engine == 'true' || needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.engine == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +71,7 @@ jobs:
 
   app:
     needs: changes
-    if: needs.changes.outputs.app == 'true' || needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +84,7 @@ jobs:
 
   gateway:
     needs: changes
-    if: needs.changes.outputs.gateway == 'true' || needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.full != 'true' && needs.changes.outputs.gateway == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -82,10 +97,7 @@ jobs:
 
   full-build:
     needs: changes
-    if: >-
-      needs.changes.outputs.build == 'true' ||
-      (github.event_name == 'pull_request' && (github.base_ref == 'main' || startsWith(github.base_ref, 'release/'))) ||
-      (github.event_name == 'push' && (github.ref_name == 'develop' || github.ref_name == 'main'))
+    if: needs.changes.outputs.full == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
