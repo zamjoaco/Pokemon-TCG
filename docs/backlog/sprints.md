@@ -19,7 +19,7 @@ Sprints de 1 semana y capacidad inicial de 8 a 10 puntos ([proceso](../proceso/s
 | TT-01-04 Spike de compatibilidad con Spring Boot 4.1.1 | 2 | Va primero: si algo no es compatible, cambia el resto |
 | TT-01-01 POM padre y módulos | 3 | Java 21, Maven wrapper, versiones fijadas |
 | TT-01-02 docker-compose de datos | 2 | Solo Postgres. Sin puertos públicos salvo local; volúmenes nombrados; `.env.example` |
-| TT-01-03 CI por rutas | 3 | `paths-filter` + `mvn -pl <módulo> -amd verify` |
+| TT-01-03 CI por rutas | 3 | `paths-filter` + `./mvnw -pl <módulo> -am -amd verify` |
 
 Reparto sugerido: una persona hace el spike y el POM (5); la otra, compose y CI (5). El CI necesita el POM, así que se arma contra los módulos vacíos en cuanto existan.
 
