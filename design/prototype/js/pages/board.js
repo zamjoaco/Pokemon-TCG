@@ -438,14 +438,18 @@
   function foeProfile() {
     var body = el('div', 'bd-profile');
     var facts = el('dl', 'bd-counts');
-    [['Level', foe.level], ['Rank', foe.rank], ['Wins', foe.wins], ['Losses', foe.losses]].forEach(function (pair) {
+    // A bot only has a level: no rank, record or favorite type.
+    var rows = [['Level', foe.level]];
+    if (!foe.bot) rows.push(['Rank', foe.rank], ['Wins', foe.wins], ['Losses', foe.losses]);
+    rows.forEach(function (pair) {
       var item = el('div');
       item.append(el('dt', null, pair[0]), el('dd', null, pair[1]));
       facts.appendChild(item);
     });
     var favorite = el('p', 'pd-row', 'Favorite type');
     favorite.appendChild(PD.typeIcon(foe.favorite));
-    body.append(PD.avatar(foe.avatar, 80), facts, favorite);
+    body.append(PD.avatar(foe.avatar, 80), facts);
+    if (!foe.bot) body.appendChild(favorite);
     PD.openModal({ title: foe.name, body: body });
   }
 

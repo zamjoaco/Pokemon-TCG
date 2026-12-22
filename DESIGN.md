@@ -166,7 +166,7 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **Tabs:** text on a 1px line, with a 3px ember underline on the selected one.
 - **Segmented control:** a bordered strip; the pressed option is ember.
 - **Row list:** the default container for quests, decks and history: rows divided by 1px lines, no boxes. A deck row expands to show its actions.
-- **Dropdown and collapsible:** native `details`, for secondary information such as set progress. The lobby has a row of two dropdowns (daily quests, recent matches) that float over the page, one at a time, so opening one never adds scroll.
+- **Dropdown and collapsible:** native `details`, for secondary information such as set progress. The lobby has a row of two dropdowns (daily quests, recent matches) built as `popover` panels, not `details`: they float over the page, one at a time, so opening one never adds scroll.
 - **Banner:** the one large surface per screen (profile trainer with the favorite cards fanned; lobby: title on top and one bar at the bottom with mode, deck and main action. Quick and Ranked have their own stadium art; every mode shows three small Pokémon cards of the chosen deck just above the bar. Bot difficulty is asked in a modal after pressing Play vs bot). The lobby remembers the last mode and deck.
 - **Card:** a light printed object with dark text, in three sizes. Missing cards are blacked out with a dashed edge. Copies show as a gold count.
 - **Binder:** nine pockets per page in number order. Filters dim what does not match and open the first matching page.

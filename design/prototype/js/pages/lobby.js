@@ -20,9 +20,9 @@
     'Ranked season 3 ends in 9 days.'
   ];
   var BOTS = {
-    easy: { name: 'Easy bot', avatar: 'sprout', level: 5 },
-    medium: { name: 'Medium bot', avatar: 'ripple', level: 15 },
-    hard: { name: 'Hard bot', avatar: 'dusk', level: 30 }
+    easy: { name: 'Easy bot', avatar: 'sprout', level: 5, bot: true },
+    medium: { name: 'Medium bot', avatar: 'ripple', level: 15, bot: true },
+    hard: { name: 'Hard bot', avatar: 'dusk', level: 30, bot: true }
   };
   var QUESTS = [
     { id: 'q-win', text: 'Win 1 match', progress: 1, goal: 1, reward: 100 },
@@ -297,12 +297,13 @@
   /* No queue against a bot: pick how hard it plays and go to the board. The last pick has the focus. */
   function askLevel() {
     var list = el('div', 'levels');
-    PD.openModal({ title: 'Choose difficulty', body: list });
+    var modal = PD.openModal({ title: 'Choose difficulty', body: list });
     var buttons = Object.keys(BOTS).map(function (key) {
       var name = key.charAt(0).toUpperCase() + key.slice(1);
       var node = button(name, 'pd-btn--lg' + (key === level ? ' pd-btn--primary' : ''), function () {
         PD.store.set('lobbyLevel', key);
         PD.store.set('duel', BOTS[key]);
+        modal.el.remove(); // a page restored by Back must not bring the dialog along
         PD.go('board.html');
       });
       list.appendChild(node);

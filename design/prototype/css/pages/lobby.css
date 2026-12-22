@@ -130,6 +130,7 @@
 .dock__btn:active { transform: scale(0.98); }
 
 .dock__panel {
+  margin: auto; /* centered where anchor positioning is missing */
   width: min(440px, calc(100vw - 24px));
   max-height: calc(100dvh - 120px);
   overflow: hidden auto;
