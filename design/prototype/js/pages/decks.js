@@ -148,8 +148,10 @@
   }
 
   function formatDate(iso) {
-    var date = new Date(iso + 'T00:00:00Z');
-    return isNaN(date) ? 'never' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    // Seeds are plain days; saved decks carry the full time, shown in the local day.
+    var day = iso.length === 10;
+    var date = new Date(day ? iso + 'T00:00:00Z' : iso);
+    return isNaN(date) ? 'never' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: day ? 'UTC' : undefined });
   }
 
   function listRow(deck) {
@@ -275,7 +277,7 @@
     var d = builder.deck;
     return JSON.stringify([d.name, d.coverType, d.cardIds]);
   }
-  function isDirty() { return !!builder && snapshot() !== builder.saved; }
+  function isDirty() { return !!builder && (builder.unsaved || snapshot() !== builder.saved); }
 
   function onBeforeUnload(event) {
     event.preventDefault();
@@ -320,7 +322,8 @@
       pane: 'collection'
     };
     // A copy is unsaved work from the start: it shows as unsaved and asks before being left.
-    builder.saved = source ? JSON.stringify(['', deck.coverType, []]) : snapshot();
+    builder.saved = snapshot();
+    builder.unsaved = !!source;
     renderBuilder();
     refresh();
     builder.ready = true;
@@ -949,6 +952,7 @@
     var saved = PD.saveDeck({ id: d.id, name: d.name, coverType: d.coverType, cardIds: d.cardIds.slice() });
     d.id = saved.id;
     builder.saved = snapshot();
+    builder.unsaved = false;
     history.replaceState(null, '', builderHash());
     document.title = d.name + ' · PokéDuelist';
     refreshState();

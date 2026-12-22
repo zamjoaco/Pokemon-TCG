@@ -63,21 +63,27 @@ button.bd-plate__name { cursor: pointer; }
 .bd-mon--foe-active { left: 780px; top: 26px; width: 170px; }
 .bd-mon--me-active { left: 330px; top: 252px; width: 170px; }
 
-/* Special conditions: the card stays upright and animates */
+/* Special conditions: Asleep, Confused and Paralyzed turn the card (RF-07d); every one also animates */
+.bd-mon__turn { position: relative; transition: transform var(--dur-pop) var(--ease-spring); }
+.bd-mon__card[data-rotation="asleep"] .bd-mon__turn { transform: rotate(-90deg); }
+.bd-mon__card[data-rotation="paralyzed"] .bd-mon__turn { transform: rotate(90deg); }
+.bd-mon__card[data-rotation="confused"] .bd-mon__turn { transform: rotate(180deg); }
+/* A card on its side starts lower, and so does its energy */
+.bd-mon__card[data-rotation="asleep"] .bd-mon__energy, .bd-mon__card[data-rotation="paralyzed"] .bd-mon__energy { top: 10px; }
 .bd-fx { position: absolute; inset: 0; z-index: 3; border-radius: 8px; pointer-events: none; }
 .bd-fx i { position: absolute; font: 800 1.5rem var(--font-display); font-style: normal; color: #fff; text-shadow: 0 1px 4px #000; }
 .bd-fx i:nth-child(1) { left: 16%; bottom: 20%; }
 .bd-fx i:nth-child(2) { left: 46%; bottom: 40%; animation-delay: -0.8s !important; }
 .bd-fx i:nth-child(3) { left: 70%; bottom: 26%; animation-delay: -1.6s !important; }
-[data-condition="asleep"] .bd-fx { background: #1b2a6b80; }
-[data-condition="asleep"] .bd-fx i { animation: bd-rise 2.4s ease-out infinite; }
-[data-condition="burned"] .bd-fx { background: linear-gradient(0deg, #ff5a1fcc, #ff9a2a40 40%, transparent 65%); animation: bd-flicker 0.9s ease-in-out infinite alternate; }
-[data-condition="burned"] .bd-fx i, [data-condition="poisoned"] .bd-fx i { width: 10px; height: 10px; border-radius: 50%; animation: bd-rise 1.8s ease-out infinite; }
-[data-condition="burned"] .bd-fx i { background: #ffd522; box-shadow: 0 0 10px 3px #ff6b3d; }
-[data-condition="poisoned"] .bd-fx { background: #7b2fa066; }
-[data-condition="poisoned"] .bd-fx i { background: #d79bff; }
-[data-condition="paralyzed"] .bd-fx { background: #ffd52255; box-shadow: inset 0 0 18px #ffd522; animation: bd-jolt 1.1s steps(2, jump-none) infinite; }
-[data-condition="confused"] .bd-fx i { animation: bd-sway 1.6s ease-in-out infinite alternate; }
+.bd-fx--asleep { background: #1b2a6b80; }
+.bd-fx--asleep i { animation: bd-rise 2.4s ease-out infinite; }
+.bd-fx--burned { background: linear-gradient(0deg, #ff5a1fcc, #ff9a2a40 40%, transparent 65%); animation: bd-flicker 0.9s ease-in-out infinite alternate; }
+.bd-fx--burned i, .bd-fx--poisoned i { width: 10px; height: 10px; border-radius: 50%; animation: bd-rise 1.8s ease-out infinite; }
+.bd-fx--burned i { background: #ffd522; box-shadow: 0 0 10px 3px #ff6b3d; }
+.bd-fx--poisoned { background: #7b2fa055; }
+.bd-fx--poisoned i { background: #d79bff; margin-left: 14px; animation-delay: -0.4s; }
+.bd-fx--paralyzed { box-shadow: inset 0 0 18px 4px #ffd522; animation: bd-jolt 1.1s steps(2, jump-none) infinite; }
+.bd-fx--confused i { animation: bd-sway 1.6s ease-in-out infinite alternate; }
 @keyframes bd-rise { from { opacity: 0; transform: translateY(12px) scale(0.6); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(-48px) scale(1.15); } }
 @keyframes bd-flicker { from { opacity: 0.55; } to { opacity: 1; } }
 @keyframes bd-jolt { 0%, 70% { opacity: 0.25; transform: none; } 80% { opacity: 1; transform: translateX(3px); } 90% { opacity: 0.6; transform: translateX(-3px); } }
@@ -141,3 +147,11 @@ button.bd-plate__name { cursor: pointer; }
 .bd-log__list { margin: 0; padding: 0; overflow: auto; list-style: none; }
 .bd-log__list li { display: grid; grid-template-columns: 34px 1fr; padding: 8px 0; border-top: 1px solid var(--line); font-size: 0.875rem; }
 .bd-log__list b { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* Event notices and the last two log lines */
+.bd-notices { position: absolute; z-index: 12; left: 50%; top: 34%; display: grid; justify-items: center; gap: var(--space-2); transform: translateX(-50%); pointer-events: none; }
+.bd-notices p { margin: 0; padding: var(--space-2) var(--space-4); font: 800 1.125rem var(--font-display); white-space: nowrap; background: #0b0d11ee; border-left: 3px solid var(--ember-hi); box-shadow: var(--shadow-md); animation: bd-notice 2.6s var(--ease-out) both; }
+@keyframes bd-notice { from { opacity: 0; transform: translateY(8px); } 8%, 85% { opacity: 1; transform: none; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bd-notices p { animation: none; } }
+.bd-recent { left: 16px; top: 176px; display: grid; gap: 2px; width: 250px; padding: 0; text-align: left; font-size: 0.75rem; color: var(--ink-soft); text-shadow: 0 1px 3px #000; background: none; border: 0; cursor: pointer; }
+.bd-recent span:last-child { color: var(--ink); }

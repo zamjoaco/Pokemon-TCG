@@ -1,6 +1,6 @@
 ---
 tags: [adr]
-status: propuesta
+status: aceptada
 date: 2026-12-21
 ---
 
@@ -18,7 +18,7 @@ La dirección anterior fue rechazada. Sobre un segundo prototipo se pidió un as
 - Sidebar; al perfil se entra desde el avatar.
 - Cada pantalla entra en un viewport de escritorio (referencia 1310×714). Las listas largas se paginan; las salas, en el backend.
 - Antes que tarjetas: listas por filas, desplegables y colapsables.
-- Tablero sin sidebar, sobre un fondo de estadio propio. Las cartas quedan siempre verticales: los estados especiales se muestran con una animación y una etiqueta, no girando la carta.
+- Tablero sin sidebar, sobre un fondo de estadio propio. Dormido, Confundido y Paralizado giran la carta (RF-07d) y se excluyen entre sí; Quemado y Envenenado se suman. Cada estado tiene además una animación y una etiqueta.
 - Turno, fases y registro de la partida en un desplegable; opciones (idioma, volumen, animaciones, rendirse) detrás de una rueda.
 - Del rival se ve lo público (Activo y Banco); la mano se muestra como dorsos.
 
@@ -28,4 +28,4 @@ El detalle y los tokens están en [`DESIGN.md`](../../DESIGN.md). La referencia 
 - El frontend Angular se construye sobre estos tokens y patrones. El prototipo es referencia visual, no código de producción.
 - Faltan en esta dirección: tienda y apertura de sobres, paneles de administración, login y el rediseño del constructor de mazos (hoy solo cambió de color).
 - Las maquetas "Grading slab" no se versionan.
-- Pasa a `aceptada` cuando ambos integrantes aprueben el PR.
+- Aceptada por ambos integrantes en la revisión del PR #82.

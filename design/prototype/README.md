@@ -5,7 +5,7 @@ Static HTML, CSS and vanilla JavaScript. No build step, no network requests. Ope
 Visual rules live in `../../DESIGN.md`.
 
 Fonts in `fonts/` are Saira and Saira Condensed, from Google Fonts, under the SIL Open Font License 1.1
-(https://openfontlicense.org).
+(https://openfontlicense.org); each family's copyright notice and license are in `fonts/OFL-*.txt`.
 
 ## File map
 

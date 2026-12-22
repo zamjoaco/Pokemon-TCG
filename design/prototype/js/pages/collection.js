@@ -207,6 +207,7 @@
     var firstPage = spread * (singlePage.matches ? 2 : 1);
     spread = Math.floor(firstPage / perSpread());
     if (view === 'binder') { buildBook(); markPockets(); }
+    else faces = []; // rebuilt for the new layout when the binder is opened
   });
 
   /* ---------- Render ---------- */

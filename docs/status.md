@@ -18,7 +18,7 @@ updated: 2026-12-22
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
 
 ## En revisión
-- PR #82 (prototipo y ADR-015) abierto contra `develop`. ADR-015 está en `propuesta` hasta que lo aprueben ambos integrantes.
+- PR #82 (prototipo y ADR-015, ya `aceptada`) abierto contra `develop`.
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 

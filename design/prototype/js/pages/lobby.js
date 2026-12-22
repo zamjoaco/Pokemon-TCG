@@ -99,7 +99,7 @@
       PD.setProgress(bar, quest.progress, quest.goal);
 
       var label = taken ? 'Claimed' : (done ? 'Claim ' : '') + '+' + quest.reward;
-      var claim = button(label, 'pd-btn--sm' + (done && !taken ? ' pd-btn--primary' : ''), function () {
+      var claim = button(label, 'pd-btn--sm', function () {
         var list = PD.store.get('claimedQuests', []);
         if (list.indexOf(quest.id) !== -1) return;
         PD.store.set('claimedQuests', list.concat(quest.id));
@@ -239,7 +239,10 @@
       var versus = el('div', 'versus');
       var vs = el('span', 'versus__vs', 'VS');
       versus.append(fighter('', me, deck ? deck.name : 'Your deck'), vs, fighter('fighter--foe', foe, modeName(selected.mode)));
-      var enter = button('Enter the duel', 'pd-btn--primary', function () { window.location.href = 'board.html'; });
+      var enter = button('Enter the duel', 'pd-btn--primary', function () {
+        PD.store.set('duel', { name: foe.name, avatar: foe.avatar, level: foe.level });
+        window.location.href = 'board.html';
+      });
       var end = el('div', 'modal-end');
       end.append(button('Back to lobby', '', modal.close), enter);
       body.replaceChildren(versus, end);

@@ -18,26 +18,34 @@
   }
 
   function card(name) { return PD.data.cards.find(function (c) { return c.name === name; }); }
-  function mon(name, extra) { return Object.assign({ card: card(name), damage: 0, energy: [], tool: null, condition: null, entered: 1 }, extra); }
+  function mon(name, extra) { return Object.assign({ card: card(name), damage: 0, energy: [], tool: null, rotation: null, burned: false, poisoned: false, entered: 1 }, extra); }
 
   var me = {
     name: PD.getProfile().name, prizes: 4, deck: 31, discard: 9,
-    active: mon('Delphox', { damage: 30, energy: ['fire', 'fire'], condition: 'burned' }),
+    active: mon('Delphox', { damage: 30, energy: ['fire', 'fire'], burned: true }),
     bench: [mon('Fennekin'), mon('Slugma', { energy: ['fire'] }), mon('Pikachu', { entered: 7 })],
     hand: ['Fire Energy', 'Braixen', 'Raichu', 'Froakie', 'Muscle Band', 'Shadow Circle', 'Professor Sycamore'].map(card)
   };
   var foe = {
     name: 'Nova', avatar: 'volt', level: 17, rank: 'Gold I', wins: 58, losses: 40, favorite: 'water', prizes: 3, deck: 27, discard: 14, hand: 5,
-    active: mon('Greninja', { damage: 30, energy: ['water'], condition: 'asleep' }),
+    active: mon('Greninja', { damage: 30, energy: ['water'], rotation: 'paralyzed', burned: true, poisoned: true }),
     bench: [mon('Froakie'), mon('Phantump', { energy: ['psychic'] }), mon('Honedge', { damage: 20 })]
   };
   var game = { turn: 7, phase: 1, mine: true, attached: false, supporter: false, retreated: false, stadium: null, over: false };
   var log = [
     { turn: 6, text: 'Nova attached Water Energy to Greninja.' },
     { turn: 6, text: 'Delphox used Blaze Ball: Greninja took 30 damage.' },
-    { turn: 6, text: 'Greninja fell Asleep.' },
+    { turn: 6, text: 'Greninja is Paralyzed, Burned and Poisoned.' },
     { turn: 7, text: 'You drew a card.' }
   ];
+  // The lobby says who the duel is against; opened directly, the board keeps the demo opponent.
+  Object.assign(foe, PD.store.get('duel', {}));
+  log[0].text = foe.name + ' attached Water Energy to Greninja.';
+  var notices = el('div', 'bd-notices');
+  notices.setAttribute('aria-hidden', 'true'); // #live already announces each event
+  stage.parentNode.appendChild(notices);
+  var lastKey = null; // card that opened the menu, to give focus back to it
+  var shownHp = new Map(); // bar width last drawn for each Pokemon, so it can animate from there
   var targeting = null; // { label, valid: [mon|'bench'|'stadium'], apply(target) }
   var menu = null;
   var logOpen = false;
@@ -45,7 +53,16 @@
   function say(text) {
     log.push({ turn: game.turn, text: text });
     live.textContent = text;
+    var notice = el('p', null, text);
+    notices.appendChild(notice);
+    while (notices.children.length > 3) notices.firstChild.remove();
+    setTimeout(function () { notice.remove(); }, 2600);
   }
+
+  function clearConditions(m) { m.rotation = null; m.burned = m.poisoned = false; }
+  function stuck(m) { return m.rotation === 'asleep' || m.rotation === 'paralyzed'; }
+  function capital(word) { return word.charAt(0).toUpperCase() + word.slice(1); }
+  function conditions(m) { return [m.rotation, m.burned && 'burned', m.poisoned && 'poisoned'].filter(Boolean); }
 
   function mine() { return [me.active].concat(me.bench).filter(Boolean); }
   function drop(cardData) { me.hand.splice(me.hand.indexOf(cardData), 1); }
@@ -98,7 +115,7 @@
       var why = !base.length ? 'You have no ' + PREVIOUS[c.name] + ' in play.' : !targets.length ? PREVIOUS[c.name] + ' entered play this turn.' : '';
       return { label: 'Evolve', block: block || why, targets: targets, apply: function (t) {
         var from = t.card.name;
-        t.card = c; t.entered = game.turn; t.condition = null; drop(c); say(from + ' evolved into ' + c.name + '.');
+        t.card = c; t.entered = game.turn; clearConditions(t); drop(c); say(from + ' evolved into ' + c.name + '.');
       } };
     }
     if (c.subtype === 'Tool') {
@@ -142,13 +159,13 @@
     var active = me.active;
     var block = turnBlock() ||
       (game.retreated ? 'You already retreated this turn.' :
-        active.condition === 'asleep' || active.condition === 'paralyzed' ? 'A Pokémon that is ' + active.condition + ' cannot retreat.' :
+        stuck(active) ? 'A Pokémon that is ' + active.rotation + ' cannot retreat.' :
         !me.bench.length ? 'Your Bench is empty.' :
         active.energy.length < active.card.retreat ? 'You need ' + (active.card.retreat - active.energy.length) + ' more Energy.' : '');
     return { title: 'Retreat', note: 'Discards ' + active.card.retreat + ' Energy', block: block, run: function () {
       choose('Retreat: choose your new Active', me.bench, function (next) {
         active.energy.splice(0, active.card.retreat);
-        active.condition = null;
+        clearConditions(active);
         me.bench.splice(me.bench.indexOf(next), 1, active);
         me.active = next;
         game.retreated = true;
@@ -167,7 +184,7 @@
     } else if (entry.mon === me.active) {
       me.active.card.attacks.forEach(function (attack) {
         var blocked = turnBlock() ||
-          (me.active.condition === 'asleep' || me.active.condition === 'paralyzed' ? me.active.card.name + ' is ' + me.active.condition + '.' : missing(attack.cost, me.active.energy));
+          (stuck(me.active) ? me.active.card.name + ' is ' + me.active.rotation + '.' : missing(attack.cost, me.active.energy));
         list.push({ title: attack.name, cost: attack.cost, damage: attack.damage, note: attack.text, block: blocked, run: function () { strike(attack); } });
       });
       list.push(retreatOption());
@@ -198,23 +215,39 @@
     game.mine = false;
     hurt(foe.active, damage);
     say(me.active.card.name + ' used ' + attack.name + (damage ? ': ' + foe.active.card.name + ' took ' + damage + ' damage.' : '.'));
-    if (foe.active.damage >= foe.active.card.hp) {
-      var fallen = foe.active;
-      me.prizes = Math.max(0, me.prizes - prizesFor(fallen));
-      foe.discard += 1;
-      for (var i = 0; i < prizesFor(fallen); i++) me.hand.push(card('Great Ball'));
-      foe.active = foe.bench.shift() || null;
-      say(fallen.card.name + ' was Knocked Out. You took a Prize card.');
-      if (!me.prizes || !foe.active) return finish(true, me.prizes ? 'Nova has no Pokémon left.' : 'You took your last Prize card.');
-    }
+    if (knockOutFoe()) return;
     render();
     setTimeout(betweenTurns, 900);
   }
 
+  // True when the knockout ended the match.
+  function knockOutFoe() {
+    var fallen = foe.active;
+    if (!fallen || fallen.damage < fallen.card.hp) return false;
+    me.prizes = Math.max(0, me.prizes - prizesFor(fallen));
+    foe.discard += 1;
+    for (var i = 0; i < prizesFor(fallen); i++) me.hand.push(card('Great Ball'));
+    foe.active = foe.bench.shift() || null;
+    say(fallen.card.name + ' was Knocked Out. You took a Prize card.');
+    if (me.prizes && foe.active) return false;
+    finish(true, me.prizes ? foe.name + ' has no Pok\u00e9mon left.' : 'You took your last Prize card.');
+    return true;
+  }
+
+  // Poisoned, then Burned, then Asleep, as the rules order it.
+  function checkup(m) {
+    if (m.poisoned) { hurt(m, 10); say(m.card.name + ' is Poisoned: 10 damage.'); }
+    if (m.burned) { hurt(m, 20); say(m.card.name + ' is Burned: 20 damage.'); }
+    if (m.rotation === 'asleep') { m.rotation = null; say(m.card.name + ' woke up (heads).'); }
+  }
+
   function betweenTurns() {
     game.phase = 3;
-    if (me.active.condition === 'burned') { hurt(me.active, 20); say(me.active.card.name + ' is Burned: 20 damage.'); }
-    if (foe.active.condition === 'asleep') { foe.active.condition = null; say(foe.active.card.name + ' woke up (heads).'); }
+    // Paralysis ends after its owner's turn, and only mine just finished.
+    if (me.active.rotation === 'paralyzed') me.active.rotation = null;
+    checkup(me.active);
+    checkup(foe.active);
+    if (knockOutFoe()) return;
     render();
     if (me.active.damage >= me.active.card.hp) return knockedOut(foeTurn);
     setTimeout(foeTurn, 900);
@@ -224,8 +257,13 @@
     var attack = foe.active.card.attacks[0];
     var damage = parseInt(attack.damage, 10) || 0;
     game.phase = 2;
-    hurt(me.active, damage);
-    say('Nova: ' + foe.active.card.name + ' used ' + attack.name + (damage ? ', ' + damage + ' damage.' : '.'));
+    if (stuck(foe.active)) {
+      say(foe.active.card.name + ' is ' + foe.active.rotation + ' and cannot attack.');
+      if (foe.active.rotation === 'paralyzed') foe.active.rotation = null;
+    } else {
+      hurt(me.active, damage);
+      say(foe.name + ': ' + foe.active.card.name + ' used ' + attack.name + (damage ? ', ' + damage + ' damage.' : '.'));
+    }
     render();
     setTimeout(function () {
       if (me.active.damage >= me.active.card.hp) return knockedOut(myTurn);
@@ -239,7 +277,7 @@
     me.discard += 1;
     me.active = null;
     say(fallen.card.name + ' was Knocked Out.');
-    if (!foe.prizes || !me.bench.length) return finish(false, foe.prizes ? 'You have no Pokémon left.' : 'Nova took the last Prize card.');
+    if (!foe.prizes || !me.bench.length) return finish(false, foe.prizes ? 'You have no Pokémon left.' : foe.name + ' took the last Prize card.');
     choose('Choose your new Active Pokémon', me.bench, function (next) {
       me.bench.splice(me.bench.indexOf(next), 1);
       me.active = next;
@@ -275,6 +313,7 @@
     var box = anchor.getBoundingClientRect();
     var base = stage.getBoundingClientRect();
     var scale = base.width / 1310;
+    lastKey = anchor.dataset.key;
     menu = { entry: entry, key: anchor.dataset.key, x: (box.left - base.left) / scale, y: (box.top - base.top) / scale, w: box.width / scale };
     render();
     var first = stage.querySelector('.bd-option:not([aria-disabled]), .bd-eye');
@@ -319,19 +358,22 @@
 
   function monView(m, className, width, key) {
     var box = el('div', 'bd-mon ' + className);
-    if (m.condition) box.dataset.condition = m.condition;
     var frame = el('div', 'bd-mon__card');
-    frame.appendChild(sized(m.card, width, key, { mon: m }));
+    // Only the card turns: energy, HP and tags stay upright.
+    var turn = el('div', 'bd-mon__turn');
+    if (m.rotation) frame.dataset.rotation = m.rotation;
+    turn.appendChild(sized(m.card, width, key, { mon: m }));
+    // Decorative: every condition is also written below the card.
+    conditions(m).forEach(function (name) {
+      var fx = el('div', 'bd-fx bd-fx--' + name);
+      fx.setAttribute('aria-hidden', 'true');
+      for (var p = 0; p < 3; p++) fx.appendChild(el('i', null, name === 'asleep' ? 'Z' : name === 'confused' ? '?' : ''));
+      turn.appendChild(fx);
+    });
+    frame.appendChild(turn);
     var energy = el('div', 'bd-mon__energy');
     m.energy.forEach(function (type) { energy.appendChild(PD.typeIcon(type)); });
     frame.appendChild(energy);
-    if (m.condition) {
-      // Decorative: the condition is also written below the card.
-      var fx = el('div', 'bd-fx');
-      fx.setAttribute('aria-hidden', 'true');
-      for (var p = 0; p < 3; p++) fx.appendChild(el('i', null, m.condition === 'asleep' ? 'Z' : m.condition === 'confused' ? '?' : ''));
-      frame.appendChild(fx);
-    }
     var info = el('div', 'bd-mon__info');
     var left = m.card.hp - m.damage;
     var hp = el('div', 'bd-mon__hp');
@@ -339,11 +381,14 @@
     hp.appendChild(el('span', null, left + '/' + m.card.hp));
     var bar = el('div', 'bd-bar' + (left <= m.card.hp * 0.35 ? ' is-low' : ''));
     var fill = el('i');
-    fill.style.width = (100 * left / m.card.hp) + '%';
+    var share = 100 * left / m.card.hp;
+    fill.style.width = (shownHp.has(m) ? shownHp.get(m) : share) + '%';
+    fill.dataset.to = share;
+    shownHp.set(m, share);
     bar.appendChild(fill);
     var tags = el('div', 'bd-mon__tags');
     if (m.tool) tags.appendChild(el('span', 'bd-tag', width > 100 ? m.tool : 'Tool'));
-    if (m.condition) tags.appendChild(el('span', 'bd-tag bd-tag--condition', m.condition.charAt(0).toUpperCase() + m.condition.slice(1)));
+    conditions(m).forEach(function (name) { tags.appendChild(el('span', 'bd-tag bd-tag--condition', capital(name))); });
     info.append(hp, bar, tags);
     box.append(frame, info);
     return dropSpot(box, m);
@@ -543,7 +588,9 @@
   }
 
   function render() {
-    var focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+    var active = document.activeElement;
+    var focused = active && active.dataset ? active.dataset.key : null;
+    if (!focused && active && active.closest && active.closest('.bd-menu, .bd-prompt')) focused = lastKey;
     stage.replaceChildren();
     stage.classList.toggle('is-targeting', !!targeting);
 
@@ -583,19 +630,31 @@
       stage.appendChild(prompt);
     }
 
-    var end = button('End turn', 'pd-btn--primary pd-btn--lg bd-end', function () {
+    var end = button(game.over ? 'Back to lobby' : 'End turn', 'pd-btn--primary pd-btn--lg bd-end', function () {
+      if (game.over) { window.location.href = 'lobby.html'; return; }
       menu = null; targeting = null; game.mine = false; say('You ended your turn.'); betweenTurns();
     });
     end.dataset.key = 'end';
-    end.disabled = !game.mine || game.over || !!targeting;
+    end.disabled = !game.over && (!game.mine || !!targeting);
     stage.appendChild(end);
+
+    var recent = el('button', 'bd-recent');
+    recent.type = 'button';
+    recent.dataset.key = 'recent';
+    recent.setAttribute('aria-label', 'Latest events, open the match log');
+    log.slice(-2).forEach(function (entry) { recent.appendChild(el('span', null, entry.text)); });
+    recent.addEventListener('click', function () { logOpen = true; render(); });
+    stage.appendChild(recent);
 
     if (menu) menuView();
     if (logOpen) stage.appendChild(logView());
-    if (focused) {
-      var again = stage.querySelector('[data-key="' + focused + '"]');
+    // A menu that is open keeps the focus on its first option.
+    if (focused && !menu) {
+      var again = stage.querySelector('[data-key="' + focused + '"]:not(:disabled)') || stage.querySelector('.bd-hand .pd-card');
       if (again) again.focus({ preventScroll: true });
     }
+    void stage.offsetWidth; // commit the old bar widths so the change transitions
+    stage.querySelectorAll('[data-to]').forEach(function (fill) { fill.style.width = fill.dataset.to + '%'; });
   }
 
   function cancel() {

@@ -46,7 +46,7 @@
   PD.saveDeck = function (deck) {
     var decks = PD.getDecks();
     if (!deck.id) deck.id = 'deck-' + Date.now().toString(36);
-    deck.updatedAt = new Date().toISOString().slice(0, 10);
+    deck.updatedAt = new Date().toISOString();
     var index = decks.findIndex(function (d) { return d.id === deck.id; });
     if (index === -1) decks.push(deck); else decks[index] = deck;
     PD.store.set('decks', decks);
