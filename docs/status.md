@@ -1,6 +1,6 @@
 ---
 tags: [pokeduelist, estado]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Estado actual
@@ -16,11 +16,13 @@ updated: 2026-12-21
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
+- Definido que cada carta tendrá 5 niveles de acabado por fusión de repetidas. El diseño visual queda para más adelante; hay una maqueta de referencia (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
 
 ## En revisión
 - La dirección visual "Grading slab" fue rechazada (ADR-014): el frontend se rediseña de cero antes de construir la UI. No bloquea el backend.
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
+- ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
