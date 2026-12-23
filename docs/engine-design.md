@@ -51,7 +51,7 @@ record PlayerSetup(PlayerId id, List<CardId> deck) {}      // 60 cartas, ya vali
 
 - El `GameEngine` se construye con un `CardCatalog` (definiciones de `xy1` ya cargadas) y un `EffectRegistry` (efectos por carta). Ambos son inmutables y se comparten entre partidas.
 - `legalActions` alimenta el panel de acciones (RF-07e) y los resaltados de objetivos válidos (RNF-06). Cada `ActionOption` trae el comando listo para enviar o, si está bloqueado, el motivo, como el mismo `RejectionCode` que daría `apply`. Así el frontend no duplica reglas.
-- `apply` exige que el comando traiga `expectedVersion` igual a `state.version()`. Si no coincide se rechaza con `STALE_VERSION`. Esto evita aplicar dos veces un clic repetido o un comando que llegó tarde.
+- `apply` exige que el comando traiga `expectedVersion` igual a `state.version()`. Si no coincide se rechaza con `STALE_VERSION`. Esto evita aplicar dos veces un clic repetido o un comando que llegó tarde. Las dos excepciones, `ChooseOpening` y `Concede`, están en §6.
 - Un comando rechazado no cambia el estado ni emite eventos.
 
 ## 4. Modelo de estado
@@ -159,7 +159,9 @@ El jugador que empieza no roba en su primer turno (RF-01b).
 
 ## 6. Comandos
 
-Todos llevan `expectedVersion`. "Quién" es el jugador que puede enviarlo; cualquier otro recibe `NOT_YOUR_TURN` o `NOT_YOUR_CHOICE`. Si hay una `PendingChoice` abierta, el único comando aceptado es su respuesta (más `Concede`), y el resto se rechaza con `CHOICE_PENDING`.
+Todos llevan `expectedVersion`, salvo `ChooseOpening` y `Concede`. Esos dos pueden llegar a la vez que un comando del otro jugador: los dos jugadores colocan en simultáneo (§5), y `game` envía `Concede` cuando vence un tiempo límite. Con la versión, el segundo se rechazaría aunque sea válido. No la necesitan porque se validan contra el estado actual y no se pueden aplicar dos veces: `ChooseOpening` va una sola vez por jugador (la segunda se rechaza con `OPENING_ALREADY_CHOSEN`) y después de un `Concede` la partida ya terminó (`GAME_FINISHED`).
+
+"Quién" es el jugador que puede enviarlo; cualquier otro recibe `NOT_YOUR_TURN` o `NOT_YOUR_CHOICE`. Si hay una `PendingChoice` abierta, el único comando aceptado es su respuesta (más `Concede`), y el resto se rechaza con `CHOICE_PENDING`.
 
 | Comando | Quién | Fase | Valida | Efecto |
 |---|---|---|---|---|
@@ -193,7 +195,7 @@ El robo del turno no es un comando: lo hace el engine al entrar en `DRAW`.
 
 | Grupo | Códigos |
 |---|---|
-| Turno y estado | `NOT_YOUR_TURN`, `WRONG_PHASE`, `CHOICE_PENDING`, `NOT_YOUR_CHOICE`, `GAME_FINISHED`, `STALE_VERSION` |
+| Turno y estado | `NOT_YOUR_TURN`, `WRONG_PHASE`, `CHOICE_PENDING`, `NOT_YOUR_CHOICE`, `GAME_FINISHED`, `STALE_VERSION`, `OPENING_ALREADY_CHOSEN` |
 | Cartas | `CARD_NOT_IN_HAND`, `NOT_A_BASIC`, `NOT_AN_ENERGY`, `NOT_A_TRAINER`, `INVALID_TARGET` |
 | Límites del turno | `ENERGY_ALREADY_ATTACHED`, `SUPPORTER_ALREADY_PLAYED`, `STADIUM_ALREADY_PLAYED`, `SAME_STADIUM_IN_PLAY`, `RETREAT_ALREADY_USED`, `ABILITY_ALREADY_USED` |
 | Tablero | `BENCH_FULL`, `NO_BENCH_POKEMON`, `TOOL_ALREADY_ATTACHED` |
@@ -323,7 +325,12 @@ enum Visibility { PUBLIC, OWNER_ONLY, OWNER_FULL_OTHERS_COUNT }
 
 ## 12. Log y reproducción
 
-Cada comando aceptado deja **una** entrada inmutable en `match_events` ([ADR-008](decisions/008-persistencia-estado-partida.md)) con turno, jugador, acción y resultado (RF-05c):
+El log tiene **una entrada inmutable por cada llamada aceptada al engine** en `match_events` ([ADR-008](decisions/008-persistencia-estado-partida.md)), con turno, jugador, acción y resultado (RF-05c). Así queda registrado todo lo que pasa en la partida, como pide RF-03, también lo que el engine hace solo:
+
+- **Entrada 0, la preparación.** La escribe `start(GameSetup)`. Guarda el `GameSetup` completo (`matchId`, semilla y los dos mazos en el orden en que llegaron) y los eventos de la preparación automática: barajadas, manos iniciales, mulligans y robos extra. No tiene jugador ni comando: el actor es el sistema.
+- **Entradas 1 en adelante, los comandos.** Cada una guarda el comando y **todos los eventos que produjo**, incluido lo que el engine resolvió solo después hasta volver a esperar a un jugador: el entre turnos, el robo del turno siguiente, los knockouts, la moneda de quién empieza al terminar la colocación y una muerte súbita. Ningún evento queda fuera de una entrada.
+
+Un ejemplo de entrada de comando:
 
 ```json
 {
@@ -345,7 +352,7 @@ Cada comando aceptado deja **una** entrada inmutable en `match_events` ([ADR-008
 
 - `recordedAt` lo agrega `game`: el engine no tiene reloj.
 - `stateHash` es el hash del estado resultante. En una reproducción se compara entrada por entrada y detecta cualquier diferencia de determinismo.
-- **Reproducir una partida** = `start(GameSetup)` con la misma semilla y mazos, y después `apply` de cada comando en orden de `seq`. Lo prueba HU-07-07.
+- **Reproducir una partida** = `start` con el `GameSetup` de la entrada 0 y después `apply` de los comandos de las entradas siguientes, en orden de `seq`. El `stateHash` se compara en todas las entradas, la 0 incluida. Lo prueba HU-07-07.
 - Los comandos rechazados no entran en `match_events`: no cambian el estado. `game` los cuenta como métrica.
 
 ## 13. Decisiones para el PO
