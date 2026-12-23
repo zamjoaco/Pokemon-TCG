@@ -112,9 +112,6 @@
 .google:disabled { cursor: progress; opacity: 0.7; }
 .google__mark { width: 18px; height: 18px; flex: none; }
 @media (hover: hover) and (pointer: fine) { .google:hover:not(:disabled) { background: #1f1f20; } }
-.auth__guest { max-width: none; text-align: center; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
-.auth__guest a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; font-size: var(--text-sm); color: var(--ink-soft); }
-.auth__guest a:hover { color: var(--ink); }
 
 .field__box { position: relative; display: block; }
 .field__box .pd-input { width: 100%; padding-left: 42px; }

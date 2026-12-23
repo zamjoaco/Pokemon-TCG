@@ -187,12 +187,6 @@
     });
   });
 
-  $('guest').addEventListener('click', function (event) {
-    event.preventDefault();
-    PD.setProfile({ name: 'Guest' });
-    PD.go('lobby.html');
-  });
-
   var remembered = PD.store.get('rememberedId', '');
   if (remembered) {
     $('l-id').value = remembered;

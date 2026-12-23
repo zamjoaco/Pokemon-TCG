@@ -26,6 +26,6 @@ El detalle y los tokens están en [`DESIGN.md`](../../DESIGN.md). La referencia 
 
 ## Consecuencias
 - El frontend Angular se construye sobre estos tokens y patrones. El prototipo es referencia visual, no código de producción.
-- Faltan en esta dirección: tienda y apertura de sobres, paneles de administración, login y el rediseño del constructor de mazos (hoy solo cambió de color).
+- Faltan en esta dirección: tienda y apertura de sobres, paneles de administración y el rediseño del constructor de mazos (hoy solo cambió de color).
 - Las maquetas "Grading slab" no se versionan.
-- Aceptada por ambos integrantes en la revisión del PR #82.
+- Queda aceptada por ambos integrantes cuando se apruebe el PR #82.

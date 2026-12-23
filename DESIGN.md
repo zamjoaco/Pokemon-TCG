@@ -210,7 +210,9 @@ Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The bin
 - Real card art (placeholders until the XY1 import).
 - The store, pack opening and admin panels in this direction.
 - The trainers on the board (flat stand-ins for the customizable 3D models).
-- The title and login screen, which still has the earlier playful illustration on the new ground.
+- Google sign-in on the login screen: the button is visual only until it is decided (issue #93).
+- Ranked matches: optional in the base spec (RF-03h) and planned for v1.x; the lobby already shows the mode.
+- What the type, kind and search filters do in the binder view: today they only dim cards and jump to a match. Left for a later pull request.
 - The deck builder layout, which only changed color: it keeps two panels with inner scroll.
 - A light theme (none planned).
 - Abilities on the board (RF-07h), for the Active and the Bench.

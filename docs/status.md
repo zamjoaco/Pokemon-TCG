@@ -19,14 +19,14 @@ updated: 2026-12-22
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
 
 ## En revisión
-- PR #82 (prototipo, ADR-015 ya `aceptada` y ADR-016) abierto contra `develop`.
+- PR #82 (prototipo, ADR-015, que queda aceptada al aprobarse el PR, y ADR-016) abierto contra `develop`.
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 016 (salas solo por código).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 
 ## Próximos pasos
 1. Revisión del PR #82 por la otra persona y merge a `develop`.
 2. Desarrollar el frontend Angular en `frontend/` tomando como base `design/prototype/` y `DESIGN.md`. El prototipo es referencia visual, no código para copiar; sus datos y reglas son de demostración.
-3. Llevar la dirección visual a lo que falta: tienda, apertura de sobres, panel admin, login y el constructor de mazos.
+3. Llevar la dirección visual a lo que falta: tienda, apertura de sobres, panel admin y el constructor de mazos.
 4. En el frontend real quedan por conectar idioma (EX-09) y volumen: en el prototipo solo se guardan.
 5. Sprint 0 (ver [roadmap](roadmap.md)).
 
@@ -37,6 +37,8 @@ updated: 2026-12-22
 - Alcance exacto del código a copiar del curso (auth/gateway) y de un posible WAF.
 - Verificar términos vigentes del hosting gratuito.
 - Partidas contra bots (EX-13): si dan monedas y si avanzan misiones.
+- Login con Google: sin decidir (issue #93).
+- Filtros de tipo en la vista Binder de la colección: hoy solo oscurecen; se resuelve en otro PR.
 - Política de retención de logs de partida.
 - Detalle de efectos de las 146 cartas de `xy1` (nivel 1/2/3) y cuáles entran en el mazo temático inicial.
 - Estrategia de seguridad adicional: 2FA, recuperación de contraseña, sesiones concurrentes.

@@ -6,6 +6,7 @@ Visual rules live in `../../DESIGN.md`.
 
 Fonts in `fonts/` are Saira and Saira Condensed, from Google Fonts, under the SIL Open Font License 1.1
 (https://openfontlicense.org); each family's copyright notice and license are in `fonts/OFL-*.txt`.
+UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 
 ## File map
 

@@ -40,6 +40,7 @@
   ];
   // The lobby says who the duel is against; opened directly, the board keeps the demo opponent.
   Object.assign(foe, PD.store.get('duel', {}));
+  PD.store.remove('duel'); // used once, so a later direct visit does not inherit this opponent
   log[0].text = foe.name + ' attached Water Energy to Greninja.';
   var notices = el('div', 'bd-notices');
   notices.setAttribute('aria-hidden', 'true'); // #live already announces each event
