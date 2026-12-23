@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, requisitos]
 status: borrador
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Matriz de trazabilidad de requisitos
@@ -13,7 +13,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Módulo | Verificación | Estado |
 |---|---|---|---|---|
-| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | Pendiente |
+| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | En curso (barajado con semilla y 7 cartas en `start`, TT-05-02; faltan mulligan, colocación, Premios y moneda, HU-05-01) |
 | RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | Pendiente |
 | RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | Pendiente |
 | RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
@@ -22,7 +22,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-02 | Tipos de carta: Pokémon, EX, Energías, Entrenadores (Objeto, AS TÁCTICO, Partidario, Estadio, Herramienta) | engine, catalog | Unit por tipo | Pendiente |
 | RF-02op | (Opcional) Megaevolución | engine | Unit | Pendiente |
 | RF-03a | Ciclo de partida: creación, matchmaking, turnos, fin | game | Integración | Pendiente |
-| RF-03b | Estados WAITING/SETUP/ACTIVE/FINISHED y fases del turno | engine, game | Unit (State) | Pendiente |
+| RF-03b | Estados WAITING/SETUP/ACTIVE/FINISHED y fases del turno | engine, game | Unit (State) | En curso (estados y fases modelados en el engine, TT-05-02; faltan las transiciones y `WAITING` en `game`) |
 | RF-03c | Backend única fuente de verdad | game, frontend | Revisión + E2E | Pendiente |
 | RF-03d | Log completo de eventos | game | Integración | Pendiente |
 | RF-03e | Persistencia automática tras cada acción | game | Integración (reconstrucción) | Pendiente |
@@ -68,12 +68,12 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-03c | >90% en RuleValidator, DamageCalculator, StatusEffectManager | engine | Gate de CI | Pendiente |
 | RNF-03d | Integración: partida completa, mulligan, evolución, knockout, victoria | game | Testcontainers | Pendiente |
 | RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | Pendiente |
-| RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | Pendiente |
+| RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | En curso (Facade `GameEngine`, TT-05-02) |
 | RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; falta el adaptador de `game`, TT-07-01) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
 | RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | Pendiente |
-| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | Pendiente |
-| RNF-05d | Mazo y Premios ocultos | game | Test de PlayerView | Pendiente |
+| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
+| RNF-05d | Mazo y Premios ocultos | game | Test de PlayerView | En curso (`PlayerView` solo envía cantidades, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
 | RNF-05e | Validación de entradas y manejo de errores | todos | Unit + integración | Pendiente |
 | RNF-05f | (Opcional) JWT | auth, gateway | Integración | Pendiente |
 | RNF-06 | Usabilidad: errores accionables, feedback, highlights, transiciones | frontend | E2E + revisión | Pendiente |
