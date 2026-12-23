@@ -24,13 +24,13 @@ updated: 2026-12-23
   - `infra/docker-compose.yml` con PostgreSQL para desarrollo local (puerto solo en `127.0.0.1`).
   - CI por rutas: módulos cambiados con sus dependencias y dependientes, build completo en `main`, `release/*`, pushes y cada noche sobre `develop` ([ADR-019](decisions/019-ci-modulos-con-dependencias.md)).
 - Plan de sprints ajustado: compose solo con Postgres en el Sprint 0 (los otros servicios entran con la tarea que los usa), chequeo de fronteras (TT-01-05) en el Sprint 1 antes de la base del engine, y cada sprint repartido entre carril A y B.
+- Diseño del engine (TT-05-01, issue #7) en [`engine-design.md`](engine-design.md): modelo de estado, comandos, `PendingChoice`, eventos y log. Aceptado: el PO aprobó las 9 decisiones de reglas de su sección 13.
 
 ## En revisión
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código) y 019 (CI por rutas).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 - ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
-- Diseño del engine (TT-05-01, issue #7) en [`engine-design.md`](engine-design.md): modelo de estado, comandos, `PendingChoice`, eventos y log. Falta que el PO apruebe las 9 decisiones de reglas de su sección 13.
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
