@@ -69,7 +69,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-03d | Integración: partida completa, mulligan, evolución, knockout, victoria | game | Testcontainers | Pendiente |
 | RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | Pendiente |
 | RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | Pendiente |
-| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | Hecho (`EngineBoundaryTest`, TT-01-05) |
+| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; falta el adaptador de `game`, TT-07-01) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
 | RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | Pendiente |
 | RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | Pendiente |
