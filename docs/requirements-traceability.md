@@ -59,8 +59,8 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-01b | Búsqueda de cartas < 500 ms | catalog | Test de rendimiento | Pendiente |
 | RNF-01c | Imágenes en formatos eficientes | frontend, MinIO, nginx | Revisión | Pendiente |
 | RNF-02a | Convenciones Java 21, SOLID, SRP | todos | Review + checkstyle/PMD | Pendiente |
-| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | Pendiente |
-| RNF-02c | Maven | build | CI | Pendiente |
+| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (el `pom.xml` del engine no declara Spring; falta ArchUnit, TT-01-05) |
+| RNF-02c | Maven | build | CI | Hecho (multi-módulo con wrapper, CI por rutas: #90, #92) |
 | RNF-02d | Angular 21+ estricto con guía de estilo | frontend | Lint + build | Pendiente |
 | RNF-02e | Escritorio y tablet; Chrome, Firefox, Safari, Edge | frontend | E2E multi-browser | Pendiente |
 | RNF-03a | JUnit + Mockito | todos | CI | Pendiente |
@@ -82,7 +82,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Estado |
 |---|---|---|
-| TEC-01 | Java 21+, Spring Boot (se usa 4.1.1, ver [ADR-001](decisions/001-stack-y-versiones.md)), Angular 21+, PostgreSQL, pokemontcg.io con caché local, WebSockets | Pendiente |
+| TEC-01 | Java 21+, Spring Boot (se usa 4.1.1, ver [ADR-001](decisions/001-stack-y-versiones.md)), Angular 21+, PostgreSQL, pokemontcg.io con caché local, WebSockets | En curso (Java 21, Boot 4.1.1 y PostgreSQL listos en el Sprint 0) |
 | ENT-01 | Repositorio con README (instalación, ejecución, stack, diagrama de arquitectura) | Pendiente |
 | ENT-02 | Esquema SQL con migraciones versionadas y datos semilla | Pendiente |
 | ENT-03 | Documentación técnica: Swagger/OpenAPI, decisiones de diseño, manual de despliegue | Pendiente |
