@@ -8,7 +8,7 @@ updated: 2026-12-22
 **Fase:** documentación y prototipo visual. Lo siguiente es empezar el frontend.
 
 ## Hecho
-- Análisis del documento base y de los repos de referencia del curso (gateway y users).
+- Análisis del documento base y de un diseño de referencia de gateway y autenticación.
 - Decisiones de alcance y stack con el equipo.
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
@@ -37,7 +37,7 @@ updated: 2026-12-22
 ## Preguntas abiertas
 - Nombre y propiedad del dominio/repo de PokéDuelist. Además, "Poké" es parte de una marca registrada: se mantiene el nombre elegido y el README declara que es un proyecto de fans.
 - Paquete base de Java (propuesta: `com.pokeduelist`).
-- Alcance exacto del código a copiar del curso (auth/gateway) y de un posible WAF.
+- Alcance exacto del código a reutilizar (auth/gateway) y de un posible WAF.
 - Verificar términos vigentes del hosting gratuito.
 - Partidas contra bots (EX-14): si dan monedas y si avanzan misiones.
 - Login con Google: sin decidir (issue #93).
