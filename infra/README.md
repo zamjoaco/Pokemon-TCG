@@ -13,6 +13,8 @@ Copy the template at the repository root and set your own values (never commit `
 cp .env.example .env
 ```
 
+`POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` are applied only when the data volume is first created. Changing them later in `.env` requires either `docker compose -f infra/docker-compose.yml down -v` (this deletes local data) or updating the values inside PostgreSQL.
+
 ## Usage
 
 Run these from the repository root.
