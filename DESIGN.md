@@ -1,0 +1,221 @@
+---
+name: "PokéDuelist: Battle Arena"
+description: A dark, serious arena for a card duel. It reads as a fight and still plays as a game.
+colors:
+  ground: "#0e0f10"
+  rail: "#0a0b0c"
+  surface: "#151719"
+  surface-raised: "#212427"
+  line: "#373b3e"
+  ink: "#e9e6de"
+  ink-soft: "#9fa19c"
+  on-accent: "#16120f"
+  ember: "#9e2f1f"
+  ember-hi: "#e0705a"
+  gold: "#b59a62"
+  leaf: "#6fae86"
+  berry: "#8e2436"
+typography:
+  display:
+    fontFamily: "Saira Condensed, Arial Narrow, system-ui, sans-serif"
+    fontSize: "clamp(2.75rem, 5vw, 4.25rem)"
+    fontWeight: 800
+    lineHeight: 0.92
+  headline:
+    fontFamily: "Saira Condensed, Arial Narrow, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 800
+    lineHeight: 1
+  title:
+    fontFamily: "Saira Condensed, Arial Narrow, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 800
+    lineHeight: 1.1
+  body:
+    fontFamily: "Saira, Segoe UI, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Saira Condensed, Arial Narrow, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 800
+    letterSpacing: "0.05em"
+rounded:
+  sm: "3px"
+  md: "6px"
+  lg: "8px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  2xl: "32px"
+components:
+  button:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    height: "44px"
+    padding: "8px 24px"
+  button-primary:
+    backgroundColor: "{colors.ember}"
+    textColor: "#ffffff"
+  button-danger:
+    backgroundColor: "{colors.berry}"
+    textColor: "#ffffff"
+  input:
+    backgroundColor: "#0f1116"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    height: "46px"
+  badge:
+    backgroundColor: "{colors.gold}"
+    textColor: "{colors.on-accent}"
+    rounded: "2px"
+---
+
+# Design System: PokéDuelist, Battle Arena
+
+## Overview
+
+**Creative North Star: "The arena before the duel"**
+
+A card duel is a confrontation, so the interface is a dim arena: dark steel, one ember signal, hard cut corners and tall condensed capitals. The tone is serious. It stays a game through bright type colors, light printed cards, avatars and rewards in gold. The players use it in long evening sessions on a desktop.
+
+The source of truth is the prototype in `design/prototype/`. The decision is recorded in `docs/decisions/015-direccion-visual-arena-de-batalla.md`.
+
+**Key Characteristics:**
+- Dark ground with a single low ember light from above; no drifting patterns.
+- Cards are the brightest objects on screen.
+- A sidebar, not a top bar.
+- Each screen fits one desktop viewport (checked at 1310x714).
+- Lists, dropdowns and collapsibles before cards and panels.
+
+## Colors
+
+Cold neutrals with one warm signal.
+
+### Primary
+- **Ember** (`ember`): the main action and the current place in the navigation. White text.
+- **Ember light** (`ember-hi`): ember used as a line or as text on dark surfaces: active tab, losses, the "VS".
+
+### Secondary
+- **Gold** (`gold`): rewards and ownership: coins, XP, badges, copy counts, focus ring.
+- **Leaf** (`leaf`): wins, legal decks, quest progress.
+- **Berry** (`berry`): destructive actions and invalid states.
+
+### Neutral
+- **Ground** (`ground`), **Rail** (`rail`): page and sidebar.
+- **Surface** (`surface`), **Surface raised** (`surface-raised`): banners, open rows, controls.
+- **Line** (`line`): 1px dividers, the main way to separate content.
+- **Ink** (`ink`), **Ink soft** (`ink-soft`): primary and secondary text.
+- **On accent** (`on-accent`): dark text on gold, leaf and type colors.
+
+The eleven Pokémon type colors live in `design/prototype/css/tokens.css` as `--type-*`, each paired with an `-ink`. They identify types only.
+
+**The Ember Rule.** Ember means "fight or you are here". A screen has one ember action.
+
+**The Never Color Alone Rule.** Every state pairs its color with a word, an icon, a bar or a shape.
+
+## Typography
+
+**Display and label font:** Saira Condensed (600, 800), self-hosted.
+**Body font:** Saira (400 to 700), self-hosted.
+
+Condensed uppercase gives headings the voice of a fight poster; the body face stays quiet.
+
+### Hierarchy
+- **Display:** the one battle headline in the lobby.
+- **Headline:** page titles, uppercase.
+- **Title:** section titles, tabs, navigation, deck names.
+- **Body:** reading text. Secondary text is 0.875rem; nothing below 0.75rem outside card faces.
+- **Label:** buttons, segmented controls, badges. Uppercase with tracking.
+
+Numbers that change use tabular figures.
+
+## Layout
+
+- **Shell:** a 72px icon rail that opens to 224px over the page on hover or keyboard focus, with no collapse button; a bottom bar at 700px and below. The player block at the foot is the only way into the profile; under it, a settings gear and, once open, log out (always shown on touch; inside settings on the bottom bar).
+- **Content:** max width 1280px, padding 24px 32px.
+- **Heading line:** title, related status and controls share one row. No row exists only to hold a button.
+- **One viewport:** long lists paginate (history 5, decks 6, cards as many as fit). Narrow screens may scroll.
+- **One primary action per screen:** Find match (or Create room) in the lobby; New deck as a floating button on the deck list.
+- **No repetition:** what the sidebar shows (navigation, level, XP, coins) is not shown again in the content.
+
+## Elevation & Depth
+
+Flat. Depth comes from the step between ground, surface and surface raised, and from 1px lines. Shadows are for things that float: modals, dropdowns, toasts and cards.
+
+**Shadow Vocabulary:**
+- `0 6px 18px rgb(0 0 0 / 0.42)`: toasts.
+- `0 14px 36px rgb(0 0 0 / 0.5)`: modals and dropdowns.
+- `0 14px 28px rgb(0 0 0 / 0.45)`: cards.
+
+## Shapes
+
+Near-square. Radii are 3 to 8px; circles are only for avatars, type icons and medals.
+
+The signature shape is the **cut corner**: top-left and bottom-right clipped diagonally (6 to 14px on buttons, 26px on banners). The lobby banner sits on the stadium art (`design/prototype/img/stadium-arena.svg`).
+
+## Components
+
+- **Button:** condensed caps, cut corners, no border. Hover brightens and lifts 2px; press scales to 0.98; disabled is dark with muted text. Heights 36, 44 and 60px.
+- **Sidebar link:** icon and label; the current one is a solid ember cut shape.
+- **Tabs:** text on a 1px line, with a 3px ember underline on the selected one.
+- **Segmented control:** a bordered strip; the pressed option is ember.
+- **Row list:** the default container for quests, decks and history: rows divided by 1px lines, no boxes. A deck row expands to show its actions.
+- **Dropdown and collapsible:** native `details`, for secondary information such as set progress. The lobby has a row of two dropdowns (daily quests, recent matches) built as `popover` panels, not `details`: they float over the page, one at a time, so opening one never adds scroll.
+- **Banner:** the one large surface per screen (profile trainer with the favorite cards fanned; lobby: title on top and one bar at the bottom with mode, deck and main action. Quick and Ranked have their own stadium art; every mode shows three small Pokémon cards of the chosen deck just above the bar. Bot difficulty is asked in a modal after pressing Play vs bot). The lobby remembers the last mode and deck.
+- **Card:** a light printed object with dark text, in three sizes. Missing cards are blacked out with a dashed edge. Copies show as a gold count.
+- **Binder:** nine pockets per page in number order. Filters dim what does not match and open the first matching page.
+- **Modal:** dark, with an ember top edge. For details and short forms.
+
+## Match board
+
+A fixed 1310x714 scene without the sidebar, scaled to the window, over an original arena backdrop (`design/prototype/img/arena.svg`).
+
+- **Sides:** the opponent's plate sits top left and yours bottom left. A plate shows prizes left and the cards in hand, in deck and discarded, each with its label.
+- **Opponent:** the Bench is public and labelled with their name; the hand is shown as card backs only. Clicking the trainer or the name opens a profile summary.
+- **Cards:** Energy icons overlap the top edge; HP, bar, Tool and conditions sit below with no box behind them.
+- **Special conditions:** Asleep, Confused and Paralyzed turn the card and exclude each other; Burned and Poisoned add to them, so a Pokémon can have three at once. Only the card turns. Each condition animates and is also written as a tag.
+- **Events:** a short notice for each one, plus the last two log lines under the opponent's plate.
+- **Turn:** one button at the top right holds turn, player and phase. It drops down the phases and the match log.
+- **Stadium:** the slot is visible only when a Stadium is in play or a dragged card can be dropped there.
+- **Card menu:** the actions of the card; viewing it is an eye icon.
+- **Settings:** a gear opens language, music and effects volume, card animations and surrender.
+
+## Motion
+
+Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn and the special conditions are the authored movements. Reduced motion removes travel and keeps fades.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** check every new screen at 1310x714 before calling it done.
+- **Do** reach for a row list, dropdown or collapsible before a card or panel.
+- **Do** name the opponent wherever a result is shown.
+- **Do** say what a button will do ("Copy and edit", not "Copy").
+
+### Don't:
+- **Don't** repeat navigation or player data inside a page.
+- **Don't** leave a mostly empty row or panel.
+- **Don't** filter the collection by more than type, kind and name.
+- **Don't** add a navigation entry for the profile.
+- **Don't** use militaristic insignia to get the battle tone.
+
+## Not decided yet
+
+- Real card art (placeholders until the XY1 import).
+- The store, pack opening and admin panels in this direction.
+- The trainers on the board (flat stand-ins for the customizable 3D models).
+- Google sign-in on the login screen: the button is visual only until it is decided (issue #93).
+- Ranked matches: optional in the base spec (RF-03h) and planned for v1.x; the lobby already shows the mode.
+- What the type, kind and search filters do in the binder view: today they only dim cards and jump to a match. Left for a later pull request.
+- The deck builder layout, which only changed color: it keeps two panels with inner scroll.
+- A light theme (none planned).
+- Abilities on the board (RF-07h), for the Active and the Bench.
+- Opening the discard piles; only their count is shown.
+- A tablet layout for the board: today the whole scene scales down and text and targets get too small.
+- The 1 ACE SPEC limit (RF-04c) and the free and collection deck modes (ADR-011) in the deck builder.

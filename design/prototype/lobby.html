@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lobby · PokéDuelist</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/lobby.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head">
+      <h1 class="pd-page-title">Lobby</h1>
+      <div class="ticker">
+        <span class="pd-badge">News</span>
+        <p class="ticker__text" id="ticker"></p>
+        <button type="button" class="ticker__toggle" id="ticker-toggle" aria-label="Pause news"></button>
+      </div>
+      <p class="online pd-head__end"><span class="online__dot" aria-hidden="true"></span><span id="online">1,284</span>&nbsp;online</p>
+    </div>
+
+    <div class="arena">
+      <div class="arena__main">
+        <section class="battle" aria-labelledby="battle-title">
+          <div class="battle__scene battle__scene--casual" aria-hidden="true"></div>
+          <div class="battle__scene battle__scene--ranked" aria-hidden="true"></div>
+          <h2 id="battle-title">Find a match</h2>
+          <div class="fan" id="fan"></div>
+          <div class="bar">
+            <p class="pd-error bar__error" id="no-deck" hidden>You need a legal 60-card deck to play. <a href="decks.html">Build one</a></p>
+            <select class="pd-select pick" id="mode" aria-label="Mode"><button type="button"><selectedcontent></selectedcontent></button></select>
+            <select class="pd-select pick" id="deck" aria-label="Deck"><button type="button"><selectedcontent></selectedcontent></button></select>
+            <div class="battle__actions">
+              <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="play" aria-haspopup="dialog">Find match</button>
+              <button type="button" class="pd-btn pd-btn--lg" id="join-code" aria-haspopup="dialog" hidden>Enter code</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="dock">
+          <div class="dock__item">
+            <button type="button" class="dock__btn" popovertarget="panel-quests">Daily quests <span class="pd-badge" id="quests-ready" hidden></span></button>
+            <section class="dock__panel" id="panel-quests" popover aria-labelledby="quests-title">
+              <header class="dock__head"><h2 id="quests-title" tabindex="-1">Daily quests</h2><span>New at midnight</span></header>
+              <ul class="quests" id="quests"></ul>
+            </section>
+          </div>
+          <div class="dock__item">
+            <button type="button" class="dock__btn" popovertarget="panel-history">Recent matches</button>
+            <section class="dock__panel" id="panel-history" popover aria-labelledby="history-title">
+              <header class="dock__head"><h2 id="history-title">Recent matches</h2><a href="profile.html">Full history</a></header>
+              <ul class="rows" id="history"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/lobby.js"></script>
+</body>
+</html>

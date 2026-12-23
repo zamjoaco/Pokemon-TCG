@@ -33,3 +33,6 @@ docker-compose.override.yml
 
 # Local tooling
 .claude/settings.local.json
+
+# Design tool working files
+.impeccable/

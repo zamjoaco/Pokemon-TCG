@@ -67,6 +67,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-07 Servicio de partida y tiempo real (v0.4)
 - HU-07-01 · Crear partida, lobby y emparejamiento · 5 · Must
+  - Se crea y se une a una sala con un código (modo Friend); no hay lista pública de salas.
 - TT-07-01 · Adaptador del engine: aplicar comando, cargar y guardar estado · 5 · Must
 - HU-07-02 · Persistencia de snapshot JSONB y log de eventos inmutable en una transacción · 8 · Must
 - HU-07-03 · WebSocket con STOMP, autenticado en el handshake · 8 · Must
@@ -119,3 +120,8 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
 
 - HU-13-01 · Diseño visual de los 5 niveles de acabado, con la maqueta como referencia ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
+
+**EX-14 — Partidas contra bots** · a estimar · Could
+- Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.
+  - El bot juega en el backend con las mismas reglas y solo ve la información que vería un jugador.
+  - Pendiente de decidir: si dan monedas y si avanzan misiones.

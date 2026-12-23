@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile · PokéDuelist</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/profile.css">
+</head>
+<body data-shell>
+  <main class="pd-main" id="main">
+    <section class="hero" aria-labelledby="profile-name">
+      <div class="hero__id">
+        <span id="profile-avatar"></span>
+        <div class="hero__text">
+          <h1 class="hero__name" id="profile-name">Trainer</h1>
+          <p class="hero__line"><span class="pd-badge" id="profile-rank"></span><span id="profile-fav-type" class="hero__fav"></span></p>
+          <p class="hero__meta" id="profile-member"></p>
+          <div class="pd-progress pd-progress--sun" id="profile-xp-bar" aria-label="Experience to next level"></div>
+          <p class="hero__meta" id="profile-xp-text"></p>
+          <button type="button" class="pd-btn pd-btn--sm" id="edit-profile-btn">Edit profile</button>
+        </div>
+      </div>
+      <div class="showcase">
+        <h2 class="pd-sr-only">Favorite cards</h2>
+        <div class="showcase__fan" id="favorites-grid"></div>
+        <p class="showcase__label">Favorite cards <span id="fav-count"></span></p>
+      </div>
+    </section>
+
+    <div class="pd-tablist" role="tablist" aria-label="Profile sections">
+      <button type="button" class="pd-tab" role="tab" id="tab-stats" aria-controls="panel-stats" aria-selected="true">Record</button>
+      <button type="button" class="pd-tab" role="tab" id="tab-history" aria-controls="panel-history">History</button>
+      <button type="button" class="pd-tab" role="tab" id="tab-badges" aria-controls="panel-badges">Badges</button>
+    </div>
+
+    <div class="pd-tabpanel" role="tabpanel" id="panel-stats" aria-labelledby="tab-stats">
+      <dl class="score" id="score"></dl>
+      <h2 class="section-title">Last duels <span class="pd-muted">Open one for its summary</span></h2>
+      <ol class="duels" id="results-strip"></ol>
+    </div>
+
+    <div class="pd-tabpanel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>
+      <div class="history-bar">
+        <div class="pd-row" role="group" aria-label="Filter history">
+          <button type="button" class="pd-chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="pd-chip" data-filter="win" aria-pressed="false">Wins</button>
+          <button type="button" class="pd-chip" data-filter="loss" aria-pressed="false">Losses</button>
+        </div>
+        <label class="pd-sr-only" for="history-sort">Sort</label>
+        <select class="pd-select history-sort" id="history-sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+        <nav id="history-pager" aria-label="History pages"></nav>
+      </div>
+      <div class="pd-table-wrap">
+        <table class="pd-table history-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Deck</th><th scope="col">Result</th><th scope="col"><span class="pd-sr-only">Summary</span></th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+      <p class="pd-empty" id="history-empty" hidden></p>
+    </div>
+
+    <div class="pd-tabpanel" role="tabpanel" id="panel-badges" aria-labelledby="tab-badges" hidden>
+      <p class="pd-muted" id="badges-count"></p>
+      <ul class="badges" id="badges-grid" aria-label="Badges"></ul>
+    </div>
+  </main>
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/profile.js"></script>
+</body>
+</html>
