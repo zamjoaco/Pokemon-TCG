@@ -10,6 +10,12 @@ Maven multi-module build (parent `pom.xml` at the repository root).
 
 Requirements: JDK 21 and a running Docker daemon (Testcontainers). Maven is downloaded by the wrapper.
 
+The gateway uses port `8080`; the app uses port `8081` so both can run side by side.
+
+The wrapper checksum is for the Maven `.zip`. If `unzip` is missing, the wrapper script falls back to the `.tar.gz`, whose checksum will not match; install `unzip` before running the wrapper.
+
+Running the app outside tests requires PostgreSQL, available through the Docker Compose setup in `infra/` (PR #91). Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`; for example, `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/<db>`.
+
 Run from the repository root:
 
 ```sh
