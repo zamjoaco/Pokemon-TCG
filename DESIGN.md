@@ -137,7 +137,7 @@ Numbers that change use tabular figures.
 
 ## Layout
 
-- **Shell:** fixed sidebar of 224px; a 72px icon rail at 1100px and below; a bottom bar at 700px and below. The player block at the foot is the only way into the profile.
+- **Shell:** a 72px icon rail that opens to 224px over the page on hover or keyboard focus, with no collapse button; a bottom bar at 700px and below. The player block at the foot is the only way into the profile; under it, a settings gear and, once open, log out (always shown on touch; inside settings on the bottom bar).
 - **Content:** max width 1280px, padding 24px 32px.
 - **Heading line:** title, related status and controls share one row. No row exists only to hold a button.
 - **One viewport:** long lists paginate (history 5, decks 6, cards as many as fit). Narrow screens may scroll.

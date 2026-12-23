@@ -454,41 +454,9 @@
   }
 
   /* ---------- Settings ---------- */
-  // ponytail: the mock only stores these; language and volume get wired in the real frontend.
-  function settings() { return Object.assign({ language: 'en', music: 60, effects: 80, animations: true }, PD.store.get('settings', {})); }
-
   function openSettings() {
-    var current = settings();
     var body = el('div', 'pd-stack');
-    function field(label, control, key, prop) {
-      var row = el('label', 'bd-setting');
-      control[prop] = current[key];
-      control.addEventListener('change', function () {
-        var next = settings();
-        next[key] = control[prop];
-        PD.store.set('settings', next);
-        stage.classList.toggle('no-motion', !next.animations);
-      });
-      row.append(el('span', null, label), control);
-      body.appendChild(row);
-    }
-    var language = el('select', 'pd-select');
-    [['es', 'Espa\u00f1ol'], ['en', 'English']].forEach(function (pair) {
-      var option = el('option', null, pair[1]);
-      option.value = pair[0];
-      language.appendChild(option);
-    });
-    field('Language', language, 'language', 'value');
-    [['Music volume', 'music'], ['Effects volume', 'effects']].forEach(function (pair) {
-      var range = el('input');
-      range.type = 'range';
-      range.min = 0;
-      range.max = 100;
-      field(pair[0], range, pair[1], 'value');
-    });
-    var motion = el('input');
-    motion.type = 'checkbox';
-    field('Card animations', motion, 'animations', 'checked');
+    PD.settingsFields(body, function (next) { stage.classList.toggle('no-motion', !next.animations); });
     var actions = [{ label: 'Back to the duel', variant: 'primary' }];
     if (!game.over) actions.unshift({ label: 'Surrender', variant: 'danger', onClick: function (close) {
       close();
@@ -684,6 +652,6 @@
   window.addEventListener('resize', function () { menu = null; fit(); render(); });
 
   fit();
-  stage.classList.toggle('no-motion', !settings().animations);
+  stage.classList.toggle('no-motion', !PD.settings().animations);
   render();
 })(window.PD = window.PD || {});

@@ -21,9 +21,6 @@
 .bd-rival:hover svg, .bd-rival:focus-visible svg { filter: drop-shadow(0 0 10px var(--ember-hi)); }
 .bd-profile { display: grid; justify-items: center; gap: var(--space-4); }
 .bd-profile .bd-counts { width: 100%; }
-.bd-setting { display: grid; grid-template-columns: 1fr 190px; align-items: center; gap: var(--space-3); }
-.bd-setting input { accent-color: var(--ember-hi); }
-.bd-setting input[type="checkbox"] { width: 22px; height: 22px; }
 
 /* Player plates */
 .bd-plate { display: grid; gap: var(--space-2); width: 250px; padding: var(--space-3) var(--space-4); background: var(--surface); clip-path: var(--clip-cut); }

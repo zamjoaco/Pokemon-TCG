@@ -224,7 +224,13 @@
     var coins = el('span', 'pd-coins');
     coins.append(PD.icon('coin'), el('span', null, profile.coins.toLocaleString('en-US')));
 
-    link.append(PD.avatar(profile.avatar), id, bar, coins);
+    // Wrapped twice so the rail can fold these rows to no height at all.
+    var more = el('span', 'pd-fold pd-player__more');
+    var rows = el('span');
+    rows.append(bar, coins);
+    more.appendChild(rows);
+
+    link.append(PD.avatar(profile.avatar), id, more);
     host.replaceChildren(link);
   }
 
@@ -234,6 +240,66 @@
     if (item.key === active) link.setAttribute('aria-current', 'page');
     link.append(PD.icon(item.key), el('span', null, item.label));
     return link;
+  }
+
+  /* ---------- Settings ---------- */
+  // ponytail: the mock only stores these; language and volume get wired in the real frontend.
+  PD.settings = function () {
+    return Object.assign({ language: 'en', music: 60, effects: 80, animations: true }, PD.store.get('settings', {}));
+  };
+
+  /* Appends the settings fields to body; onChange receives the saved settings. */
+  PD.settingsFields = function (body, onChange) {
+    var current = PD.settings();
+    function field(label, control, key, prop) {
+      var row = el('label', 'pd-setting');
+      control[prop] = current[key];
+      control.addEventListener('change', function () {
+        var next = PD.settings();
+        next[key] = control[prop];
+        PD.store.set('settings', next);
+        if (onChange) onChange(next);
+      });
+      row.append(el('span', null, label), control);
+      body.appendChild(row);
+    }
+    var language = el('select', 'pd-select');
+    [['es', 'Espa\u00f1ol'], ['en', 'English']].forEach(function (pair) {
+      var option = el('option', null, pair[1]);
+      option.value = pair[0];
+      language.appendChild(option);
+    });
+    field('Language', language, 'language', 'value');
+    [['Music volume', 'music'], ['Effects volume', 'effects']].forEach(function (pair) {
+      var range = el('input');
+      range.type = 'range';
+      range.min = 0;
+      range.max = 100;
+      field(pair[0], range, pair[1], 'value');
+    });
+    var motion = el('input');
+    motion.type = 'checkbox';
+    field('Card animations', motion, 'animations', 'checked');
+  };
+
+  function logOut() { PD.go('index.html'); }
+
+  function openSettings() {
+    var body = el('div', 'pd-stack');
+    PD.settingsFields(body);
+    var actions = [{ label: 'Done', variant: 'primary', onClick: function (close) { close(); } }];
+    // The bottom bar of narrow screens has no room for its own log out button.
+    if (window.matchMedia('(max-width: 700px)').matches) actions.unshift({ label: 'Log out', onClick: logOut });
+    PD.openModal({ title: 'Settings', body: body, actions: actions });
+  }
+
+  function footButton(icon, label, className, onClick) {
+    var node = el('button', 'pd-nav__link ' + className);
+    node.type = 'button';
+    node.setAttribute('aria-label', label);
+    node.append(PD.icon(icon), el('span', null, label));
+    node.addEventListener('click', onClick);
+    return node;
   }
 
   /* Previous / page / next. Renders nothing for a single page. options: {page (0-based), pages, onChange(page)} */
@@ -299,27 +365,13 @@
     tip.append(store, bubble);
     nav.appendChild(tip);
 
-    var toggle = el('button', 'pd-nav__link pd-side__toggle');
-    toggle.type = 'button';
-    function setCollapsed(on) {
-      document.documentElement.classList.toggle('pd-collapsed', on);
-      toggle.setAttribute('aria-expanded', String(!on));
-      toggle.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar');
-      toggle.title = on ? 'Expand sidebar' : '';
-      toggle.replaceChildren(PD.icon(on ? 'expand' : 'collapse'), el('span', null, 'Collapse'));
-    }
-    setCollapsed(PD.store.get('sideCollapsed', false));
-    toggle.addEventListener('click', function () {
-      // Animate only on request, never while the page loads.
-      document.documentElement.classList.add('pd-side-animate');
-      var on = !document.documentElement.classList.contains('pd-collapsed');
-      PD.store.set('sideCollapsed', on);
-      setCollapsed(on);
-    });
-
     var player = el('div', 'pd-player');
     player.dataset.active = active || '';
-    side.append(brand, nav, toggle, player);
+    var foot = el('div', 'pd-side__foot');
+    var out = el('div', 'pd-fold pd-side__logout');
+    out.appendChild(footButton('logout', 'Log out', '', logOut));
+    foot.append(footButton('gear', 'Settings', 'pd-side__settings', openSettings), out);
+    side.append(brand, nav, player, foot);
     document.body.prepend(side);
     if (main) {
       var skip = el('a', 'pd-skip', 'Skip to content');
