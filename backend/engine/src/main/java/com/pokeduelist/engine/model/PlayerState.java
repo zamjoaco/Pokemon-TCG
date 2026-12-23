@@ -1,0 +1,28 @@
+package com.pokeduelist.engine.model;
+
+import java.util.List;
+import java.util.Optional;
+
+/** The six zones of one player (RF-05a). The first card of {@code deck} is the top one. */
+public record PlayerState(
+        PlayerId id,
+        List<CardInstance> deck,
+        List<CardInstance> hand,
+        List<CardInstance> prizes,
+        List<CardInstance> discard,
+        Optional<PokemonInPlay> active,
+        List<PokemonInPlay> bench) {
+
+    public static final int MAX_BENCH = 5;
+
+    public PlayerState {
+        deck = List.copyOf(deck);
+        hand = List.copyOf(hand);
+        prizes = List.copyOf(prizes);
+        discard = List.copyOf(discard);
+        bench = List.copyOf(bench);
+        if (bench.size() > MAX_BENCH) {
+            throw new IllegalArgumentException("the bench holds at most " + MAX_BENCH + " Pokemon");
+        }
+    }
+}
