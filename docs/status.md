@@ -8,7 +8,7 @@ updated: 2026-12-22
 **Fase:** documentación (previa a cualquier código de aplicación).
 
 ## Hecho
-- Análisis del documento base y de los repos de referencia del curso (gateway y users).
+- Análisis del documento base y de un diseño de referencia de gateway y autenticación.
 - Decisiones de alcance y stack con el equipo.
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
@@ -35,7 +35,7 @@ updated: 2026-12-22
 - Nombre y propiedad del dominio/repo de PokéDuelist. Además, "Poké" es parte de una marca registrada: se mantiene el nombre elegido y el README declara que es un proyecto de fans.
 - Paquete base de Java (propuesta: `com.pokeduelist`).
 - Duración de los sprints (1 o 2 semanas).
-- Alcance exacto del código a copiar del curso (auth/gateway) y de un posible WAF.
+- Alcance exacto del código a reutilizar (auth/gateway) y de un posible WAF.
 - Verificar términos vigentes del hosting gratuito.
 - Política de retención de logs de partida.
 - Detalle de efectos de las 146 cartas de `xy1` (nivel 1/2/3) y cuáles entran en el mazo temático inicial.

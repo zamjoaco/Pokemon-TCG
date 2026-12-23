@@ -19,7 +19,7 @@ Existe un documento base (PDF del TPI de Programación III de la UTN FRC) con re
 - El catálogo `xy1` se importa **una sola vez** desde pokemontcg.io y nunca más se llama a esa API.
 - El engine es un módulo Maven de Java puro, sin Spring, determinista (RNG con semilla).
 - Código en inglés; documentación en español; UI en español e inglés (i18n).
-- Auth y gateway se basan en el diseño de los repos del curso (`tpi-api-gateway`, `tpi-users`). Se puede copiar código a este repo; esos repos no se tocan.
+- Auth y gateway se basan en un diseño ya probado (ver [ADR-010](decisions/010-auth-y-gateway.md)).
 - Scrum con GitHub Projects, Git Flow, commits convencionales, SemVer, CI por rutas.
 
 ## Decisiones en estado "propuesta"
