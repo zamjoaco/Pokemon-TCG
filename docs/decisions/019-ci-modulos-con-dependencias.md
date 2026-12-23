@@ -4,7 +4,7 @@ status: propuesta
 date: 2026-12-23
 ---
 
-# ADR-018 — CI por rutas: módulos con sus dependencias y verificación nocturna
+# ADR-019 — CI por rutas: módulos con sus dependencias y verificación nocturna
 
 Reemplaza en parte a [ADR-004](004-engine-aislado.md) (la consecuencia sobre el CI por rutas) y a [ADR-007](007-flujo-de-trabajo.md) (el comando de Maven y cuándo corre la verificación completa).
 

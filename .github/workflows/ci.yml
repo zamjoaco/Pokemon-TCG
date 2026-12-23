@@ -11,7 +11,7 @@ on:
       - develop
       - main
   schedule:
-    # Nightly full verification of develop (ADR-018). Scheduled runs start on the default branch.
+    # Nightly full verification of develop (ADR-019). Scheduled runs start on the default branch.
     - cron: "0 4 * * *"
 
 concurrency:
