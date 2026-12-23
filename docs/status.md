@@ -1,11 +1,11 @@
 ---
 tags: [pokeduelist, estado]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Estado actual
 
-**Fase:** documentación (previa a cualquier código de aplicación).
+**Fase:** Sprint 0 terminado. La base del build está en `develop`; el Sprint 1 arranca con la confirmación del responsable.
 
 ## Hecho
 - Análisis del documento base y de los repos de referencia del curso (gateway y users).
@@ -18,18 +18,24 @@ updated: 2026-12-22
 
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
 - Definido que cada carta tendrá 5 niveles de acabado por fusión de repetidas. El diseño visual queda para más adelante; hay una maqueta de referencia (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
+- **Sprint 0** (PRs #90, #91 y #92, issues #3 a #6):
+  - Build Maven multi-módulo (`engine`, `app`, `gateway`) sobre Spring Boot 4.1.1, con el wrapper verificado por checksum. Versiones compatibles en [ADR-017](decisions/017-versiones-verificadas-boot-4-1.md).
+  - `infra/docker-compose.yml` con PostgreSQL para desarrollo local (puerto solo en `127.0.0.1`).
+  - CI por rutas: módulos cambiados con sus dependencias y dependientes, build completo en `main`, `release/*`, pushes y cada noche sobre `develop` ([ADR-019](decisions/019-ci-modulos-con-dependencias.md)).
 - Plan de sprints ajustado: compose solo con Postgres en el Sprint 0 (los otros servicios entran con la tarea que los usa), chequeo de fronteras (TT-01-05) en el Sprint 1 antes de la base del engine, y cada sprint repartido entre carril A y B.
 
 ## En revisión
 - La dirección visual "Grading slab" fue rechazada (ADR-014): el frontend se rediseña de cero antes de construir la UI. No bloquea el backend.
-- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad).
+- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas) y 019 (CI por rutas).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 - ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
 2. Mockups visuales: lobby, tablero, Deck Builder, tienda, apertura de sobres, panel admin.
-3. Sprint 0 (ver [plan de sprints](backlog/sprints.md)); arranca solo con la confirmación del responsable del sprint.
+3. Sprint 1 (ver [plan de sprints](backlog/sprints.md)): diseño del engine (TT-05-01) y chequeo de fronteras (TT-01-05). Arranca con la confirmación del responsable del sprint.
+4. Marcar el check `CI` como obligatorio en `develop` y `main` (lo configura quien administra el repo).
+5. Fijar por SHA las acciones `actions/*` del CI y pasarlas a una versión que no corra sobre Node 20 (deprecado) cuando se sume Dependabot.
 
 ## Preguntas abiertas
 - Nombre y propiedad del dominio/repo de PokéDuelist. Además, "Poké" es parte de una marca registrada: se mantiene el nombre elegido y el README declara que es un proyecto de fans.
