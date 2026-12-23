@@ -13,15 +13,17 @@ updated: 2026-12-22
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
-- Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-13).
+- Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
+- Definido que cada carta tendrá 5 niveles de acabado por fusión de repetidas. El diseño visual queda para más adelante; hay una maqueta de referencia (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
 
 ## En revisión
-- PR #82 (prototipo, ADR-015, que queda aceptada al aprobarse el PR, y ADR-016) abierto contra `develop`.
-- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 016 (salas solo por código).
+- PR #82 (prototipo, ADR-015, que queda aceptada al aprobarse el PR, y ADR-018) abierto contra `develop`.
+- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 018 (salas solo por código).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
+- ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
 
 ## Próximos pasos
 1. Revisión del PR #82 por la otra persona y merge a `develop`.
@@ -36,7 +38,7 @@ updated: 2026-12-22
 - Duración de los sprints (1 o 2 semanas).
 - Alcance exacto del código a copiar del curso (auth/gateway) y de un posible WAF.
 - Verificar términos vigentes del hosting gratuito.
-- Partidas contra bots (EX-13): si dan monedas y si avanzan misiones.
+- Partidas contra bots (EX-14): si dan monedas y si avanzan misiones.
 - Login con Google: sin decidir (issue #93).
 - Filtros de tipo en la vista Binder de la colección: hoy solo oscurecen; se resuelve en otro PR.
 - Política de retención de logs de partida.

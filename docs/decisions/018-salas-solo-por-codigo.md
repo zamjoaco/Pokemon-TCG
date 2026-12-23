@@ -4,7 +4,7 @@ status: propuesta
 date: 2026-12-22
 ---
 
-# ADR-016 — Salas privadas solo por código
+# ADR-018 — Salas privadas solo por código
 
 Reemplaza, únicamente en lo que respecta a las salas, a [ADR-015](015-direccion-visual-arena-de-batalla.md). El resto de ADR-015 sigue vigente.
 

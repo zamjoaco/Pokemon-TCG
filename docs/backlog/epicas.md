@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, backlog, epicas]
 status: borrador
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Épicas e historias
@@ -76,7 +76,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - HU-07-06 · Observer: publicar eventos de juego (knockout, Premio, condición, fin de turno) · 3 · Must
 - HU-07-07 · Reconstrucción de una partida desde el log · 5 · Should
 
-**EX-13 — Partidas contra bots** (sin estimar)
+**EX-14 — Partidas contra bots** (sin estimar)
 - Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.
   - El bot juega en el backend con las mismas reglas y solo ve la información que vería un jugador.
   - Pendiente de decidir: si dan monedas y si avanzan misiones.
@@ -98,6 +98,10 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - HU-09-03 · Tienda y apertura de sobres con RNG por rareza · 8 · Should
 - HU-09-04 · Recompensas por partida con reglas anti-abuso · 5 · Should
 - HU-09-05 · Moneda idempotente (compras sin duplicar) · 3 · Should
+- TT-09-01 · Simulación de apertura de sobres para calibrar los costos de fusión · 2 · Should
+- HU-09-06 · Fusión de copias sobrantes y desbloqueo de los 5 niveles, mostrados con su número ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · 5 · Should
+- HU-09-07 · Completar una fusión con monedas · 3 · Could
+- HU-09-08 · Venta de copias sobrantes por monedas · 3 · Could
 
 ## EP-10 Roles y moderación (v0.6)
 - HU-10-01 · Reportes de usuarios (bug o trampa) · 5 · Should
@@ -119,3 +123,5 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-13 3D, avatar y extras (v1.x)
 A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
+
+- HU-13-01 · Diseño visual de los 5 niveles de acabado, con la maqueta como referencia ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
