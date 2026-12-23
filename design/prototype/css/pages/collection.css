@@ -35,6 +35,16 @@
   .col-toolbar:has(~ #results > #grid:not([hidden])) { position: sticky; top: 0; z-index: calc(var(--z-raised) + 1); margin-inline: calc(-1 * var(--space-3)); padding: var(--space-3); background: var(--ground); }
 }
 
+/* Nothing found: a printed card as the notice, over whatever the view leaves empty. */
+#results { position: relative; }
+.col-ghosts span { aspect-ratio: 63 / 88; border: 1px dashed var(--line); border-radius: var(--radius-lg); opacity: 0.6; }
+.col-none { position: absolute; inset: 0; z-index: calc(var(--z-raised) + 1); display: grid; place-items: center; pointer-events: none; }
+.col-none__card { display: grid; justify-items: center; gap: var(--space-3); width: min(280px, 86%); padding: var(--space-3) var(--space-3) var(--space-4); text-align: center; color: #16141a; background: #fdfcf8; border: 8px solid #e9e7df; border-radius: 14px; box-shadow: var(--shadow-lg); pointer-events: auto; transition: opacity var(--dur-pop) var(--ease-out), transform var(--dur-pop) var(--ease-out); }
+@starting-style { .col-none__card { opacity: 0; transform: translateY(calc(var(--enter-distance) * -1.5)) scale(var(--enter-scale)); } }
+.col-none__art { display: grid; place-items: center; justify-self: stretch; height: 108px; font-size: 2.75rem; color: #4d4a55; background: #e2ded2; border: 1px dashed #4d4a55; border-radius: var(--radius-md); }
+.col-none p { font-size: var(--text-sm); color: #4d4a55; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .col-ghosts span:nth-child(n + 7) { display: none; } }
+
 /* Binder: a ring binder seen open. Leather covers, punched sheets, sleeved pockets, stacked pages. */
 .col-stage { --cover: 18px; --gutter: 30px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5); overflow: clip; padding-block: calc(var(--cover) + var(--space-2)); perspective: 2200px; }
 .col-book {

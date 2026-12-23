@@ -171,6 +171,7 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **Card:** a light printed object with dark text, in three sizes. Missing cards are blacked out with a dashed edge. Copies show as a gold count.
 - **Collection grid:** every matching card in one scroll, with the filter bar pinned to the top on wide screens.
 - **Binder:** the paged view, an open ring binder: stitched leather covers, punched sheets, nine sleeved pockets a side and the stacked sheet edges. It holds only the cards that match the filters, in number order, from the first page.
+- **No card found:** a printed card as the notice, with the search and one Clear filters action. It sits over empty card slots in the grid and over the open, empty binder.
 - **Modal:** dark, with an ember top edge. For details and short forms.
 
 ## Match board
@@ -189,7 +190,7 @@ A fixed 1310x714 scene without the sidebar, scaled to the window, over an origin
 
 ## Motion
 
-Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn and the special conditions are the authored movements. Reduced motion removes travel and keeps fades.
+Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn and the special conditions are the authored movements. On a collection filter, only the cards that arrive or change place move: the grid glides and staggers them in, the binder drops them into their sleeves. Reduced motion removes travel and keeps fades.
 
 ## Do's and Don'ts
 

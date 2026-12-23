@@ -82,7 +82,7 @@
   var faces = [];
   var leaves = [];
   var edges = [];
-  var bookKey = '';
+  var bookKey = null;
   var pageTotal = 1;
 
   function pocketFor(card) {
@@ -129,7 +129,7 @@
   // Every leaf stays mounted, so a new click just retargets the running CSS transitions.
   function buildBook() {
     var per = perSpread();
-    pageTotal = Math.ceil(visible.length / POCKETS);
+    pageTotal = Math.max(1, Math.ceil(visible.length / POCKETS)); // an empty search keeps one blank spread
     var total = spreadCount();
     spread = Math.min(spread, total - 1);
     book.textContent = '';
@@ -189,9 +189,8 @@
   singlePage.addEventListener('change', function () {
     var firstPage = spread * (singlePage.matches ? 2 : 1);
     spread = Math.floor(firstPage / perSpread());
-    if (view === 'binder' && visible.length) buildBook();
-    else bookKey = ''; // rebuilt for the new layout when the binder is opened
-
+    if (view === 'binder') buildBook();
+    else bookKey = null; // rebuilt for the new layout when the binder is opened
   });
 
   /* ---------- Render ---------- */
@@ -207,10 +206,15 @@
 
     var none = !visible.length;
     $('empty').hidden = !none;
+    if (none) $('empty-text').textContent = state.q.trim()
+      ? 'Nothing matches \u201c' + state.q.trim() + '\u201d with these filters.'
+      : 'No card matches these filters.';
     grid.hidden = none || view !== 'grid';
-    $('binder').hidden = none || view !== 'binder';
+    $('ghosts').hidden = !none || view !== 'grid';
+    $('binder').hidden = view !== 'binder';
+    document.querySelector('.col-pageno').style.visibility = none ? 'hidden' : '';
     renderGrid();
-    if (view === 'binder' && !none) {
+    if (view === 'binder') {
       // A different set of matches rebinds the book from its first page; otherwise keep the place.
       var key = visible.map(function (card) { return card.id; }).join();
       if (key !== bookKey) {
@@ -222,13 +226,72 @@
     }
   }
 
+  /* ---------- Filter motion: only what arrives or changes place moves ---------- */
+  var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  var EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
+
+  // Calls fn(node, slot) for every card in the open pages of the binder.
+  function eachOpenPocket(fn) {
+    faces.forEach(function (face) {
+      if (face.inert) return;
+      var side = Number(face.dataset.page) - spread * perSpread();
+      Array.prototype.forEach.call(face.children, function (pocket, i) {
+        if (pocket.firstChild) fn(pocket.firstChild, side + ':' + i);
+      });
+    });
+  }
+
+  // Where each card is on screen now, keyed by card id.
+  function snapshot() {
+    var from = {};
+    if (view === 'grid' && !grid.hidden) visible.forEach(function (card) { from[card.id] = cells[card.id].getBoundingClientRect(); });
+    if (view === 'binder' && !$('binder').hidden) eachOpenPocket(function (node, slot) { from[node.dataset.cardId] = slot; });
+    return from;
+  }
+
+  function enter(node, order, travel) {
+    node.animate(
+      [{ opacity: 0, transform: reducedMotion.matches ? 'none' : travel }, { opacity: 1, transform: 'none' }],
+      { duration: 380, delay: reducedMotion.matches ? 0 : Math.min(order, 17) * 35, easing: EASE_OUT, fill: 'backwards' }
+    );
+  }
+
+  function stop(node) { node.getAnimations().forEach(function (animation) { animation.cancel(); }); }
+
+  function animateResults(from) {
+    var order = 0;
+    if (view === 'binder') {
+      // New and moved cards drop into their sleeves from the open top.
+      eachOpenPocket(function (node, slot) {
+        stop(node);
+        if (from[node.dataset.cardId] !== slot) enter(node, order++, 'translateY(-24%)');
+      });
+      return;
+    }
+    visible.forEach(function (card) {
+      var cell = cells[card.id];
+      stop(cell);
+      var box = cell.getBoundingClientRect();
+      if (box.top > window.innerHeight || box.bottom < 0) return;
+      var old = from[card.id];
+      if (!old) { enter(cell, order++, 'translateY(18px) scale(0.92)'); return; }
+      var x = old.left - box.left;
+      var y = old.top - box.top;
+      if ((x || y) && !reducedMotion.matches) {
+        cell.animate([{ transform: 'translate(' + x + 'px, ' + y + 'px)' }, { transform: 'none' }], { duration: 420, easing: EASE_IN_OUT });
+      }
+    });
+  }
+
   function update(patch) {
+    var from = snapshot();
     Object.assign(state, patch);
     writeHash();
     render();
     // Filtering from the pinned toolbar starts the new results at their top.
     var hidden = $('results').getBoundingClientRect().top - document.querySelector('.col-toolbar').offsetHeight;
     if (view === 'grid' && hidden < 0) window.scrollBy(0, hidden);
+    if (visible.length) animateResults(from);
   }
 
   var searchTimer = null;
@@ -240,6 +303,7 @@
 
   /* ---------- Controls ---------- */
   $('search-box').prepend(PD.icon('search'));
+  $('empty-art').appendChild(PD.icon('search'));
   $('search').addEventListener('input', function () {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () { update({ q: $('search').value }); }, 150);
