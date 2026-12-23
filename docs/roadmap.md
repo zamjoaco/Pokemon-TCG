@@ -6,7 +6,7 @@ updated: 2026-12-21
 
 # Roadmap — camino a la v1.0
 
-Scrum con sprints de 1 semana ([ADR-007](decisions/007-flujo-de-trabajo.md)). Dos carriles en paralelo para dos personas. El despliegue del esqueleto (TT-01-07) se planifica después del Sprint 3, una vez verificados los términos del hosting gratuito, para no dejarlo al final.
+Scrum con sprints de 1 semana ([proceso](proceso/scrum.md); ADR-007 decía "1 a 2 semanas, a confirmar" y el equipo lo fijó en 1). Dos carriles en paralelo para dos personas. El despliegue del esqueleto (TT-01-07) se planifica después del Sprint 3, una vez verificados los términos del hosting gratuito, para no dejarlo al final.
 
 ## Versiones
 

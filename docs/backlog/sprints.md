@@ -19,7 +19,7 @@ Sprints de 1 semana y capacidad inicial de 8 a 10 puntos ([proceso](../proceso/s
 | TT-01-04 Spike de compatibilidad con Spring Boot 4.1.1 | 2 | Va primero: si algo no es compatible, cambia el resto |
 | TT-01-01 POM padre y módulos | 3 | Java 21, Maven wrapper, versiones fijadas |
 | TT-01-02 docker-compose de datos | 2 | Solo Postgres. Sin puertos públicos salvo local; volúmenes nombrados; `.env.example` |
-| TT-01-03 CI por rutas | 3 | `paths-filter` + `./mvnw -pl <módulo> -am -amd verify` |
+| TT-01-03 CI por rutas | 3 | `paths-filter` + `./mvnw -B -pl <módulos> -am -amd verify` (por qué `-am`: ADR-018, PR #92) |
 
 Reparto sugerido: una persona hace el spike y el POM (5); la otra, compose y CI (5). El CI necesita el POM, así que se arma contra los módulos vacíos en cuanto existan.
 
@@ -71,12 +71,12 @@ Quedan 2 puntos de margen: es el primer sprint con código de verdad y sirve par
 
 ## Sprint 3 — Preparación de la partida (≈ 11 puntos)
 **Objetivo:** el engine prepara una partida completa y el catálogo tiene su modelo.
-**Entregable demostrable:** un test que, con una semilla fija, produce el mismo estado inicial dos veces y cumple `mazo + mano + Premios = 60` para ambos jugadores.
+**Entregable demostrable:** un test que, con una semilla fija, produce el mismo estado inicial dos veces y cumple `mazo + mano + Activo + Banca + Premios = 60` para ambos jugadores.
 **Candidatas:** HU-05-01 (8, carril A), TT-03-01 (3, carril B; suma MongoDB al compose).
 
-HU-05-01 vale 8 y una persona hace unos 5 por sprint: en el refinamiento se divide (por ejemplo, mano y mulligan por un lado; Activo, Banca, Premios y moneda por el otro) o se acepta que cruce dos sprints. Criterio clave: mulligan múltiple, el rival roba una carta extra por cada mulligan, 6 Premios después de robar la mano. Aquí se mide la primera velocidad real.
+HU-05-01 vale 8 y una persona hace unos 5 por sprint: en el refinamiento se divide (por ejemplo, mano y mulligan por un lado; Activo, Banca, Premios y moneda por el otro) o se acepta que cruce dos sprints. Criterio clave: mulligan múltiple, el rival roba una carta extra por cada mulligan, 6 Premios después de robar la mano.
 
-**Después:** HU-05-02 (3) y el turno básico, HU-05-03 (5) y HU-05-04 (5), se planifican al cerrar el Sprint 3 con la velocidad medida.
+**Después:** HU-05-02 (3) y el turno básico, HU-05-03 (5) y HU-05-04 (5), se planifican al cerrar el Sprint 3 con la velocidad medida en los Sprints 1 y 2.
 
 ## Gates que se activan
 - Sprint 0: CI verde obligatorio en PR.
