@@ -1,0 +1,240 @@
+/* Lobby: the stadium. One loud thing (the match setup); quests are a plain list. */
+
+/* ---------- Heading line ---------- */
+.ticker { display: flex; flex: 1 1 260px; align-items: center; gap: var(--space-3); min-width: 0; }
+.ticker__text { flex: 0 1 auto; min-width: 0; max-width: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); color: var(--ink-soft); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.ticker__text.is-out { opacity: 0; transform: translateY(-8px); }
+.ticker__text.is-in { opacity: 0; transform: translateY(8px); transition: none; }
+.ticker__toggle { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: var(--ink-soft); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-sm); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
+.ticker__toggle:active { transform: scale(0.95); }
+.ticker__toggle:hover { color: var(--ink); }
+.online { display: inline-flex; align-items: center; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.online__dot { width: 8px; height: 8px; margin-right: var(--space-2); background: var(--leaf); border-radius: 50%; }
+#online { min-width: 5ch; text-align: right; }
+
+/* ---------- Layout ---------- */
+.arena { display: grid; }
+.arena__main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+/* ---------- Battle banner ---------- */
+/* Title on top, one bar at the bottom in the same place for every mode, the art (or your cards) between. */
+.battle {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: clamp(360px, calc(100dvh - 190px), 780px);
+  padding: var(--space-5) var(--space-5);
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 65%, rgb(14 15 16 / 0.75)),
+    url("../../img/stadium-arena.svg") center 38% / cover,
+    var(--surface);
+  clip-path: var(--clip-cut);
+  --cut: 26px;
+  isolation: isolate;
+}
+/* One scene per queue mode, cross-faded over the default stadium (which Friend and Bot keep). */
+.battle__scene { position: absolute; inset: 0; z-index: -1; opacity: 0; scale: 1.06; background: center 65% / cover; transition: opacity 500ms var(--ease-out), scale 900ms var(--ease-out); }
+.battle__scene--casual { background-image: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 70%, rgb(14 15 16 / 0.6)), url("../../img/stadium-quick.jpg"); }
+.battle__scene--ranked { background-image: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 70%, rgb(14 15 16 / 0.6)), url("../../img/stadium-ranked.jpg"); }
+.battle[data-mode="casual"] .battle__scene--casual,
+.battle[data-mode="ranked"] .battle__scene--ranked { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: reduce) { .battle__scene { scale: none !important; } }
+.battle h2 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 0.95; text-align: center; text-transform: uppercase; text-shadow: 0 2px 16px rgb(0 0 0 / 0.8); }
+
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-2); width: min(780px, 100%); }
+.bar__error { grid-column: 1 / -1; justify-self: center; padding: var(--space-1) var(--space-3); background: var(--surface); border-radius: var(--radius-sm); }
+/* One row always: one button fills the cell, two split it in equal halves. */
+.battle__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.battle__actions .pd-btn { padding-inline: var(--space-4); white-space: nowrap; }
+.battle__actions:has(#join-code:not([hidden])) .pd-btn { padding-inline: var(--space-2); font-size: var(--text-lg); }
+.battle__actions .pd-btn--primary:focus-visible { outline-color: #fff; }
+.pick { min-height: 60px; }
+
+/* Mode and deck pickers. Browsers without customizable select keep the native .pd-select. */
+@supports (appearance: base-select) {
+  .pick, .pick::picker(select) { appearance: base-select; }
+  .pick { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); color: var(--ink); background: var(--surface); transition: border-color var(--dur-fast) ease; }
+  .pick:open { border-color: var(--sun); }
+  .pick > button { display: flex; flex: 1; min-width: 0; }
+  .pick selectedcontent { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; }
+  .pick::picker-icon { content: ""; width: 8px; height: 8px; margin-right: var(--space-2); border: solid var(--ink-soft); border-width: 0 2px 2px 0; rotate: 225deg; transition: rotate var(--dur-base) var(--ease-out); }
+  .pick:open::picker-icon { rotate: 45deg; }
+
+  /* The bar sits at the bottom, so the lists open upwards. */
+  .pick::picker(select) {
+    position-area: top span-right;
+    width: anchor-size(width);
+    margin-block: var(--space-2);
+    padding: var(--space-1);
+    overflow-x: hidden; /* long names get an ellipsis, never a horizontal scroll */
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--ember-hi);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.97;
+    transform-origin: bottom center;
+    transition: opacity 120ms var(--ease-out), translate 120ms var(--ease-out), scale 120ms var(--ease-out), overlay 120ms allow-discrete, display 120ms allow-discrete;
+  }
+  .pick:open::picker(select) { opacity: 1; translate: 0; scale: 1; transition-duration: var(--dur-base); }
+  @starting-style { .pick:open::picker(select) { opacity: 0; translate: 0 8px; scale: 0.97; } }
+
+  .pick option { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: 48px; padding: var(--space-1) var(--space-2); color: var(--ink); background: transparent; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--dur-fast) ease; }
+  .pick option::checkmark { order: 1; margin-left: auto; content: ""; flex: none; width: 6px; height: 12px; margin-right: var(--space-2); border: solid var(--ember-hi); border-width: 0 3px 3px 0; rotate: 45deg; visibility: hidden; }
+  .pick option:checked { background: var(--surface-2); }
+  .pick option:checked::checkmark { visibility: visible; }
+  .pick option:is(:hover, :focus-visible):not(:disabled) { background: var(--cream-deep); }
+  .pick option:disabled { color: var(--ink-soft); cursor: not-allowed; }
+  .pick option:disabled .pd-type { filter: grayscale(1) brightness(0.7); }
+  .pick__icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--sun); background: var(--surface-2); border-radius: 50%; }
+  .pick__text { display: grid; min-width: 0; line-height: 1.25; text-align: left; }
+  .pick__text strong { overflow: hidden; font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: 0.03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+  .pick__text small { font-size: var(--text-xs); color: var(--ink-soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick::picker(select) { translate: none; scale: none; }
+}
+/* Three cards of the chosen deck, small, above its picker. The slot holds the fan angle; the card keeps its own hover lift. */
+.fan { display: flex; margin-top: auto; padding-bottom: var(--space-3); --duel-w: clamp(64px, 6.5vw, 92px); }
+.fan__slot { position: relative; rotate: var(--angle, 0deg); translate: 0 var(--drop, 0); transition: rotate var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+.fan__slot + .fan__slot { margin-left: calc(var(--duel-w) * -0.2); }
+.fan__slot:nth-child(1) { --angle: -8deg; --drop: 10px; }
+.fan__slot:nth-child(3) { --angle: 8deg; --drop: 10px; }
+.fan__slot:hover, .fan__slot:focus-within { z-index: var(--z-raised); }
+.fan .pd-card { --card-w: var(--duel-w); }
+@starting-style { .fan__slot { opacity: 0; translate: 0 24px; } }
+/* The fan opens when the main action is about to be used, by pointer or keyboard. */
+@media (prefers-reduced-motion: no-preference) {
+  .battle:has(.battle__actions :focus-visible) .fan__slot:nth-child(1) { --angle: -13deg; }
+  .battle:has(.battle__actions :focus-visible) .fan__slot:nth-child(3) { --angle: 13deg; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(1) { --angle: -13deg; }
+  .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(3) { --angle: 13deg; }
+}
+@container (max-width: 640px) { .bar { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Dock: two dropdowns that float over the page, so opening one never adds scroll ---------- */
+.dock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.dock__btn { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: 52px; padding: var(--space-1) var(--space-3); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.1; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease; }
+.dock__btn::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: var(--space-1); border: solid var(--ink-soft); border-width: 0 2px 2px 0; rotate: 225deg; translate: 0 2px; transition: rotate var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out); }
+.dock__item:has(:popover-open) .dock__btn { border-color: var(--sun); }
+.dock__item:has(:popover-open) .dock__btn::after { rotate: 45deg; translate: 0 -2px; }
+.dock__btn:active { transform: scale(0.98); }
+
+.dock__panel {
+  margin: auto; /* centered where anchor positioning is missing */
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 120px);
+  overflow: hidden auto;
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--ember-hi);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  translate: 0 8px;
+  scale: 0.97;
+  transform-origin: bottom center;
+  transition: opacity 120ms var(--ease-out), translate 120ms var(--ease-out), scale 120ms var(--ease-out), overlay 120ms allow-discrete, display 120ms allow-discrete;
+}
+.dock__panel:popover-open { opacity: 1; translate: 0; scale: 1; transition-duration: var(--dur-base); }
+@starting-style { .dock__panel:popover-open { opacity: 0; translate: 0 8px; scale: 0.97; } }
+@supports (anchor-name: --a) {
+  .dock__item:nth-child(1) { --dock: --dock-quests; }
+  .dock__item:nth-child(2) { --dock: --dock-history; }
+  .dock__btn { anchor-name: var(--dock); }
+  .dock__panel { position-anchor: var(--dock); inset: auto; margin: 0 0 var(--space-2); position-area: top; }
+}
+.dock__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--ink-soft); }
+.dock__head h2 { font-size: var(--text-lg); text-transform: uppercase; color: var(--ink); }
+
+/* Recent matches */
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) 0; border-top: 1px solid var(--line); --avatar-size: 36px; }
+.row__text { display: grid; min-width: 0; line-height: 1.3; }
+.row__text strong, .row__text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row__text small { font-size: var(--text-xs); color: var(--ink-soft); }
+.row__result { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--leaf); text-align: right; }
+.row__result--loss { color: var(--ember-hi); }
+.row__result small { display: block; font-family: var(--font-body); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+
+.quests { display: grid; padding-bottom: var(--space-2); }
+.quest { display: grid; grid-template-columns: minmax(0, 1fr) 124px; grid-template-areas: "text action" "bar action"; align-items: center; gap: var(--space-1) var(--space-4); min-height: 55px; padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.quest__text { grid-area: text; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+.quest__count { font-size: var(--text-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.quest .pd-progress { grid-area: bar; height: 4px; }
+.quest__action { grid-area: action; }
+.quest .pd-btn { --btn-bg: var(--sun); --btn-fg: var(--on-accent); padding-inline: var(--space-2); white-space: nowrap; }
+.quest__reward { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* A claim lands on the sidebar counter. */
+.pd-player .pd-coins.is-bumped { animation: coin-bump var(--dur-slow) var(--ease-out); transform-origin: left center; }
+@keyframes coin-bump { 40% { transform: scale(1.18); } }
+
+/* ---------- Modals ---------- */
+.lobby-play { width: min(600px, calc(100vw - 32px)); }
+.modal-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-4); }
+.modal-form, .levels { display: grid; gap: var(--space-3); }
+.modal-form .pd-error { min-height: 1.3em; }
+
+/* Searching */
+.searching { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+.searching .pd-muted { font-variant-numeric: tabular-nums; }
+.radar { position: relative; display: grid; place-items: center; width: 140px; height: 140px; }
+.radar::before, .radar::after { content: ""; position: absolute; inset: 0; border: var(--outline-thick) solid var(--ink); border-radius: 50%; opacity: 0; animation: radar 1.8s var(--ease-out) infinite; }
+.radar::after { animation-delay: 0.9s; }
+.radar .pd-avatar { position: relative; }
+@keyframes radar { from { transform: scale(0.55); opacity: 1; } to { transform: scale(1.1); opacity: 0; } }
+
+/* Match found */
+.versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); text-align: center; }
+.fighter { display: grid; justify-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-4) var(--space-2); background: var(--surface-2); border-bottom: 3px solid var(--type-water); border-radius: var(--radius-sm); animation: from-left 450ms var(--ease-spring) backwards; }
+.fighter--foe { border-bottom-color: var(--ember-hi); animation-name: from-right; }
+.fighter strong { max-width: 100%; overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.2; }
+.fighter span { font-size: var(--text-sm); }
+.fighter strong, .fighter .pd-badge { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.fighter .pd-badge { -webkit-line-clamp: 2; max-width: 100%; overflow-wrap: anywhere; border-radius: var(--radius-sm); }
+.versus__vs { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 800; color: var(--ember-hi); rotate: -8deg; animation: vs-in 320ms var(--ease-spring) 180ms backwards; }
+@keyframes from-left { from { opacity: 0; transform: translateX(-60px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(60px); } }
+@keyframes vs-in { from { opacity: 0; transform: scale(1.8); } }
+
+/* ---------- Responsive ---------- */
+@media (pointer: coarse) {
+  .ticker__toggle { width: 44px; height: 44px; }
+  .quest .pd-btn { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .battle { min-height: calc(100dvh - 340px); }
+  .pd-head .ticker { order: 1; flex-basis: 100%; }
+  .ticker__text { white-space: normal; }
+  .quest { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "bar" "action"; }
+  .quest__reward { justify-content: flex-start; }
+  .versus { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .versus__vs { justify-self: center; }
+  .dock { gap: var(--space-2); }
+  .dock__btn { flex-wrap: wrap; padding-inline: var(--space-1); font-size: var(--text-sm); }
+  .dock__btn::after { display: none; }
+  .dock__btn .pd-badge span { display: none; }
+  /* The panel hangs from the whole row, so it never covers the other trigger. */
+  .dock { anchor-name: --dock-row; }
+  .dock .dock__item .dock__panel { position-anchor: --dock-row; position-area: top; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar::before, .radar::after, .versus__vs, .fighter, .pd-player .pd-coins.is-bumped { animation: none; }
+  .radar::before { opacity: 1; }
+  .ticker__text.is-out, .ticker__text.is-in { transform: none; }
+  .fan__slot { transition: opacity var(--dur-base) var(--ease-out); }
+  .dock__panel { translate: none; scale: none; }
+}

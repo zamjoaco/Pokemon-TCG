@@ -32,7 +32,7 @@ Backend is the single source of truth: the client sends intents and renders the 
 - 3D (Three.js) is used for selected moments such as pack opening and card showcase, later an avatar; not required for core play.
 
 ## Brand Commitments
-Name: PokéDuelist. No logo or palette exists yet. Aesthetic direction is open and to be established.
+Name: PokéDuelist. No logo exists yet. Palette and aesthetic direction are defined in `DESIGN.md` and `docs/decisions/015-direccion-visual-arena-de-batalla.md`.
 
 ## Evidence on Hand
 No real users, testimonials, or metrics. Card data and art come from the XY1 set (146 cards) via a one-time import; none is imported yet. All demo data in mockups must be labeled synthetic.
