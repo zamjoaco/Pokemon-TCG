@@ -18,13 +18,13 @@ Reglas de trabajo en [`../proceso/scrum.md`](../proceso/scrum.md). Requisitos en
 | EP-04 | Mazos | RF-04 | Must | v0.3 | B | 25 |
 | EP-05 | Motor de juego (núcleo) | RF-01, RF-02, RNF-02b, RNF-04 | Must | v0.2 | A | 80 |
 | EP-06 | Efectos de cartas | RF-02, ENT-05 | Must | v0.2 a v0.4 | A | 60 |
-| EP-07 | Servicio de partida y tiempo real | RF-03, RF-05, RF-06, EX-14 | Must | v0.4 | A | 45 |
+| EP-07 | Servicio de partida y tiempo real | RF-03, RF-05, RF-06 | Must | v0.4 | A | 45 |
 | EP-08 | Tablero y UI | RF-07, RNF-06 | Must | v0.4 | A y B | 70 |
 | EP-09 | Economía y tienda | EX-05..07, EX-13 | Should | v0.5 | B | 45 |
 | EP-10 | Roles y moderación | EX-03, EX-04 | Should | v0.6 | B | 30 |
 | EP-11 | Observabilidad y despliegue | EX-02, EX-08, EX-11 | Should | v0.6 | B | 30 |
 | EP-12 | Calidad: tests e integración | RNF-03 | Must | transversal | A y B | 25 |
-| EP-13 | 3D, avatar y extras | EX-10, EX-12, EX-13 (visual), RF-02op | Could | v1.x | A y B | a estimar |
+| EP-13 | 3D, avatar y extras | EX-10, EX-12, EX-13 (visual), EX-14, RF-02op | Could | v1.x | A y B | a estimar |
 
 ## Estimación honesta
 Suma aproximada de v1.0 (EP-01 a EP-12): **unos 500 puntos**. Con 10 puntos por sprint son **unos 50 sprints (cerca de un año)**. Son números gruesos y se corrigen con la velocidad real a partir del Sprint 3.

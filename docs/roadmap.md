@@ -6,7 +6,7 @@ updated: 2026-12-22
 
 # Roadmap — camino a la v1.0
 
-Scrum con sprints de 1 a 2 semanas ([ADR-007](decisions/007-flujo-de-trabajo.md)). Dos carriles en paralelo para dos personas. El despliegue empieza en el sprint 1 (esqueleto andante) para no dejarlo al final.
+Scrum con sprints de 1 semana ([proceso](proceso/scrum.md); ADR-007 decía "1 a 2 semanas, a confirmar" y el equipo lo fijó en 1). Dos carriles en paralelo para dos personas. El despliegue del esqueleto (TT-01-07) se planifica después del Sprint 3, una vez verificados los términos del hosting gratuito, para no dejarlo al final.
 
 ## Versiones
 
@@ -30,21 +30,8 @@ Scrum con sprints de 1 a 2 semanas ([ADR-007](decisions/007-flujo-de-trabajo.md)
 
 Los carriles se unen en v0.4 (integración). Las dependencias reales: `decks` necesita `auth` y `catalog`; `game` necesita `engine`, `decks` y `auth`.
 
-## Primeros sprints (propuesta)
-
-**Sprint 0 — Fundaciones**
-- Estructura del repo, `develop`, branch protection, plantillas, CODEOWNERS.
-- Parent POM y módulos vacíos, Modulith y ArchUnit configurados.
-- docker-compose con Postgres, Mongo, Redis y MinIO.
-- CI por rutas y `verify` completo.
-- Proyecto GitHub con épicas por requisito.
-
-**Sprint 1 — Esqueleto andante**
-- Monolito + gateway + nginx + frontend "hola mundo" desplegados en el hosting.
-- Engine: modelo de estado, `GameEngine` facade, RNG con semilla, comando `Setup`.
-- Auth: registro y login mínimos.
-
-(Los demás sprints se planifican al cierre del anterior, con la matriz de trazabilidad como backlog.)
+## Primeros sprints
+El plan vigente de los sprints 0 a 3, con objetivos, entregables y reparto por carril, está en [`backlog/sprints.md`](backlog/sprints.md). Los demás sprints se planifican al cierre del anterior, con la matriz de trazabilidad como backlog.
 
 ## Definición de "terminado" de la v1.0
 - Todas las filas obligatorias de la [matriz](requirements-traceability.md) en `Hecho`.
