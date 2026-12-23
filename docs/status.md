@@ -14,9 +14,11 @@ updated: 2026-12-22
 
 - Dirección visual "Grading slab" elegida y maquetas de las seis pantallas clave en `design/mockups/` (ver [ADR-014](decisions/014-direccion-visual-grading-slab.md) y `DESIGN.md`).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
+- Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
 
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
 - Definido que cada carta tendrá 5 niveles de acabado por fusión de repetidas. El diseño visual queda para más adelante; hay una maqueta de referencia (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
+- Plan de sprints ajustado: compose solo con Postgres en el Sprint 0 (los otros servicios entran con la tarea que los usa), chequeo de fronteras (TT-01-05) en el Sprint 1 antes de la base del engine, y cada sprint repartido entre carril A y B.
 
 ## En revisión
 - La dirección visual "Grading slab" fue rechazada (ADR-014): el frontend se rediseña de cero antes de construir la UI. No bloquea el backend.
@@ -26,15 +28,12 @@ updated: 2026-12-22
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
-2. Commit inicial en `main`, crear `develop`, subir al repositorio remoto (cuando lo pidan).
-3. Crear en GitHub los milestones, labels, plantillas de issue, el Project y los issues del Sprint 0 y 1 (falta el permiso `project` de `gh`).
-4. Mockups visuales: lobby, tablero, Deck Builder, tienda, apertura de sobres, panel admin.
-5. Sprint 0 (ver [roadmap](roadmap.md)).
+2. Mockups visuales: lobby, tablero, Deck Builder, tienda, apertura de sobres, panel admin.
+3. Sprint 0 (ver [plan de sprints](backlog/sprints.md)); arranca solo con la confirmación del responsable del sprint.
 
 ## Preguntas abiertas
 - Nombre y propiedad del dominio/repo de PokéDuelist. Además, "Poké" es parte de una marca registrada: se mantiene el nombre elegido y el README declara que es un proyecto de fans.
 - Paquete base de Java (propuesta: `com.pokeduelist`).
-- Duración de los sprints (1 o 2 semanas).
 - Alcance exacto del código a copiar del curso (auth/gateway) y de un posible WAF.
 - Verificar términos vigentes del hosting gratuito.
 - Política de retención de logs de partida.
