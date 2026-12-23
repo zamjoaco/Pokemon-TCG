@@ -30,6 +30,7 @@ updated: 2026-12-23
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código) y 019 (CI por rutas).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 - ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
+- Diseño del engine (TT-05-01, issue #7) en [`engine-design.md`](engine-design.md): modelo de estado, comandos, `PendingChoice`, eventos y log. Falta que el PO apruebe las 9 decisiones de reglas de su sección 13.
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
