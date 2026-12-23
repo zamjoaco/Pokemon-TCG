@@ -59,7 +59,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-01b | Búsqueda de cartas < 500 ms | catalog | Test de rendimiento | Pendiente |
 | RNF-01c | Imágenes en formatos eficientes | frontend, MinIO, nginx | Revisión | Pendiente |
 | RNF-02a | Convenciones Java 21, SOLID, SRP | todos | Review + checkstyle/PMD | Pendiente |
-| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (el `pom.xml` del engine no declara Spring; falta ArchUnit, TT-01-05) |
+| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (frontera verificada con ArchUnit, TT-01-05; faltan los componentes y la cobertura) |
 | RNF-02c | Maven | build | CI | Hecho (multi-módulo con wrapper, CI por rutas: #90, #92) |
 | RNF-02d | Angular 21+ estricto con guía de estilo | frontend | Lint + build | Pendiente |
 | RNF-02e | Escritorio y tablet; Chrome, Firefox, Safari, Edge | frontend | E2E multi-browser | Pendiente |
@@ -69,7 +69,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-03d | Integración: partida completa, mulligan, evolución, knockout, victoria | game | Testcontainers | Pendiente |
 | RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | Pendiente |
 | RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | Pendiente |
-| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | Pendiente |
+| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | Hecho (`EngineBoundaryTest`, TT-01-05) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
 | RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | Pendiente |
 | RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | Pendiente |
