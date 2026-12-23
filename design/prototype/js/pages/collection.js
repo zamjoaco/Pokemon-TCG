@@ -1,4 +1,4 @@
-/* My Collection screen: filters kept in the URL hash, paged grid and binder views, card detail. */
+/* My Collection screen: filters kept in the URL hash, scrolling grid and paged binder views, card detail. */
 (function (PD) {
   'use strict';
 
@@ -48,8 +48,6 @@
   var state = readHash();
   var view = PD.store.get('collection-view', 'grid') === 'binder' ? 'binder' : 'grid';
   var visible = [];
-  var gridPage = 0;
-  var pageSize = 10;
   var spread = 0;
 
   function matches(card) {
@@ -58,7 +56,7 @@
     return state.kind === 'all' || card.supertype === state.kind;
   }
 
-  /* ---------- Grid: as many cards as fit the screen, the rest on further pages ---------- */
+  /* ---------- Grid: every matching card in one scrolling page ---------- */
   var grid = $('grid');
   var cells = {};
 
@@ -72,35 +70,20 @@
     grid.appendChild(cell);
   });
 
-  function measureGrid() {
-    var gap = 16;
-    var height = Math.max(200, window.innerHeight - (grid.getBoundingClientRect().top + window.scrollY) - 84);
-    var rows = Math.max(1, Math.floor((height + gap) / (210 + gap)));
-    var cardWidth = Math.floor(Math.min(190, (height - (rows - 1) * gap) / rows * 63 / 88));
-    var width = grid.clientWidth || $('results').clientWidth;
-    var cols = Math.max(2, Math.floor((width + gap) / (cardWidth + gap)));
-    cardWidth = Math.min(cardWidth, Math.floor((width - (cols - 1) * gap) / cols));
-    grid.style.gridTemplateColumns = 'repeat(' + cols + ', ' + cardWidth + 'px)';
-    // A phone shows too few per screen to page by the fold, so it scrolls a short page instead.
-    if (window.innerWidth <= 700) rows = Math.max(rows, 4);
-    pageSize = cols * rows;
-  }
-
   function renderGrid() {
-    var pages = Math.max(1, Math.ceil(visible.length / pageSize));
-    gridPage = Math.min(gridPage, pages - 1);
     var shown = {};
-    visible.slice(gridPage * pageSize, (gridPage + 1) * pageSize).forEach(function (card) { shown[card.id] = true; });
+    visible.forEach(function (card) { shown[card.id] = true; });
     cards.forEach(function (card) { cells[card.id].hidden = !shown[card.id]; });
-    PD.renderPager($('grid-pager'), { page: gridPage, pages: view === 'grid' && visible.length ? pages : 1, onChange: function (page) { gridPage = page; renderGrid(); } });
   }
 
-  /* ---------- Binder: every numbered pocket stays in place; filters dim what does not match ---------- */
+  /* ---------- Binder: the matching cards, in number order, nine to a sheet side ---------- */
   var book = $('book');
   var pockets = {};
   var faces = [];
   var leaves = [];
-  var pageTotal = Math.ceil(cards.length / POCKETS);
+  var edges = [];
+  var bookKey = '';
+  var pageTotal = 1;
 
   function pocketFor(card) {
     if (pockets[card.id]) return pockets[card.id];
@@ -120,7 +103,7 @@
 
   function buildPage(index, side) {
     var page = el('div', 'col-page col-page--' + side);
-    var list = cards.slice(index * POCKETS, index * POCKETS + POCKETS);
+    var list = visible.slice(index * POCKETS, index * POCKETS + POCKETS);
     for (var i = 0; i < POCKETS; i++) {
       var pocket = el('div', 'col-pocket');
       if (list[i]) pocket.appendChild(pocketFor(list[i]));
@@ -131,19 +114,30 @@
     return page;
   }
 
+  // Cover edges, rings and page stacks: decoration only, hidden from assistive tech.
+  function decor(className, children) {
+    var node = el('div', className);
+    node.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < (children || 0); i++) node.appendChild(el('span'));
+    return node;
+  }
+
   function perSpread() { return singlePage.matches ? 1 : 2; }
   function spreadCount() { return Math.ceil(pageTotal / perSpread()); }
-  function spreadOf(card) { return Math.floor(Math.floor(cards.indexOf(card) / POCKETS) / perSpread()); }
+  function spreadOf(card) { return Math.floor(Math.floor(visible.indexOf(card) / POCKETS) / perSpread()); }
 
   // Every leaf stays mounted, so a new click just retargets the running CSS transitions.
   function buildBook() {
     var per = perSpread();
+    pageTotal = Math.ceil(visible.length / POCKETS);
     var total = spreadCount();
     spread = Math.min(spread, total - 1);
     book.textContent = '';
     book.classList.toggle('is-single', per === 1);
     faces = [];
     leaves = [];
+    edges = [decor('col-edge col-edge--left'), decor('col-edge col-edge--right')];
+    book.append(edges[0], edges[1], decor('col-rings', 3));
 
     if (per === 2) book.append(buildPage(0, 'left'), buildPage(total * 2 - 1, 'right'));
     else book.append(buildPage(total - 1, 'right'));
@@ -172,24 +166,13 @@
       var page = Number(face.dataset.page);
       face.inert = page < first || page >= first + per;
     });
+    // The stacks show how many sheets are left on each side.
+    edges[0].style.width = (per === 2 ? spread * 4 : 0) + 'px';
+    edges[1].style.width = (spreadCount() - 1 - spread) * 4 + 'px';
     var last = Math.min(first + per, pageTotal);
     $('pageno').textContent = (last > first + 1 ? 'Pages ' + (first + 1) + '\u2013' + last : 'Page ' + (first + 1)) + ' of ' + pageTotal;
     $('prev').setAttribute('aria-disabled', String(spread === 0));
     $('next').setAttribute('aria-disabled', String(spread >= spreadCount() - 1));
-  }
-
-  function markPockets() {
-    var shown = {};
-    visible.forEach(function (card) { shown[card.id] = true; });
-    cards.forEach(function (card) { pocketFor(card).classList.toggle('is-dim', !shown[card.id]); });
-    var pages = [];
-    visible.forEach(function (card) {
-      var page = Math.floor(cards.indexOf(card) / POCKETS) + 1;
-      if (pages.indexOf(page) === -1) pages.push(page);
-    });
-    $('found').textContent = visible.length < cards.length
-      ? ' \u00b7 ' + visible.length + ' matching on page' + (pages.length === 1 ? ' ' : 's ') + pages.join(', ')
-      : '';
   }
 
   function turn(step) {
@@ -206,8 +189,9 @@
   singlePage.addEventListener('change', function () {
     var firstPage = spread * (singlePage.matches ? 2 : 1);
     spread = Math.floor(firstPage / perSpread());
-    if (view === 'binder') { buildBook(); markPockets(); }
-    else faces = []; // rebuilt for the new layout when the binder is opened
+    if (view === 'binder' && visible.length) buildBook();
+    else bookKey = ''; // rebuilt for the new layout when the binder is opened
+
   });
 
   /* ---------- Render ---------- */
@@ -225,21 +209,26 @@
     $('empty').hidden = !none;
     grid.hidden = none || view !== 'grid';
     $('binder').hidden = none || view !== 'binder';
-    if (view === 'grid' && !none) measureGrid();
     renderGrid();
     if (view === 'binder' && !none) {
-      if (!faces.length) buildBook();
-      spread = spreadOf(visible[0]);
-      syncSpread();
-      markPockets();
+      // A different set of matches rebinds the book from its first page; otherwise keep the place.
+      var key = visible.map(function (card) { return card.id; }).join();
+      if (key !== bookKey) {
+        bookKey = key;
+        spread = 0;
+        buildBook();
+      }
+      $('found').textContent = visible.length < cards.length ? ' \u00b7 ' + visible.length + ' matching' : '';
     }
   }
 
   function update(patch) {
     Object.assign(state, patch);
-    gridPage = 0;
     writeHash();
     render();
+    // Filtering from the pinned toolbar starts the new results at their top.
+    var hidden = $('results').getBoundingClientRect().top - document.querySelector('.col-toolbar').offsetHeight;
+    if (view === 'grid' && hidden < 0) window.scrollBy(0, hidden);
   }
 
   var searchTimer = null;
@@ -284,6 +273,7 @@
     view = b.dataset.value;
     PD.store.set('collection-view', view);
     render();
+    window.scrollTo(0, 0);
     if (!reducedMotion.matches) $('results').animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 });
   });
 
@@ -293,11 +283,6 @@
     if (event.key === 'Escape') { $('set').open = false; $('set').querySelector('summary').focus(); }
   });
 
-  var resizeTimer = null;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (view === 'grid' && visible.length) { measureGrid(); renderGrid(); } }, 150);
-  });
 
   window.addEventListener('hashchange', function () {
     // Plain anchors such as the skip link are not filter state.
@@ -377,11 +362,10 @@
       if (view === 'binder') {
         spread = spreadOf(next);
         syncSpread();
-      } else {
-        gridPage = Math.floor(visible.indexOf(next) / pageSize);
-        renderGrid();
       }
 
+      // The grid follows the dialog, so closing it lands on the card just viewed.
+      if (view === 'grid') originFor(next).scrollIntoView({ block: 'nearest' });
       originFor(next).focus({ preventScroll: true });
       openDetail(next, true);
       if (focused) detail.el.querySelector('[data-step="' + focused + '"]').focus();
@@ -414,7 +398,5 @@
   }
 
   renderSummary();
-  // Fonts change the height above the grid, so measure once they are in.
   render();
-  if (document.fonts) document.fonts.ready.then(render);
 })(window.PD);

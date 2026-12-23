@@ -13,6 +13,7 @@ updated: 2026-12-23
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
+- Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es una carpeta paginada; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 - Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
@@ -47,7 +48,6 @@ updated: 2026-12-23
 - Verificar términos vigentes del hosting gratuito.
 - Partidas contra bots (EX-14): si dan monedas y si avanzan misiones.
 - Login con Google: sin decidir (issue #93).
-- Filtros de tipo en la vista Binder de la colección: hoy solo oscurecen; se resuelve en otro PR.
 - Política de retención de logs de partida.
 - Detalle de efectos de las 146 cartas de `xy1` (nivel 1/2/3) y cuáles entran en el mazo temático inicial.
 - Estrategia de seguridad adicional: 2FA, recuperación de contraseña, sesiones concurrentes.

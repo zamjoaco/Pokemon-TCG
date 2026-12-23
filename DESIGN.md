@@ -140,7 +140,7 @@ Numbers that change use tabular figures.
 - **Shell:** a 72px icon rail that opens to 224px over the page on hover or keyboard focus, with no collapse button; a bottom bar at 700px and below. The player block at the foot is the only way into the profile; under it, a settings gear and, once open, log out (always shown on touch; inside settings on the bottom bar).
 - **Content:** max width 1280px, padding 24px 32px.
 - **Heading line:** title, related status and controls share one row. No row exists only to hold a button.
-- **One viewport:** long lists paginate (history 5, decks 6, cards as many as fit). Narrow screens may scroll.
+- **One viewport:** long lists paginate (history 5, decks 6). The collection grid is the exception: it scrolls through the whole set. Narrow screens may scroll.
 - **One primary action per screen:** Find match (or Create room) in the lobby; New deck as a floating button on the deck list.
 - **No repetition:** what the sidebar shows (navigation, level, XP, coins) is not shown again in the content.
 
@@ -169,7 +169,8 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **Dropdown and collapsible:** native `details`, for secondary information such as set progress. The lobby has a row of two dropdowns (daily quests, recent matches) built as `popover` panels, not `details`: they float over the page, one at a time, so opening one never adds scroll.
 - **Banner:** the one large surface per screen (profile trainer with the favorite cards fanned; lobby: title on top and one bar at the bottom with mode, deck and main action. Quick and Ranked have their own stadium art; every mode shows three small Pokémon cards of the chosen deck just above the bar. Bot difficulty is asked in a modal after pressing Play vs bot). The lobby remembers the last mode and deck.
 - **Card:** a light printed object with dark text, in three sizes. Missing cards are blacked out with a dashed edge. Copies show as a gold count.
-- **Binder:** nine pockets per page in number order. Filters dim what does not match and open the first matching page.
+- **Collection grid:** every matching card in one scroll, with the filter bar pinned to the top on wide screens.
+- **Binder:** the paged view, an open ring binder: stitched leather covers, punched sheets, nine sleeved pockets a side and the stacked sheet edges. It holds only the cards that match the filters, in number order, from the first page.
 - **Modal:** dark, with an ember top edge. For details and short forms.
 
 ## Match board
@@ -212,7 +213,6 @@ Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The bin
 - The trainers on the board (flat stand-ins for the customizable 3D models).
 - Google sign-in on the login screen: the button is visual only until it is decided (issue #93).
 - Ranked matches: optional in the base spec (RF-03h) and planned for v1.x; the lobby already shows the mode.
-- What the type, kind and search filters do in the binder view: today they only dim cards and jump to a match. Left for a later pull request.
 - The deck builder layout, which only changed color: it keeps two panels with inner scroll.
 - A light theme (none planned).
 - Abilities on the board (RF-07h), for the Active and the Bench.
