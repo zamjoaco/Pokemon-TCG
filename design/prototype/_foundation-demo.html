@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foundation demo · PokéDuelist</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <h1 class="pd-page-title">Foundation demo</h1>
+    <div class="pd-stack" style="gap: var(--space-6)">
+
+      <section class="pd-panel">
+        <h2 class="pd-panel__title">Buttons</h2>
+        <div class="pd-stack">
+          <div class="pd-row">
+            <button type="button" class="pd-btn pd-btn--primary">Primary</button>
+            <button type="button" class="pd-btn pd-btn--secondary">Secondary</button>
+            <button type="button" class="pd-btn pd-btn--danger">Danger</button>
+          </div>
+          <div class="pd-row">
+            <button type="button" class="pd-btn pd-btn--primary is-pressed">Pressed</button>
+            <button type="button" class="pd-btn pd-btn--primary" disabled>Disabled</button>
+            <button type="button" class="pd-btn pd-btn--danger" aria-disabled="true">Unavailable</button>
+          </div>
+          <div class="pd-row">
+            <button type="button" class="pd-btn pd-btn--primary pd-btn--lg">Find a duel</button>
+            <button type="button" class="pd-btn pd-btn--sm">Small</button>
+            <button type="button" class="pd-btn pd-btn--icon" aria-label="Add" id="add-icon"></button>
+            <a class="pd-btn" href="_foundation-demo.html">Link button (page transition)</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="pd-panel">
+        <h2 class="pd-panel__title">Chips, badges, types</h2>
+        <div class="pd-stack">
+          <div class="pd-row" id="type-icons"></div>
+          <div class="pd-row" id="type-chips"></div>
+          <div class="pd-row">
+            <span class="pd-chip">Neutral chip</span>
+            <span class="pd-badge">New</span>
+            <span class="pd-badge pd-badge--success">Win</span>
+            <span class="pd-badge pd-badge--danger">Loss</span>
+            <span class="pd-badge pd-badge--info">Casual</span>
+            <span class="pd-badge pd-badge--neutral">Draft</span>
+          </div>
+          <div class="pd-row" id="medals" style="gap: var(--space-5)"></div>
+          <div class="pd-row" id="avatars"></div>
+        </div>
+      </section>
+
+      <section class="pd-panel pd-panel--white">
+        <h2 class="pd-panel__title">Progress and stats</h2>
+        <div class="pd-stack">
+          <div class="pd-progress" id="progress-a" aria-label="Deck size"></div>
+          <div class="pd-progress pd-progress--sun" id="progress-b" aria-label="Experience"></div>
+          <div class="pd-progress pd-progress--danger" id="progress-c" aria-label="Hit points"></div>
+          <div class="pd-row"><button type="button" class="pd-btn pd-btn--sm" id="progress-step">Advance bars</button></div>
+          <div class="pd-grid" style="--grid-min: 140px">
+            <div class="pd-stat"><span class="pd-stat__value">42</span><span class="pd-stat__label">Wins</span></div>
+            <div class="pd-stat"><span class="pd-stat__value">31</span><span class="pd-stat__label">Losses</span></div>
+            <div class="pd-stat"><span class="pd-stat__value">3</span><span class="pd-stat__label">Win streak</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pd-panel pd-panel--sky">
+        <h2 class="pd-panel__title">Inputs</h2>
+        <div class="pd-grid">
+          <div class="pd-field">
+            <label class="pd-label" for="f-name">Deck name</label>
+            <input class="pd-input" id="f-name" placeholder="Blaze Rush">
+          </div>
+          <div class="pd-field">
+            <label class="pd-label" for="f-type">Type</label>
+            <select class="pd-select" id="f-type"></select>
+          </div>
+          <div class="pd-field">
+            <label class="pd-label" for="f-search">Search cards</label>
+            <div class="pd-search" id="search-wrap"><input class="pd-input" id="f-search" type="search" placeholder="Name"></div>
+          </div>
+          <div class="pd-field">
+            <label class="pd-label" for="f-bad">Invalid input</label>
+            <input class="pd-input" id="f-bad" value="ab" aria-invalid="true" aria-describedby="f-bad-error">
+            <span class="pd-error" id="f-bad-error">Use at least 3 characters.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="pd-panel">
+        <h2 class="pd-panel__title">Tabs, tooltip, modal, toast</h2>
+        <div class="pd-tablist" role="tablist" aria-label="Demo sections">
+          <button type="button" class="pd-tab" role="tab" id="t-decks" aria-controls="p-decks" aria-selected="true">Decks</button>
+          <button type="button" class="pd-tab" role="tab" id="t-history" aria-controls="p-history">History</button>
+          <button type="button" class="pd-tab" role="tab" id="t-empty" aria-controls="p-empty">Empty</button>
+        </div>
+        <div class="pd-tabpanel" role="tabpanel" id="p-decks" aria-labelledby="t-decks"></div>
+        <div class="pd-tabpanel" role="tabpanel" id="p-history" aria-labelledby="t-history">
+          <div class="pd-table-wrap"><table class="pd-table">
+            <thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Turns</th></tr></thead>
+            <tbody id="history"></tbody>
+          </table></div>
+        </div>
+        <div class="pd-tabpanel" role="tabpanel" id="p-empty" aria-labelledby="t-empty">
+          <div class="pd-empty"><h3>No replays yet</h3><p>Finish a match and it will show up here.</p><a class="pd-btn pd-btn--primary" href="lobby.html">Go to lobby</a></div>
+        </div>
+        <div class="pd-row" style="margin-top: var(--space-5)">
+          <span class="pd-tip">
+            <button type="button" class="pd-btn pd-btn--sm" aria-describedby="demo-tip">Hover or focus me</button>
+            <span class="pd-tooltip" role="tooltip" id="demo-tip">Attach one Energy per turn.</span>
+          </span>
+          <button type="button" class="pd-btn pd-btn--sm" id="open-modal">Open modal</button>
+          <button type="button" class="pd-btn pd-btn--sm" data-toast="info">Info toast</button>
+          <button type="button" class="pd-btn pd-btn--sm" data-toast="success">Success toast</button>
+          <button type="button" class="pd-btn pd-btn--sm" data-toast="warning">Warning toast</button>
+          <button type="button" class="pd-btn pd-btn--sm" data-toast="error">Error toast</button>
+        </div>
+      </section>
+
+      <section class="pd-panel">
+        <h2 class="pd-panel__title">Cards: sizes</h2>
+        <p class="pd-muted">Click a card for details. The large one tilts and shines under a mouse.</p>
+        <div class="pd-card-grid" id="sizes" style="margin-top: var(--space-4); gap: var(--space-6)"></div>
+      </section>
+
+      <section class="pd-panel pd-panel--white">
+        <h2 class="pd-panel__title">Cards: states</h2>
+        <p class="pd-muted">Owned badge, missing silhouette, draggable. Drag a card onto the drop area.</p>
+        <div class="pd-card-grid" id="states" style="margin-top: var(--space-4)"></div>
+        <div class="pd-empty" id="dropzone" style="margin-top: var(--space-4)">Drop a card here</div>
+      </section>
+
+      <section class="pd-panel pd-panel--sky">
+        <h2 class="pd-panel__title">Every mock card</h2>
+        <div class="pd-card-grid" id="all"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var data = PD.data;
+    function $(id) { return document.getElementById(id); }
+    function make(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function card(name) { return data.cards.find(function (c) { return c.name === name; }); }
+    function show(c, options) {
+      var node = PD.renderCard(c, options);
+      node.addEventListener('click', function () { PD.openCardModal(c); });
+      return node;
+    }
+
+    PD.mountShell({ active: 'collection' });
+
+    $('add-icon').appendChild(PD.icon('plus'));
+    $('search-wrap').prepend(PD.icon('search'));
+
+    data.types.forEach(function (type) {
+      $('type-icons').appendChild(PD.typeIcon(type, 40));
+      var chip = make('button', 'pd-chip');
+      chip.type = 'button';
+      chip.dataset.type = type;
+      chip.setAttribute('aria-pressed', String(type === 'fire'));
+      chip.append(PD.icon(type), type.charAt(0).toUpperCase() + type.slice(1));
+      chip.addEventListener('click', function () {
+        chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+      });
+      $('type-chips').appendChild(chip);
+      var option = make('option', null, chip.textContent);
+      option.value = type;
+      $('f-type').appendChild(option);
+    });
+
+    data.badges.forEach(function (badge) {
+      var medal = make('div', 'pd-medal' + (badge.unlocked ? '' : ' is-locked'));
+      var disc = make('span', 'pd-medal__disc');
+      disc.appendChild(PD.icon(badge.unlocked ? badge.icon : 'lock'));
+      medal.append(disc, make('strong', null, badge.name), make('span', 'pd-sr-only', badge.unlocked ? 'Unlocked' : 'Locked'));
+      $('medals').appendChild(medal);
+    });
+
+    ['ember', 'ripple', 'sprout', 'volt', 'dusk'].forEach(function (key) { $('avatars').appendChild(PD.avatar(key, 56)); });
+
+    var step = 0;
+    function bars() {
+      PD.setProgress($('progress-a'), [37, 60, 12][step], 60);
+      PD.setProgress($('progress-b'), [620, 880, 200][step], 1000);
+      PD.setProgress($('progress-c'), [140, 60, 20][step], 180);
+    }
+    bars();
+    $('progress-step').addEventListener('click', function () { step = (step + 1) % 3; bars(); });
+
+    PD.getDecks().forEach(function (deck) {
+      var result = PD.validateDeck(deck.cardIds);
+      var row = make('div', 'pd-row');
+      row.style.marginBottom = 'var(--space-2)';
+      row.append(PD.typeIcon(deck.coverType), make('strong', null, deck.name), make('span', null, result.total + '/60'),
+        make('span', 'pd-badge ' + (result.valid ? 'pd-badge--success' : 'pd-badge--neutral'), result.valid ? 'Legal' : 'Draft'));
+      $('p-decks').appendChild(row);
+    });
+
+    data.history.forEach(function (match) {
+      var tr = document.createElement('tr');
+      var result = make('td');
+      result.appendChild(make('span', 'pd-badge pd-badge--' + (match.result === 'win' ? 'success' : 'danger'), match.result === 'win' ? 'Win' : 'Loss'));
+      tr.append(make('td', null, match.date), make('td', null, match.opponent), result, make('td', null, String(match.turns)));
+      $('history').appendChild(tr);
+    });
+
+    $('open-modal').addEventListener('click', function () {
+      PD.openModal({
+        title: 'Delete this deck?',
+        body: 'Glitter Draft will be removed from this device. This cannot be undone.',
+        actions: [
+          { label: 'Keep deck' },
+          { label: 'Delete deck', variant: 'danger', onClick: function (close) { close(); PD.toast('Demo only: nothing was deleted.', 'warning'); } }
+        ]
+      });
+    });
+
+    var messages = { info: 'Nova joined your room.', success: 'Deck saved.', warning: 'Your deck has 37 of 60 cards.', error: 'You can\u2019t attack: you need 1 more Fire Energy.' };
+    document.querySelectorAll('[data-toast]').forEach(function (button) {
+      button.addEventListener('click', function () { PD.toast(messages[button.dataset.toast], button.dataset.toast); });
+    });
+
+    ['sm', 'md', 'lg'].forEach(function (size) { $('sizes').appendChild(show(card('Delphox'), { size: size })); });
+    $('sizes').appendChild(show(card('Blastoise-EX'), { size: 'lg' }));
+
+    $('states').append(
+      show(card('Venusaur-EX'), { owned: 3 }),
+      show(card('Professor Sycamore'), { owned: 4 }),
+      show(card('Fire Energy'), { owned: 40 }),
+      show(card('Yveltal'), { owned: 0, missing: true }),
+      show(card('Greninja'), { draggable: true }),
+      show(card('Xerneas'), { draggable: true, size: 'sm' })
+    );
+    var zone = $('dropzone');
+    zone.addEventListener('dragover', function (event) { event.preventDefault(); });
+    zone.addEventListener('drop', function (event) {
+      event.preventDefault();
+      var dropped = data.getCard(event.dataTransfer.getData('text/plain'));
+      if (dropped) { zone.textContent = 'Dropped: ' + dropped.name; PD.toast(dropped.name + ' dropped.', 'success'); }
+    });
+
+    data.cards.forEach(function (c) {
+      var owned = data.collection[c.id];
+      $('all').appendChild(show(c, { size: 'sm', owned: owned, missing: owned === 0 }));
+    });
+  })();
+  </script>
+</body>
+</html>

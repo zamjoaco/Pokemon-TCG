@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070912"/>
+      <stop offset="1" stop-color="#1a2038"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17202c"/>
+      <stop offset="1" stop-color="#25303f"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe0ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="crowd" width="26" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="8" r="3.500" fill="#59648a"/>
+      <circle cx="19" cy="17" r="3.500" fill="#6d5466"/>
+      <circle cx="20" cy="4" r="1.200" fill="#ffe9a8"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <!-- Stands -->
+  <path d="M0 70Q800 0 1600 70V250Q800 180 0 250Z" fill="#10142a"/>
+  <path d="M0 70Q800 0 1600 70V250Q800 180 0 250Z" fill="url(#crowd)" opacity=".5"/>
+  <path d="M0 148Q800 82 1600 148" fill="none" stroke="#2c3556" stroke-width="8"/>
+  <path d="M0 250Q800 180 1600 250V300H0Z" fill="#0b0e1a"/>
+  <path d="M0 250Q800 180 1600 250" fill="none" stroke="#ff6a45" stroke-width="4" opacity=".6"/>
+  <!-- Battlefield in perspective -->
+  <path d="M0 300Q800 215 1600 300V900H0Z" fill="url(#floor)"/>
+  <path d="M340 290h920l300 610H40Z" fill="#2b3a46"/>
+  <path d="M340 290h920l110 224H230Z" fill="#ff6a45" opacity=".09"/>
+  <path d="M230 514h1140l190 386H40Z" fill="#49a6f7" opacity=".09"/>
+  <g fill="none" stroke="#e6ecf7" stroke-opacity=".28" stroke-width="4">
+    <path d="M340 290h920l300 610H40Z"/>
+    <path d="M230 514h1140"/>
+    <ellipse cx="800" cy="514" rx="190" ry="78"/>
+    <ellipse cx="800" cy="514" rx="52" ry="22"/>
+  </g>
+  <!-- Floodlights -->
+  <path d="M150 0h70l330 620H190Z" fill="url(#beam)"/>
+  <path d="M1380 0h70l-40 620h-360Z" fill="url(#beam)"/>
+  <g fill="#f3f7ff">
+    <rect x="140" y="14" width="90" height="20" rx="4"/>
+    <rect x="1370" y="14" width="90" height="20" rx="4"/>
+  </g>
+</svg>

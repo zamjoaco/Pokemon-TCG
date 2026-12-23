@@ -10,7 +10,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-01 Fundaciones e infraestructura (v0.1)
 - TT-01-01 · POM padre y módulos `engine`, `app`, `gateway` vacíos · 3 · Must
-- TT-01-02 · docker-compose con Postgres, Mongo, Redis y MinIO con healthchecks · 3 · Must
+- TT-01-02 · docker-compose con Postgres y healthcheck (Mongo, Redis y MinIO entran con la primera tarea que los usa) · 2 · Must
 - TT-01-03 · CI por rutas (build + tests por módulo) · 3 · Must
 - TT-01-04 · Spike: compatibilidad de Spring Boot 4.1.1 con Modulith, springdoc, Testcontainers y JaCoCo · 2 · Must
 - TT-01-05 · Chequeo de fronteras: engine sin Spring (ArchUnit) y Modulith en `app` · 3 · Must
@@ -19,7 +19,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-02 Auth, usuarios y gateway (v0.3)
 - HU-02-01 · Registro e inicio de sesión con emisión de JWT (RS256) y JWKS · 8 · Must
-- HU-02-02 · Sesiones en Redis (`sid`), refresh rotativo y cierre de sesión · 5 · Must
+- HU-02-02 · Sesiones en Redis (`sid`), refresh rotativo y cierre de sesión (suma Redis al compose) · 5 · Must
 - TT-02-01 · Gateway: pipeline de filtros (correlation id, logging, JWT, sesión, propagación de identidad) · 8 · Must
 - HU-02-03 · Formato único de errores (problem+json) y catálogo de códigos · 3 · Must
 - HU-02-04 · Roles USER, MANAGER, SUPERADMIN y permisos · 5 · Should
@@ -28,8 +28,8 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - HU-02-06 · 2FA TOTP y recuperación de contraseña · 8 · Could
 
 ## EP-03 Catálogo e importación (v0.3)
-- TT-03-01 · Modelo de carta en Mongo y mapeo del JSON de pokemontcg.io · 3 · Must
-- HU-03-01 · Importación única de `xy1` (idempotente, reanudable) con imágenes a MinIO · 8 · Must
+- TT-03-01 · Modelo de carta en Mongo y mapeo del JSON de pokemontcg.io (suma MongoDB al compose) · 3 · Must
+- HU-03-01 · Importación única de `xy1` (idempotente, reanudable) con imágenes a MinIO (suma MinIO al compose) · 8 · Must
 - HU-03-02 · Búsqueda y filtros de cartas en menos de 500 ms · 5 · Must
 - TT-03-02 · Dump versionado del catálogo para reconstruir sin la API · 3 · Should
 - HU-03-03 · Clasificación de cartas por nivel de efecto (1, 2, 3) · 3 · Must
@@ -67,6 +67,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-07 Servicio de partida y tiempo real (v0.4)
 - HU-07-01 · Crear partida, lobby y emparejamiento · 5 · Must
+  - Se crea y se une a una sala con un código (modo Friend); no hay lista pública de salas.
 - TT-07-01 · Adaptador del engine: aplicar comando, cargar y guardar estado · 5 · Must
 - HU-07-02 · Persistencia de snapshot JSONB y log de eventos inmutable en una transacción · 8 · Must
 - HU-07-03 · WebSocket con STOMP, autenticado en el handshake · 8 · Must
@@ -119,3 +120,8 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
 
 - HU-13-01 · Diseño visual de los 5 niveles de acabado, con la maqueta como referencia ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
+
+**EX-14 — Partidas contra bots** · a estimar · Could
+- Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.
+  - El bot juega en el backend con las mismas reglas y solo ve la información que vería un jugador.
+  - Pendiente de decidir: si dan monedas y si avanzan misiones.

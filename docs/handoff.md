@@ -40,7 +40,7 @@ Dos carriles en paralelo: **A — Juego** (engine → game → tablero) y **B �
 2. Commit inicial en `main`, crear `develop`, subir el repo al remoto.
 3. Configurar el repo (protecciones, plantillas, CODEOWNERS, labels, Project).
 4. Mockups visuales con las skills de front.
-5. Sprint 0 del [roadmap](roadmap.md).
+5. Sprint 0 del [plan de sprints](backlog/sprints.md).
 
 ## Preguntas abiertas
 Ver la sección correspondiente en [`status.md`](status.md).

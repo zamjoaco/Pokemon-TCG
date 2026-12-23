@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decks · PokéDuelist</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/decks.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div id="dk-root"></div>
+    <div id="dk-live" class="pd-sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script>PD.mountShell({ active: 'decks' });</script>
+  <script src="js/pages/decks.js"></script>
+</body>
+</html>
