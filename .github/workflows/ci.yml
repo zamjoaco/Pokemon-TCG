@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+      - "release/**"
+  push:
+    branches:
+      - develop
+      - main
+  schedule:
+    # Nightly full verification of develop (ADR-019). Scheduled runs start on the default branch.
+    - cron: "0 4 * * *"
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      engine: ${{ steps.filter.outputs.engine }}
+      app: ${{ steps.filter.outputs.app }}
+      gateway: ${{ steps.filter.outputs.gateway }}
+      build: ${{ steps.filter.outputs.build }}
+      full: ${{ steps.mode.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        id: filter
+        if: github.event_name != 'schedule'
+        with:
+          filters: |
+            engine:
+              - 'backend/engine/**'
+            app:
+              - 'backend/app/**'
+            gateway:
+              - 'backend/gateway/**'
+            build:
+              - 'pom.xml'
+              - 'mvnw'
+              - 'mvnw.cmd'
+              - '.mvn/**'
+              - '.github/workflows/ci.yml'
+      - id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          BUILD_CHANGED: ${{ steps.filter.outputs.build }}
+        run: |
+          full=false
+          if [[ "$EVENT_NAME" == "schedule" ]] ||
+             [[ "$EVENT_NAME" == "pull_request" && ( "$BASE_REF" == "main" || "$BASE_REF" == release/* ) ]] ||
+             [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "develop" || "$REF_NAME" == "main" ) ]] ||
+             [[ "$BUILD_CHANGED" == "true" ]]; then
+            full=true
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+
+  modules:
+    needs: changes
+    if: >-
+      needs.changes.outputs.full != 'true' &&
+      (needs.changes.outputs.engine == 'true' || needs.changes.outputs.app == 'true' || needs.changes.outputs.gateway == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - id: select-modules
+        env:
+          ENGINE_CHANGED: ${{ needs.changes.outputs.engine }}
+          APP_CHANGED: ${{ needs.changes.outputs.app }}
+          GATEWAY_CHANGED: ${{ needs.changes.outputs.gateway }}
+        run: |
+          modules=()
+          if [[ "$ENGINE_CHANGED" == "true" ]]; then modules+=("backend/engine"); fi
+          if [[ "$APP_CHANGED" == "true" ]]; then modules+=("backend/app"); fi
+          if [[ "$GATEWAY_CHANGED" == "true" ]]; then modules+=("backend/gateway"); fi
+          MODULES=$(IFS=,; echo "${modules[*]}")
+          echo "modules=$MODULES" >> "$GITHUB_OUTPUT"
+      - env:
+          MODULES: ${{ steps.select-modules.outputs.modules }}
+        run: ./mvnw -B -pl "$MODULES" -am -amd verify
+
+  full-build:
+    needs: changes
+    if: needs.changes.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: ./mvnw -B verify
+
+  CI:
+    if: always()
+    needs:
+      - changes
+      - modules
+      - full-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required jobs
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          MODULES_RESULT: ${{ needs.modules.result }}
+          FULL_BUILD_RESULT: ${{ needs.full-build.result }}
+        run: |
+          for result in "$CHANGES_RESULT" "$MODULES_RESULT" "$FULL_BUILD_RESULT"; do
+            if [ "$result" = failure ] || [ "$result" = cancelled ]; then
+              echo "A required CI job ended with: $result"
+              exit 1
+            fi
+          done

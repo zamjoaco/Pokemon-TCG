@@ -36,7 +36,7 @@ Modules talk through public interfaces or application events only. No cross-modu
 - All game validation happens in the backend. The frontend only renders what the server sends.
 - Never send the opponent's hand, deck order or prize contents to a client. Send counts only (per-player view projection).
 - The gateway authenticates and propagates identity. It does not authorize by role. Authorization lives in `app`.
-- Ports of internal services are never published. Only nginx (and through it the gateway) is public.
+- Ports of internal services are never published. Only nginx (and through it the gateway) is public. For local development, `infra/docker-compose.yml` may bind data service ports to `127.0.0.1` only, never to all interfaces.
 - The external card API (pokemontcg.io) is called only by the one-time catalog import, never during a match.
 - Use a design pattern only when it solves a real problem, and name it in the ADR or code doc.
 
@@ -48,8 +48,9 @@ Modules talk through public interfaces or application events only. No cross-modu
 - Do not commit or push unless the user asks.
 
 ## Build and test (path-aware)
-- Changed one module: `./mvnw -B -pl <module> -amd verify` (module plus its dependents).
-- Full verification (PR to `develop`/`main`, nightly): `./mvnw -B verify` (includes JaCoCo gates and Testcontainers).
+- Changed one module: `./mvnw -B -pl <module> -am -amd verify` (module, its dependencies and its dependents).
+- Full verification (PR to `main`/`release/*`, push to `develop`/`main`, build changes, nightly on `develop`): `./mvnw -B verify`
+  (includes JaCoCo gates and Testcontainers). PRs to `develop` verify only the affected modules. See ADR-019.
 - Frontend: `npm ci && npm run lint && npm test` inside `frontend/`.
 - Coverage gates: >= 80% global, >= 90% on `RuleValidator`, `DamageCalculator`, `StatusEffectManager`.
 

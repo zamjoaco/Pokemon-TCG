@@ -1,0 +1,34 @@
+# Local infrastructure
+
+`docker-compose.yml` runs the local data services. Today it holds PostgreSQL only; MongoDB, Redis and MinIO
+are added with the first task that needs each of them.
+
+The port is published on `127.0.0.1` only, never on other interfaces.
+
+## Setup
+
+Copy the template at the repository root and set your own values (never commit `.env`):
+
+```sh
+cp .env.example .env
+```
+
+`POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` are applied only when the data volume is first created. Changing them later in `.env` requires either `docker compose -f infra/docker-compose.yml down -v` (this deletes local data) or updating the values inside PostgreSQL.
+
+## Usage
+
+Run these from the repository root.
+
+```sh
+# Start
+docker compose --env-file .env -f infra/docker-compose.yml up -d
+
+# Check health (postgres should show "healthy")
+docker compose --env-file .env -f infra/docker-compose.yml ps
+
+# Stop (keeps the data volume)
+docker compose --env-file .env -f infra/docker-compose.yml down
+
+# Stop and delete the data volume
+docker compose --env-file .env -f infra/docker-compose.yml down -v
+```

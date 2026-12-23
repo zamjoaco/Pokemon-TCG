@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, arquitectura]
 status: borrador
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Arquitectura — PokéDuelist
@@ -49,7 +49,7 @@ docs/             esta documentación
 | `decks` | Mazos por jugador, validación (Specification), mazos semilla | PG |
 | `game` | Lobby, matchmaking, orquestación de partidas, WebSocket, persistencia de estado. Usa `engine` | PG, Redis |
 | `economy` | Moneda, libro mayor (ledger), recompensas | PG |
-| `store` | Colección de cartas, sobres, apertura | PG |
+| `store` | Colección de cartas, sobres, apertura, fusión y acabados | PG |
 | `moderation` | Reportes, baneos, regalos de moneda/cartas, auditoría | PG |
 | `admin` | Métricas de negocio y accesos a paneles | PG, Prometheus |
 
@@ -92,7 +92,7 @@ Componentes obligatorios por el documento base: `RuleValidator`, `DamageCalculat
 ## 5. Modelo de datos
 
 ### PostgreSQL (fuente de verdad)
-`accounts`, `users`, `roles`, `permissions`, `role_permissions`, `decks`, `deck_cards`, `matches`, `match_players`, `match_state_snapshots` (JSONB), `match_events` (append-only), `wallets`, `ledger_entries`, `owned_cards`, `packs`, `pack_purchases`, `reports`, `moderation_actions`, `audit_log`.
+`accounts`, `users`, `roles`, `permissions`, `role_permissions`, `decks`, `deck_cards`, `matches`, `match_players`, `match_state_snapshots` (JSONB), `match_events` (append-only), `wallets`, `ledger_entries`, `owned_cards`, `card_finishes`, `packs`, `pack_purchases`, `reports`, `moderation_actions`, `audit_log`.
 Con constraints (FK, unique, check), índices por consulta real y migraciones versionadas (Flyway) con datos semilla.
 
 ### MongoDB (catálogo)
@@ -118,6 +118,8 @@ Tras cada comando aceptado, en una sola transacción: se agrega la entrada a `ma
 **Reconexión:** el cliente vuelve a conectarse, se re-suscribe y recibe el snapshot actual con su vista privada.
 
 **Apertura de sobre:** `store` verifica saldo → `economy` registra el débito en el ledger con clave de idempotencia → RNG por rareza en el servidor → inserta en `owned_cards` → todo en una transacción.
+
+**Fusión de repetidas ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)):** `store` verifica que queden al menos 4 copias después de fusionar → descuenta las sobrantes de `owned_cards` → sube el nivel en `card_finishes` → todo en una transacción, con clave de idempotencia. El acabado es cosmético: el `engine` no lo conoce.
 
 ## 8. Seguridad
 - Pipeline del gateway: correlation id → logging → guard de ruta pública/privada → validación del JWT (firma, expiración, emisor) → sesión en Redis → estado de cuenta → rate limit → propagación de identidad (se eliminan headers `X-*` entrantes y se inyectan los propios).
