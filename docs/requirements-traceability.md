@@ -17,7 +17,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | Pendiente |
 | RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | Pendiente |
 | RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
-| RF-01e | Condiciones especiales, incompatibilidades y orden entre turnos | engine (StatusEffectManager) | Unit >90% | Pendiente |
+| RF-01e | Condiciones especiales, incompatibilidades y orden entre turnos | engine (StatusEffectManager) | Unit >90% | Pendiente (la parálisis sigue la regla oficial: [decisión 1](engine-design.md#13-decisiones-para-el-po)) |
 | RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | Pendiente |
 | RF-02 | Tipos de carta: Pokémon, EX, Energías, Entrenadores (Objeto, AS TÁCTICO, Partidario, Estadio, Herramienta) | engine, catalog | Unit por tipo | Pendiente |
 | RF-02op | (Opcional) Megaevolución | engine | Unit | Pendiente |

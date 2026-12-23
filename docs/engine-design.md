@@ -1,6 +1,6 @@
 ---
 tags: [pokeduelist, engine, diseño]
-status: borrador
+status: aceptado
 updated: 2026-12-23
 ---
 
@@ -10,7 +10,7 @@ Resultado del spike **TT-05-01** (issue #7). Define el modelo de estado, los com
 
 Fuentes: documento base (RF-01, RF-02, RF-03, RF-05, RNF-04, RNF-05), [arquitectura](architecture.md) §4 y §6, [ADR-004](decisions/004-engine-aislado.md) y [ADR-008](decisions/008-persistencia-estado-partida.md).
 
-> **Firma del PO:** pendiente. Este documento pasa a `aceptado` cuando el PO lo apruebe en su PR. Las decisiones que necesitan su visto bueno están en la [sección 13](#13-decisiones-para-el-po).
+> **Firma del PO:** aprobado el 2026-12-23, incluidas las 9 decisiones de la [sección 13](#13-decisiones-para-el-po). En la parálisis (decisión 1) se sigue la regla oficial en lugar de la letra de RF-01e.
 
 ## 1. Alcance
 
@@ -24,7 +24,7 @@ Fuentes: documento base (RF-01, RF-02, RF-03, RF-05, RNF-04, RNF-05), [arquitect
 
 ## 2. Principios
 
-1. **Función pura.** `apply(state, command) → Result`. Sin Spring, sin I/O, sin reloj, sin estado global. TT-01-05 (ArchUnit) verifica que no dependa de frameworks ni de I/O. El reloj y el azar sin semilla todavía no los detecta: está propuesto en la revisión del PR #96.
+1. **Función pura.** `apply(state, command) → Result`. Sin Spring, sin I/O, sin reloj, sin estado global. TT-01-05 (ArchUnit) verifica que no dependa de frameworks ni de I/O. La prohibición del reloj y del azar sin semilla se agrega en el PR #96.
 2. **Determinista.** Las mismas cartas, la misma semilla y los mismos comandos dan siempre el mismo estado. El estado del generador aleatorio es parte de `GameState`, no de un objeto externo: así, una partida recuperada de un snapshot sigue con la misma secuencia de azar.
 3. **Inmutable.** `GameState` y todo lo que contiene son `record` de Java con colecciones inmutables. Cada comando aceptado devuelve un estado nuevo.
 4. **El backend valida todo.** El engine rechaza cualquier comando ilegal con un código y datos para armar un mensaje accionable (RNF-06). El frontend solo muestra.
