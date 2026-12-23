@@ -5,6 +5,13 @@
 .col-set > summary { font-variant-numeric: tabular-nums; }
 .col-set .pd-progress { width: 90px; }
 .col-set__panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-tooltip); display: grid; gap: var(--space-3); width: min(360px, 80vw); max-height: calc(100dvh - 120px); padding: var(--space-4); overflow-y: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+/* It floats over the cards, so it skips the shared height animation (a relayout per frame)
+   and grows from its summary with opacity and transform only. */
+.col-set::details-content { block-size: auto; overflow: visible; opacity: 1; transition: content-visibility var(--dur-fast) allow-discrete; }
+.col-set__panel { opacity: 0; transform: translateY(-4px) scale(0.97); transform-origin: top left; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.col-set[open] .col-set__panel { opacity: 1; transform: none; }
+@starting-style { .col-set[open] .col-set__panel { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .col-set__panel, .col-set[open] .col-set__panel { transform: none; } }
 .col-rarity { padding-block: var(--space-2); border-top: 1px solid var(--line); }
 .col-rarity__head { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .col-rarity__missing { font-size: var(--text-sm); color: var(--ink-soft); }
@@ -98,6 +105,8 @@
 /* After the half turn, a negative local Z points back at the viewer. */
 .col-leaf.is-turned { transform: rotateY(-180deg) translateZ(var(--back-z)); }
 .col-leaf > .col-page { position: absolute; inset: 0; backface-visibility: hidden; }
+/* The front face sits just off the leaf box: coplanar, the box steals the hover from its cards. */
+.col-leaf > .col-page:first-child { transform: translateZ(1px); }
 .col-leaf > .col-page:last-child { transform: rotateY(180deg); }
 /* A plastic sleeve: open at the top, with a diagonal glare over whatever it holds. */
 .col-pocket { position: relative; min-width: 0; aspect-ratio: 63 / 88; padding: 3px; background: rgb(0 0 0 / 0.28); border: 1px solid rgb(255 255 255 / 0.1); border-top-color: rgb(255 255 255 / 0.32); border-radius: 3px 3px 7px 7px; }
