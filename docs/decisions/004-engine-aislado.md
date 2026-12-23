@@ -18,6 +18,6 @@ El documento base exige un engine completamente aislado y testeable (`RuleValida
 
 ## Consecuencias
 - Tests del engine rápidos y sin contexto de Spring.
-- CI por rutas: cambios fuera del engine no lo recompilan ni lo testean.
+- CI por rutas: cambios fuera del engine no lo recompilan ni lo testean. *Reemplazado por [ADR-018](018-ci-modulos-con-dependencias.md): el CI también verifica el engine cuando cambia un módulo que depende de él.*
 - El engine es fácil de explicar en un portfolio.
 - Costo: hay que mapear estado del engine a persistencia y a vistas por jugador.

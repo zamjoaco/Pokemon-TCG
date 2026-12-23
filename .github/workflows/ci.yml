@@ -10,6 +10,9 @@ on:
     branches:
       - develop
       - main
+  schedule:
+    # Nightly full verification of develop (ADR-018). Scheduled runs start on the default branch.
+    - cron: "0 4 * * *"
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -32,8 +35,9 @@ jobs:
       full: ${{ steps.mode.outputs.full }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
+        if: github.event_name != 'schedule'
         with:
           filters: |
             engine:
@@ -56,7 +60,8 @@ jobs:
           BUILD_CHANGED: ${{ steps.filter.outputs.build }}
         run: |
           full=false
-          if [[ "$EVENT_NAME" == "pull_request" && ( "$BASE_REF" == "main" || "$BASE_REF" == release/* ) ]] ||
+          if [[ "$EVENT_NAME" == "schedule" ]] ||
+             [[ "$EVENT_NAME" == "pull_request" && ( "$BASE_REF" == "main" || "$BASE_REF" == release/* ) ]] ||
              [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "develop" || "$REF_NAME" == "main" ) ]] ||
              [[ "$BUILD_CHANGED" == "true" ]]; then
             full=true
@@ -98,6 +103,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
