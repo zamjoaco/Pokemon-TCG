@@ -204,35 +204,56 @@ class MulliganTest {
     }
 
     @Test
-    void whenBothMulliganTheFirstPlayerChoosesFirst() {
+    void whenBothMulliganOnlyTheExtraOnesGiveDraws() {
         var engine = new DefaultGameEngine(ONE_BASIC_EACH);
-        GameState state = start(ONE_BASIC_EACH, BOTH_SEED).state();
-        List<PendingChoice> pending = state.pending();
+        int choices = 0;
+        for (long seed = 0; seed < 50; seed++) {
+            GameState state = start(ONE_BASIC_EACH, seed).state();
+            // Mulligans taken at the same time cancel out: only the difference counts.
+            int extra = state.setup().secondMulligans() - state.setup().firstMulligans();
+            if (extra == 0) {
+                assertEquals(List.of(), state.pending());
+                continue;
+            }
+            PendingChoice choice = state.pending().get(0);
+            assertEquals(1, state.pending().size());
+            assertEquals(extra > 0 ? ASH : GARY, choice.chooser());
+            assertEquals(Math.abs(extra) + 1, choice.options().size());
+            resolve(engine, state, choice.chooser(), Integer.toString(Math.abs(extra)));
+            choices++;
+        }
+        assertTrue(choices > 0);
+    }
 
-        assertEquals(List.of(ASH, GARY), pending.stream().map(PendingChoice::chooser).toList());
-        assertEquals(state.setup().secondMulligans() + 1, pending.get(0).options().size());
-        assertEquals(state.setup().firstMulligans() + 1, pending.get(1).options().size());
-        assertRejected(RejectionCode.NOT_YOUR_CHOICE, engine, state, GARY,
-                new Command.ResolveChoice(0, pending.get(1).id(), List.of("0")));
+    @Test
+    void theSameNumberOfMulligansGivesNoDraws() {
+        GameState state = LongStream.range(0, 1_000)
+                .mapToObj(seed -> start(ONE_BASIC_EACH, seed).state())
+                .filter(started -> started.setup().firstMulligans() > 0
+                        && started.setup().firstMulligans() == started.setup().secondMulligans())
+                .findFirst()
+                .orElseThrow();
 
-        Accepted first = resolve(engine, state, ASH, "1");
-        assertEquals(EventType.CHOICE_REQUESTED, first.events().get(2).type());
-        assertEquals(Optional.of(GARY), first.events().get(2).actor());
-        assertRejected(RejectionCode.STALE_VERSION, engine, first.state(), GARY,
-                new Command.ResolveChoice(0, pending.get(1).id(), List.of("0")));
+        assertEquals(List.of(), state.pending());
+    }
 
-        Accepted second = resolve(engine, first.state(), GARY, "2");
-        assertEquals(List.of(), second.state().pending());
-        assertEquals(8, second.state().first().hand().size());
-        assertEquals(9, second.state().second().hand().size());
-        assertEquals(2, second.state().version());
+    /** RNF-05 and the action panel: the view alone is enough to answer. */
+    @Test
+    void theChoiceCanBeAnsweredFromThePlayerView() {
+        var engine = new DefaultGameEngine(ONLY_ASH_MULLIGANS);
+        GameState state = start(ONLY_ASH_MULLIGANS, 42).state();
+        PlayerView view = engine.view(state, GARY);
+        PendingChoice choice = view.choice().orElseThrow().details().orElseThrow();
+
+        var answer = new Command.ResolveChoice(view.version(), choice.id(), List.of(choice.options().get(0)));
+
+        assertInstanceOf(Accepted.class, engine.apply(state, GARY, answer));
     }
 
     @Test
     void concedeWorksWhileAChoiceIsOpen() {
-        var engine = new DefaultGameEngine(ONE_BASIC_EACH);
-        GameState state = start(ONE_BASIC_EACH, BOTH_SEED).state();
-
+        var engine = new DefaultGameEngine(ONLY_ASH_MULLIGANS);
+        GameState state = start(ONLY_ASH_MULLIGANS, 42).state();
         for (PlayerId player : List.of(ASH, GARY)) {
             var accepted = assertInstanceOf(Accepted.class, engine.apply(state, player, new Command.Concede()));
 
@@ -244,12 +265,11 @@ class MulliganTest {
 
     @Test
     void onlyTheChooserSeesTheOptions() {
-        var engine = new DefaultGameEngine(ONE_BASIC_EACH);
-        GameState state = start(ONE_BASIC_EACH, BOTH_SEED).state();
+        var engine = new DefaultGameEngine(ONLY_ASH_MULLIGANS);
+        GameState state = start(ONLY_ASH_MULLIGANS, 42).state();
 
-        PlayerView chooser = engine.view(state, ASH);
-        PlayerView other = engine.view(state, GARY);
-
+        PlayerView chooser = engine.view(state, GARY);
+        PlayerView other = engine.view(state, ASH);
         assertEquals(Optional.of(new PlayerView.Choice(ChoiceKind.EXTRA_DRAWS, Optional.of(state.pending().get(0)))),
                 chooser.choice());
         assertEquals(Optional.of(new PlayerView.Choice(ChoiceKind.EXTRA_DRAWS, Optional.empty())), other.choice());

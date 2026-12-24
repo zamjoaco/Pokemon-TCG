@@ -68,13 +68,13 @@ public final class DefaultGameEngine implements GameEngine {
         Opening firstOpening = resolveMulligans(random, first, events);
         Opening secondOpening = resolveMulligans(random, second, events);
 
-        // Each player may draw up to one card per mulligan of the other one. The first player chooses first.
+        // Mulligans taken at the same time cancel out: only the player with fewer draws, up to the difference.
+        int difference = secondOpening.mulligans() - firstOpening.mulligans();
         List<PendingChoice> pending = new ArrayList<>();
-        if (secondOpening.mulligans() > 0) {
-            pending.add(extraDraws("p1", firstOpening.player(), secondOpening.mulligans()));
-        }
-        if (firstOpening.mulligans() > 0) {
-            pending.add(extraDraws("p2", secondOpening.player(), firstOpening.mulligans()));
+        if (difference > 0) {
+            pending.add(extraDraws("p1", firstOpening.player(), difference));
+        } else if (difference < 0) {
+            pending.add(extraDraws("p2", secondOpening.player(), -difference));
         }
         if (!pending.isEmpty()) {
             emitChoice(events, 0, EventType.CHOICE_REQUESTED, pending.get(0));
@@ -223,8 +223,8 @@ public final class DefaultGameEngine implements GameEngine {
         return new Opening(player, mulligans);
     }
 
-    private static PendingChoice extraDraws(String prefix, PlayerState chooser, int opponentMulligans) {
-        int most = Math.min(opponentMulligans, chooser.deck().size());
+    private static PendingChoice extraDraws(String prefix, PlayerState chooser, int extraMulligans) {
+        int most = Math.min(extraMulligans, chooser.deck().size());
         List<String> options = IntStream.rangeClosed(0, most).mapToObj(Integer::toString).toList();
         return new PendingChoice(new ChoiceId(prefix + "-extra-draws"), chooser.id(), ChoiceKind.EXTRA_DRAWS,
                 options, 1, 1);
