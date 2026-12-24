@@ -1,5 +1,33 @@
 <main class="lobby">
   <section class="banner" aria-labelledby="lobby-title">
+    <video
+      #backdrop
+      class="banner__video"
+      src="/media/lobby-friendly.mp4"
+      poster="/media/lobby-friendly-poster.jpg"
+      aria-hidden="true"
+      preload="auto"
+      loop
+      playsinline
+      [muted]="true"
+    ></video>
+    <button
+      type="button"
+      class="banner__pause"
+      [attr.aria-label]="backdropPaused() ? 'Play background' : 'Pause background'"
+      [attr.aria-pressed]="backdropPaused()"
+      (click)="toggleBackdrop()"
+    >
+      @if (backdropPaused()) {
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M7 4l13 8-13 8z" fill="currentColor" />
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" />
+        </svg>
+      }
+    </button>
     <h1 id="lobby-title">Play a friend</h1>
     <p class="banner__text">Create a room and share its code, or enter your friend's code.</p>
 

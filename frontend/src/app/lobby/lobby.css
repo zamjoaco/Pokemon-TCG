@@ -4,7 +4,7 @@
   padding: var(--space-5) var(--space-6);
 }
 
-/* The banner: title on top, actions at the bottom, the stadium between them. */
+/* The banner: title on top, actions at the bottom, the friendly-match video behind them. */
 .banner {
   --banner-cut: 26px;
   display: flex;
@@ -13,11 +13,10 @@
   gap: var(--space-3);
   min-height: clamp(360px, calc(100dvh - 48px), 780px);
   padding: var(--space-6) var(--space-5);
+  position: relative;
+  isolation: isolate;
   text-align: center;
-  background:
-    linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 65%, rgb(14 15 16 / 0.75)),
-    url('/img/stadium-arena.svg') center 38% / cover,
-    var(--surface);
+  background: var(--surface) url('/media/lobby-friendly-poster.jpg') center / cover;
   clip-path: polygon(
     var(--banner-cut) 0,
     100% 0,
@@ -26,6 +25,58 @@
     0 100%,
     0 var(--banner-cut)
   );
+}
+
+/* The looping video sits under a shade that keeps the title and the buttons readable. */
+.banner__video {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 65%, rgb(14 15 16 / 0.75));
+}
+
+.banner__pause {
+  position: absolute;
+  top: var(--space-3);
+  right: calc(var(--space-3) + 12px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ink-soft);
+  background: rgb(14 15 16 / 0.55);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) ease;
+}
+
+.banner__pause:hover {
+  color: var(--ink);
+}
+
+.banner__pause:active {
+  transform: scale(0.95);
+}
+
+/* Reduced motion: no video, only its first frame (the banner background). */
+@media (prefers-reduced-motion: reduce) {
+  .banner__video,
+  .banner__pause {
+    display: none;
+  }
 }
 
 .banner h1 {

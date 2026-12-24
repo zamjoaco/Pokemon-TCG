@@ -23,6 +23,10 @@ describe('Lobby', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    localStorage.clear();
+    // jsdom does not play media.
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue(undefined);
     // jsdom has no modal dialogs.
     HTMLDialogElement.prototype.showModal = function () {
       this.open = true;
@@ -47,6 +51,26 @@ describe('Lobby', () => {
   afterEach(() => {
     HTMLDialogElement.prototype.showModal = showModal;
     HTMLDialogElement.prototype.close = close;
+  });
+
+  it('plays the background video and remembers when it is paused', async () => {
+    const video = page.querySelector('video')!;
+    expect(video.muted).toBe(true);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+
+    page.querySelector<HTMLButtonElement>('button[aria-label="Pause background"]')!.click();
+    fixture.detectChanges();
+
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    expect(localStorage.getItem('pd.lobbyBackdropPaused')).toBe('true');
+    const toggle = page.querySelector('.banner__pause')!;
+    expect(toggle.getAttribute('aria-label')).toBe('Play background');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+    vi.mocked(HTMLMediaElement.prototype.play).mockClear();
+    const again = TestBed.createComponent(Lobby);
+    await again.whenStable();
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   });
 
   function button(text: string): HTMLButtonElement {

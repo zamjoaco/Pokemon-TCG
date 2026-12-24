@@ -33,6 +33,13 @@ export class Lobby {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly codeInput = viewChild.required<ElementRef<HTMLInputElement>>('codeInput');
 
+  private readonly backdrop = viewChild.required<ElementRef<HTMLVideoElement>>('backdrop');
+  private readonly reduceMotion =
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** The player can stop the moving background (WCAG 2.2.2); the choice is remembered. */
+  protected readonly backdropPaused = signal(readBackdropPaused());
+
   protected readonly creating = signal(false);
   protected readonly createError = signal('');
 
@@ -42,6 +49,30 @@ export class Lobby {
   protected readonly canJoin = computed(
     () => !this.joining() && ROOM_CODE_PATTERN.test(this.code()),
   );
+
+  constructor() {
+    afterNextRender(() => this.syncBackdrop());
+  }
+
+  protected toggleBackdrop(): void {
+    this.backdropPaused.update((paused) => !paused);
+    try {
+      localStorage.setItem(BACKDROP_KEY, String(this.backdropPaused()));
+    } catch {
+      // Storage can be blocked; the toggle still works for this visit.
+    }
+    this.syncBackdrop();
+  }
+
+  /** Plays only when motion is allowed and not paused; otherwise the poster frame stays. */
+  private syncBackdrop(): void {
+    const video = this.backdrop().nativeElement;
+    if (this.reduceMotion || this.backdropPaused()) {
+      video.pause?.();
+      return;
+    }
+    video.play?.()?.catch(() => undefined);
+  }
 
   protected createRoom(): void {
     this.creating.set(true);
@@ -132,5 +163,15 @@ function errorText(error: unknown): string {
       return "Can't reach the server. Try again.";
     default:
       return 'Something went wrong. Try again.';
+  }
+}
+
+const BACKDROP_KEY = 'pd.lobbyBackdropPaused';
+
+function readBackdropPaused(): boolean {
+  try {
+    return localStorage.getItem(BACKDROP_KEY) === 'true';
+  } catch {
+    return false;
   }
 }
