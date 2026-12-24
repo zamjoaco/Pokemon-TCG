@@ -1,5 +1,7 @@
 package com.pokeduelist.engine.view;
 
+import com.pokeduelist.engine.choice.ChoiceKind;
+import com.pokeduelist.engine.choice.PendingChoice;
 import com.pokeduelist.engine.model.CardInstance;
 import com.pokeduelist.engine.model.GameResult;
 import com.pokeduelist.engine.model.MatchId;
@@ -23,7 +25,12 @@ public record PlayerView(
         Opponent opponent,
         Optional<TurnState> turn,
         Optional<StadiumInPlay> stadium,
+        Optional<Choice> choice,
         Optional<GameResult> result) {
+
+    /** The open choice. {@code details}, with the options, is present for the chooser only. */
+    public record Choice(ChoiceKind kind, Optional<PendingChoice> details) {
+    }
 
     public record Own(
             PlayerId id,

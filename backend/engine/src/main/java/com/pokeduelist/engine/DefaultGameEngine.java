@@ -8,6 +8,10 @@ import com.pokeduelist.engine.api.PlayerSetup;
 import com.pokeduelist.engine.api.Rejected;
 import com.pokeduelist.engine.api.RejectionCode;
 import com.pokeduelist.engine.api.Result;
+import com.pokeduelist.engine.card.CardCatalog;
+import com.pokeduelist.engine.choice.ChoiceId;
+import com.pokeduelist.engine.choice.ChoiceKind;
+import com.pokeduelist.engine.choice.PendingChoice;
 import com.pokeduelist.engine.event.EventType;
 import com.pokeduelist.engine.event.GameEvent;
 import com.pokeduelist.engine.event.Visibility;
@@ -18,6 +22,7 @@ import com.pokeduelist.engine.model.InstanceId;
 import com.pokeduelist.engine.model.MatchStatus;
 import com.pokeduelist.engine.model.PlayerId;
 import com.pokeduelist.engine.model.PlayerState;
+import com.pokeduelist.engine.model.SetupState;
 import com.pokeduelist.engine.model.TurnState;
 import com.pokeduelist.engine.model.WinReason;
 import com.pokeduelist.engine.random.RandomSource;
@@ -27,6 +32,7 @@ import com.pokeduelist.engine.view.PlayerView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
@@ -34,8 +40,17 @@ public final class DefaultGameEngine implements GameEngine {
 
     private static final int OPENING_HAND = 7;
 
+    private final CardCatalog catalog;
+
+    public DefaultGameEngine(CardCatalog catalog) {
+        this.catalog = Objects.requireNonNull(catalog);
+    }
+
     @Override
     public Result start(GameSetup setup) {
+        requireBasicPokemon(setup.first());
+        requireBasicPokemon(setup.second());
+
         var random = new RandomSource(new RngState(setup.seed(), 0));
         List<CardInstance> firstDeck = random.shuffle(instances("p1", setup.first()));
         List<CardInstance> secondDeck = random.shuffle(instances("p2", setup.second()));
@@ -43,29 +58,45 @@ public final class DefaultGameEngine implements GameEngine {
         PlayerState second = openingState(setup.second().id(), secondDeck);
 
         List<GameEvent> events = new ArrayList<>();
-        emit(events, Optional.empty(), EventType.GAME_STARTED, Visibility.PUBLIC, Map.of());
+        emit(events, 0, Optional.empty(), EventType.GAME_STARTED, Visibility.PUBLIC, Map.of());
         for (PlayerState player : List.of(first, second)) {
-            emit(events, Optional.of(player.id()), EventType.DECK_SHUFFLED, Visibility.PUBLIC, Map.of());
+            emit(events, 0, Optional.of(player.id()), EventType.DECK_SHUFFLED, Visibility.PUBLIC, Map.of());
         }
         for (PlayerState player : List.of(first, second)) {
-            emit(events, Optional.of(player.id()), EventType.CARDS_DRAWN, Visibility.OWNER_FULL_OTHERS_COUNT,
-                    Map.of("cards", player.hand(), "count", player.hand().size()));
+            emitDraw(events, 0, player.id(), player.hand());
+        }
+        Opening firstOpening = resolveMulligans(random, first, events);
+        Opening secondOpening = resolveMulligans(random, second, events);
+
+        // Each player may draw up to one card per mulligan of the other one. The first player chooses first.
+        List<PendingChoice> pending = new ArrayList<>();
+        if (secondOpening.mulligans() > 0) {
+            pending.add(extraDraws("p1", firstOpening.player(), secondOpening.mulligans()));
+        }
+        if (firstOpening.mulligans() > 0) {
+            pending.add(extraDraws("p2", secondOpening.player(), firstOpening.mulligans()));
+        }
+        if (!pending.isEmpty()) {
+            emitChoice(events, 0, EventType.CHOICE_REQUESTED, pending.get(0));
         }
 
-        var state = new GameState(setup.matchId(), 0, MatchStatus.SETUP, random.state(), first, second,
-                Optional.empty(), Optional.empty(), 0, Optional.empty(), events.size());
+        var state = new GameState(setup.matchId(), 0, MatchStatus.SETUP, random.state(), firstOpening.player(),
+                secondOpening.player(), Optional.empty(), Optional.empty(), pending,
+                new SetupState(firstOpening.mulligans(), secondOpening.mulligans()), 0, Optional.empty(),
+                events.size());
         return new Accepted(state, events);
     }
 
     @Override
     public Result apply(GameState state, PlayerId by, Command command) {
         if (state.status() == MatchStatus.FINISHED) {
-            return new Rejected(RejectionCode.GAME_FINISHED, Map.of());
+            return rejected(RejectionCode.GAME_FINISHED);
         }
         if (!isPlayer(state, by)) {
-            return new Rejected(RejectionCode.NOT_YOUR_TURN, Map.of());
+            return rejected(RejectionCode.NOT_YOUR_TURN);
         }
         return switch (command) {
+            case Command.ResolveChoice resolve -> resolveChoice(state, by, resolve);
             case Command.Concede concede -> concede(state, by);
         };
     }
@@ -96,7 +127,51 @@ public final class DefaultGameEngine implements GameEngine {
                         other.discard(),
                         faceDown ? Optional.empty() : other.active(),
                         faceDown ? List.of() : other.bench()),
-                state.turn(), state.stadium(), state.result());
+                state.turn(), state.stadium(), choiceFor(state, player), state.result());
+    }
+
+    private static Optional<PlayerView.Choice> choiceFor(GameState state, PlayerId player) {
+        return state.pending().stream().findFirst().map(choice -> new PlayerView.Choice(choice.kind(),
+                Optional.of(choice).filter(open -> open.chooser().equals(player))));
+    }
+
+    private static Result resolveChoice(GameState state, PlayerId by, Command.ResolveChoice command) {
+        if (command.expectedVersion() != state.version()) {
+            return rejected(RejectionCode.STALE_VERSION);
+        }
+        Optional<PendingChoice> open = state.pending().stream().findFirst()
+                .filter(choice -> choice.chooser().equals(by) && choice.id().equals(command.choiceId()));
+        if (open.isEmpty()) {
+            return rejected(RejectionCode.NOT_YOUR_CHOICE);
+        }
+        PendingChoice choice = open.get();
+        if (!choice.accepts(command.selection())) {
+            return rejected(RejectionCode.INVALID_SELECTION);
+        }
+
+        // EXTRA_DRAWS is the only kind of choice: the selected option is the number of cards.
+        int count = Integer.parseInt(command.selection().get(0));
+        boolean isFirst = state.first().id().equals(by);
+        PlayerState player = isFirst ? state.first() : state.second();
+        List<CardInstance> drawn = player.deck().subList(0, count);
+        List<CardInstance> hand = new ArrayList<>(player.hand());
+        hand.addAll(drawn);
+        var updated = new PlayerState(player.id(), player.deck().subList(count, player.deck().size()), hand,
+                player.prizes(), player.discard(), player.active(), player.bench());
+
+        List<PendingChoice> pending = state.pending().subList(1, state.pending().size());
+        List<GameEvent> events = new ArrayList<>();
+        emitChoice(events, state.nextEventSeq(), EventType.CHOICE_RESOLVED, choice);
+        emitDraw(events, state.nextEventSeq(), by, drawn);
+        if (!pending.isEmpty()) {
+            emitChoice(events, state.nextEventSeq(), EventType.CHOICE_REQUESTED, pending.get(0));
+        }
+
+        var next = new GameState(state.matchId(), state.version() + 1, state.status(), state.rng(),
+                isFirst ? updated : state.first(), isFirst ? state.second() : updated, state.turn(),
+                state.stadium(), pending, state.setup(), state.suddenDeathRound(), state.result(),
+                state.nextEventSeq() + events.size());
+        return new Accepted(next, events);
     }
 
     private static Result concede(GameState state, PlayerId by) {
@@ -106,8 +181,8 @@ public final class DefaultGameEngine implements GameEngine {
                 Optional.of(by), EventType.GAME_ENDED, Visibility.PUBLIC,
                 Map.of("winner", winner, "reason", result.reason()));
         var finished = new GameState(state.matchId(), state.version() + 1, MatchStatus.FINISHED, state.rng(),
-                state.first(), state.second(), state.turn(), state.stadium(), state.suddenDeathRound(),
-                Optional.of(result), state.nextEventSeq() + 1);
+                state.first(), state.second(), state.turn(), state.stadium(), List.of(), state.setup(),
+                state.suddenDeathRound(), Optional.of(result), state.nextEventSeq() + 1);
         return new Accepted(finished, List.of(event));
     }
 
@@ -126,9 +201,55 @@ public final class DefaultGameEngine implements GameEngine {
                 shuffled.subList(0, OPENING_HAND), List.of(), List.of(), Optional.empty(), List.of());
     }
 
-    /** Appends a setup event: turn 0, sequence numbers starting at 0. */
-    private static void emit(List<GameEvent> events, Optional<PlayerId> actor, EventType type,
+    private void requireBasicPokemon(PlayerSetup player) {
+        if (player.deck().stream().noneMatch(catalog::isBasicPokemon)) {
+            throw new IllegalArgumentException("a deck needs a Basic Pokemon: " + player.id().value());
+        }
+    }
+
+    /** Shows, reshuffles and redraws the hand until it holds a Basic Pokemon (RF-01a). */
+    private Opening resolveMulligans(RandomSource random, PlayerState player, List<GameEvent> events) {
+        int mulligans = 0;
+        while (player.hand().stream().noneMatch(card -> catalog.isBasicPokemon(card.cardId()))) {
+            Optional<PlayerId> actor = Optional.of(player.id());
+            emit(events, 0, actor, EventType.MULLIGAN_DECLARED, Visibility.PUBLIC, Map.of("cards", player.hand()));
+            List<CardInstance> cards = new ArrayList<>(player.hand());
+            cards.addAll(player.deck());
+            player = openingState(player.id(), random.shuffle(cards));
+            emit(events, 0, actor, EventType.DECK_SHUFFLED, Visibility.PUBLIC, Map.of());
+            emitDraw(events, 0, player.id(), player.hand());
+            mulligans++;
+        }
+        return new Opening(player, mulligans);
+    }
+
+    private static PendingChoice extraDraws(String prefix, PlayerState chooser, int opponentMulligans) {
+        int most = Math.min(opponentMulligans, chooser.deck().size());
+        List<String> options = IntStream.rangeClosed(0, most).mapToObj(Integer::toString).toList();
+        return new PendingChoice(new ChoiceId(prefix + "-extra-draws"), chooser.id(), ChoiceKind.EXTRA_DRAWS,
+                options, 1, 1);
+    }
+
+    private static Rejected rejected(RejectionCode code) {
+        return new Rejected(code, Map.of());
+    }
+
+    private static void emitDraw(List<GameEvent> events, long firstSeq, PlayerId player, List<CardInstance> cards) {
+        emit(events, firstSeq, Optional.of(player), EventType.CARDS_DRAWN, Visibility.OWNER_FULL_OTHERS_COUNT,
+                Map.of("cards", List.copyOf(cards), "count", cards.size()));
+    }
+
+    /** Public because it names the kind only: the options travel in the chooser's {@code PlayerView}. */
+    private static void emitChoice(List<GameEvent> events, long firstSeq, EventType type, PendingChoice choice) {
+        emit(events, firstSeq, Optional.of(choice.chooser()), type, Visibility.PUBLIC, Map.of("kind", choice.kind()));
+    }
+
+    /** Appends a setup event (turn 0). {@code firstSeq} is the sequence number of the first event of the list. */
+    private static void emit(List<GameEvent> events, long firstSeq, Optional<PlayerId> actor, EventType type,
             Visibility visibility, Map<String, Object> payload) {
-        events.add(new GameEvent(events.size(), 0, actor, type, visibility, payload));
+        events.add(new GameEvent(firstSeq + events.size(), 0, actor, type, visibility, payload));
+    }
+
+    private record Opening(PlayerState player, int mulligans) {
     }
 }
