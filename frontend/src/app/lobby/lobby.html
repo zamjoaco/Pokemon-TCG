@@ -1,0 +1,59 @@
+<main class="lobby">
+  <section class="banner" aria-labelledby="lobby-title">
+    <h1 id="lobby-title">Play a friend</h1>
+    <p class="banner__text">Create a room and share its code, or enter your friend's code.</p>
+
+    <div class="banner__bar">
+      <p class="pd-error banner__error" id="create-error" role="alert">{{ createError() }}</p>
+      <button
+        #createButton
+        type="button"
+        class="pd-btn pd-btn--primary pd-btn--lg"
+        aria-describedby="create-error"
+        [disabled]="creating() || joining()"
+        (click)="createRoom()"
+      >
+        {{ creating() ? 'Creating…' : 'Create room' }}
+      </button>
+      <button
+        type="button"
+        class="pd-btn pd-btn--lg"
+        aria-haspopup="dialog"
+        [disabled]="creating() || joining()"
+        (click)="openDialog()"
+      >
+        Enter code
+      </button>
+    </div>
+  </section>
+
+  <dialog #dialog class="join" aria-labelledby="join-title" (close)="resetDialog()">
+    <h2 id="join-title">Enter code</h2>
+    <form novalidate (submit)="joinRoom($event)">
+      <label class="pd-label" for="room-code">Room code</label>
+      <input
+        #codeInput
+        id="room-code"
+        class="pd-input join__code"
+        type="text"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        maxlength="8"
+        aria-describedby="join-error"
+        [attr.aria-invalid]="joinError() ? 'true' : null"
+        [readOnly]="joining()"
+        (input)="typeCode()"
+      />
+      <p class="pd-error join__error" id="join-error" role="alert">{{ joinError() }}</p>
+      <div class="join__actions">
+        <button type="button" class="pd-btn" [disabled]="joining()" (click)="closeDialog()">
+          Cancel
+        </button>
+        <button type="submit" class="pd-btn pd-btn--primary" [disabled]="!canJoin()">
+          {{ joining() ? 'Joining…' : 'Join' }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</main>
