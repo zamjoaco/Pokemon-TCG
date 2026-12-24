@@ -26,4 +26,9 @@ public record PokemonInPlay(
             throw new IllegalArgumentException("damage counters cannot be negative");
         }
     }
+
+    /** A Pokemon just put into play from one card. */
+    public static PokemonInPlay entering(CardInstance card, int turn) {
+        return new PokemonInPlay(List.of(card), 0, List.of(), Optional.empty(), SpecialConditions.NONE, turn, 0);
+    }
 }

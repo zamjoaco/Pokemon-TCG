@@ -22,11 +22,15 @@ import com.pokeduelist.engine.model.InstanceId;
 import com.pokeduelist.engine.model.MatchStatus;
 import com.pokeduelist.engine.model.PlayerId;
 import com.pokeduelist.engine.model.PlayerState;
+import com.pokeduelist.engine.model.PokemonInPlay;
 import com.pokeduelist.engine.model.SetupState;
 import com.pokeduelist.engine.model.TurnState;
 import com.pokeduelist.engine.model.WinReason;
 import com.pokeduelist.engine.random.RandomSource;
 import com.pokeduelist.engine.random.RngState;
+import com.pokeduelist.engine.rules.Draft;
+import com.pokeduelist.engine.rules.RuleValidator;
+import com.pokeduelist.engine.rules.TurnManager;
 import com.pokeduelist.engine.view.ActionOption;
 import com.pokeduelist.engine.view.PlayerView;
 import java.util.ArrayList;
@@ -42,9 +46,12 @@ public final class DefaultGameEngine implements GameEngine {
     private static final int PRIZE_COUNT = 6;
 
     private final CardCatalog catalog;
+    private final RuleValidator rules;
+    private final TurnManager turns = new TurnManager();
 
     public DefaultGameEngine(CardCatalog catalog) {
         this.catalog = Objects.requireNonNull(catalog);
+        this.rules = new RuleValidator(catalog);
     }
 
     @Override
@@ -99,7 +106,7 @@ public final class DefaultGameEngine implements GameEngine {
         return switch (command) {
             case Command.ResolveChoice resolve -> resolveChoice(state, by, resolve);
             case Command.Concede concede -> concede(state, by);
-            case Command.ChooseOpening opening -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.ChooseOpening opening -> chooseOpening(state, by, opening);
             case Command.PlaceBasic place -> rejected(RejectionCode.NOT_IMPLEMENTED);
             case Command.AttachEnergy attach -> rejected(RejectionCode.NOT_IMPLEMENTED);
             case Command.Attack attack -> rejected(RejectionCode.NOT_IMPLEMENTED);
@@ -140,6 +147,52 @@ public final class DefaultGameEngine implements GameEngine {
     private static Optional<PlayerView.Choice> choiceFor(GameState state, PlayerId player) {
         return state.pending().stream().findFirst().map(choice -> new PlayerView.Choice(choice.kind(),
                 Optional.of(choice).filter(open -> open.chooser().equals(player))));
+    }
+
+    private Result chooseOpening(GameState state, PlayerId by, Command.ChooseOpening command) {
+        Optional<Rejected> rejection = rules.checkOpening(state, by, command);
+        if (rejection.isPresent()) {
+            return rejection.get();
+        }
+        var draft = new Draft(state);
+        PlayerState player = draft.player(by);
+        List<CardInstance> hand = new ArrayList<>(player.hand());
+        CardInstance active = take(hand, command.active());
+        List<CardInstance> bench = command.bench().stream().map(id -> take(hand, id)).toList();
+        draft.put(new PlayerState(player.id(), player.deck(), hand, player.prizes(), player.discard(),
+                Optional.of(PokemonInPlay.entering(active, 0)),
+                bench.stream().map(card -> PokemonInPlay.entering(card, 0)).toList()));
+        draft.emit(Optional.of(by), EventType.OPENING_PLACED, Visibility.OWNER_FULL_OTHERS_COUNT,
+                Map.of("active", active, "bench", bench, "count", 1 + bench.size()));
+        if (draft.opponent(by).active().isPresent()) {
+            beginMatch(draft);
+        }
+        return draft.accept();
+    }
+
+    /** Both openings are placed: prizes, reveal, coin flip and first turn (design section 5). */
+    private void beginMatch(Draft draft) {
+        for (PlayerState player : List.of(draft.first(), draft.second())) {
+            draft.put(new PlayerState(player.id(), player.deck().subList(PRIZE_COUNT, player.deck().size()),
+                    player.hand(), player.deck().subList(0, PRIZE_COUNT), player.discard(), player.active(),
+                    player.bench()));
+        }
+        draft.status(MatchStatus.ACTIVE);
+        for (PlayerState player : List.of(draft.first(), draft.second())) {
+            draft.emit(player.id(), EventType.POKEMON_REVEALED, Map.of(
+                    "active", player.active().orElseThrow().stack().get(0),
+                    "bench", player.bench().stream().map(pokemon -> pokemon.stack().get(0)).toList()));
+        }
+        boolean heads = draft.random().nextInt(2) == 0;
+        draft.emit(Optional.empty(), EventType.COIN_FLIPPED, Visibility.PUBLIC,
+                Map.of("reason", "FIRST_PLAYER", "heads", heads));
+        turns.startTurn(draft, heads ? draft.first().id() : draft.second().id(), 1);
+    }
+
+    private static CardInstance take(List<CardInstance> hand, InstanceId id) {
+        CardInstance card = hand.stream().filter(held -> held.instanceId().equals(id)).findFirst().orElseThrow();
+        hand.remove(card);
+        return card;
     }
 
     private static Result resolveChoice(GameState state, PlayerId by, Command.ResolveChoice command) {

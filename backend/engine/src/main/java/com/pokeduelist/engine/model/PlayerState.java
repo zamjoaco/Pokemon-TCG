@@ -25,4 +25,8 @@ public record PlayerState(
             throw new IllegalArgumentException("the bench holds at most " + MAX_BENCH + " Pokemon");
         }
     }
+
+    public Optional<CardInstance> cardInHand(InstanceId id) {
+        return hand.stream().filter(card -> card.instanceId().equals(id)).findFirst();
+    }
 }

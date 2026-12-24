@@ -13,7 +13,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Módulo | Verificación | Estado |
 |---|---|---|---|---|
-| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | En curso (barajado con semilla y 7 cartas en `start`, TT-05-02; mulligan y robos extra, probado en `MulliganTest`, HU-05-01; faltan colocación, Premios y moneda) |
+| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | Hecho en engine (mulligan y robos extra en `MulliganTest`; colocación, Premios y moneda en `OpeningTest`, HU-05-01); falta `game` |
 | RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | Pendiente |
 | RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | Pendiente |
 | RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
