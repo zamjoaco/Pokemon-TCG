@@ -21,12 +21,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MinIOContainer;
-import org.testcontainers.utility.DockerImageName;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
-/** Runs the startup job against real MongoDB and MinIO, with a local stub instead of the internet. */
+/** Runs the startup job against real MongoDB and Garage, with a local stub instead of the internet. */
 @SpringBootTest(properties = {
         "catalog.import.enabled=true",
         "catalog.import.api-key=test-key",
@@ -36,16 +34,12 @@ import software.amazon.awssdk.services.s3.model.S3Object;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @DirtiesContext
 class CatalogImportTests {
-    private static final String BUCKET = "card-images";
+    private static final String BUCKET = GarageContainer.BUCKET;
     private static final int CARDS = 12;
     private static final int IMAGES = 24;
     private static final int ATTEMPTS = 4;
 
-    /** MinIO built from source by Chainguard: the official minio/minio image is no longer published. */
-    private static final String MINIO_IMAGE =
-            "chainguard/minio@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7";
-    private static final MinIOContainer MINIO = new MinIOContainer(
-            DockerImageName.parse(MINIO_IMAGE).asCompatibleSubstituteFor("minio/minio"));
+    private static final GarageContainer GARAGE = new GarageContainer();
     private static StubCardServer stub;
 
     @Autowired ApplicationRunner catalogImportRunner;
@@ -59,13 +53,14 @@ class CatalogImportTests {
     /** The context, and with it the import at startup, is created before {@code @BeforeAll}. */
     @DynamicPropertySource
     static void startServers(DynamicPropertyRegistry registry) throws IOException {
-        MINIO.start();
+        GARAGE.start();
         stub = new StubCardServer();
         registry.add("catalog.import.api-base-url", () -> stub.baseUrl() + "/api");
         registry.add("catalog.import.fallback-base-url", () -> stub.baseUrl() + "/fallback");
-        registry.add("catalog.images.endpoint", MINIO::getS3URL);
-        registry.add("catalog.images.access-key", MINIO::getUserName);
-        registry.add("catalog.images.secret-key", MINIO::getPassword);
+        registry.add("catalog.storage.endpoint", GARAGE::endpoint);
+        registry.add("catalog.storage.region", () -> GarageContainer.REGION);
+        registry.add("catalog.storage.access-key", () -> GarageContainer.ACCESS_KEY);
+        registry.add("catalog.storage.secret-key", () -> GarageContainer.SECRET_KEY);
     }
 
     @BeforeAll
@@ -76,7 +71,7 @@ class CatalogImportTests {
     @AfterAll
     static void stopServers() {
         stub.close();
-        MINIO.stop();
+        GARAGE.stop();
     }
 
     @BeforeEach
@@ -84,10 +79,7 @@ class CatalogImportTests {
         cards.deleteAll();
         sets.deleteAll();
         imports.deleteAll();
-        if (s3.listBuckets().buckets().stream().anyMatch(bucket -> bucket.name().equals(BUCKET))) {
-            storedObjects().keySet().forEach(key -> s3.deleteObject(request -> request.bucket(BUCKET).key(key)));
-            s3.deleteBucket(request -> request.bucket(BUCKET));
-        }
+        storedObjects().keySet().forEach(key -> s3.deleteObject(request -> request.bucket(BUCKET).key(key)));
         stub.reset();
     }
 
@@ -209,6 +201,19 @@ class CatalogImportTests {
 
         assertThat(storedObjects()).doesNotContainKey("xy1/42/small.png");
         assertThat(imports.findById("xy1").orElseThrow().status()).isEqualTo(CatalogImport.Status.IN_PROGRESS);
+    }
+
+    @Test
+    void createsTheBucketOnlyWhenItIsMissing() {
+        GARAGE.allowKeyToCreateBuckets();
+        CardImageStorage storage = new CardImageStorage(s3, "new-bucket");
+
+        storage.createBucketIfMissing();
+        storage.storePng("a.png", new byte[] {1});
+        storage.createBucketIfMissing();
+
+        assertThat(storage.exists("a.png")).isTrue();
+        assertThat(storage.exists("b.png")).isFalse();
     }
 
     private void runImport() throws Exception {

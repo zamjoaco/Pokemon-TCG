@@ -6,6 +6,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Imports a set once: cards to MongoDB, images to the S3 bucket. Every step can be repeated, so a run that stops halfway is
@@ -55,12 +56,18 @@ final class CatalogImporter {
         try {
             data = source.fetch(setId);
         } catch (RuntimeException failure) {
-            log.warn("The {} failed, using the {}: {}", api.name(), fallback.name(), failure.toString());
+            log.warn("The {} failed, using the {}: {}", api.name(), fallback.name(), reason(failure));
             source = fallback;
             data = source.fetch(setId);
         }
         log.info("Read {} cards of set {} from the {}", data.cards().size(), setId, source.name());
         return data;
+    }
+
+    /** An HTTP error carries the whole error page in its message; the status is enough for the log. */
+    private static String reason(RuntimeException failure) {
+        return failure instanceof RestClientResponseException response
+                ? "HTTP " + response.getStatusCode() : failure.toString();
     }
 
     private List<Card> storeCards(CardSource.SetData data) {

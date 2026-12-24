@@ -16,16 +16,18 @@ import tools.jackson.databind.json.JsonMapper;
 /** Runs the one-time import of the only playable set at startup. */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnBooleanProperty(name = "catalog.import.enabled", matchIfMissing = true)
-@EnableConfigurationProperties({CatalogImportProperties.class, ImageStorageProperties.class})
+@EnableConfigurationProperties({CatalogImportProperties.class, CatalogStorageProperties.class})
 class CatalogImportConfiguration {
     static final String SET_ID = "xy1";
 
     @Bean
-    S3Client s3Client(ImageStorageProperties properties) {
+    S3Client s3Client(CatalogStorageProperties properties) {
         return S3Client.builder()
                 .endpointOverride(properties.endpoint())
                 .region(Region.of(properties.region()))
                 .forcePathStyle(properties.pathStyleAccess())
+                // Garage rejects the signature of chunked uploads. Images are small, so each one is signed whole.
+                .serviceConfiguration(configuration -> configuration.chunkedEncodingEnabled(false))
                 .credentialsProvider(StaticCredentialsProvider.create(
                         AwsBasicCredentials.create(properties.accessKey(), properties.secretKey())))
                 .httpClientBuilder(UrlConnectionHttpClient.builder())
@@ -33,7 +35,7 @@ class CatalogImportConfiguration {
     }
 
     @Bean
-    CatalogImporter catalogImporter(CatalogImportProperties properties, ImageStorageProperties storage, S3Client s3,
+    CatalogImporter catalogImporter(CatalogImportProperties properties, CatalogStorageProperties storage, S3Client s3,
                                     JsonMapper jsonMapper, CardRepository cards, CardSetRepository sets,
                                     CatalogImportRepository imports) {
         CatalogHttpClient http = new CatalogHttpClient(jsonMapper, properties.requestTimeout(), properties.retryDelay());

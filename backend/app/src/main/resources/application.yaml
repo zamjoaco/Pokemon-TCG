@@ -19,13 +19,13 @@ catalog:
     fallback-base-url: https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master
     request-timeout: 20s
     retry-delay: 1s
-  images:
-    # MinIO, through the plain S3 API. Defaults match infra/docker-compose.yml and .env.example.
-    endpoint: http://127.0.0.1:${MINIO_PORT:9000}
-    region: us-east-1 # MinIO ignores it, but S3 clients require one.
+  storage:
+    # Garage, through the plain S3 API. Defaults match infra/docker-compose.yml and .env.example.
+    endpoint: http://127.0.0.1:${GARAGE_S3_PORT:3900}
+    region: garage
     path-style-access: true
-    access-key: ${MINIO_ROOT_USER:pokeduelist}
-    secret-key: ${MINIO_ROOT_PASSWORD:change-me-now}
+    access-key: ${GARAGE_ACCESS_KEY_ID:GK000000000000000000000000}
+    secret-key: ${GARAGE_SECRET_ACCESS_KEY:0000000000000000000000000000000000000000000000000000000000000000}
     bucket: card-images
 server:
   port: 8081
