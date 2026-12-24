@@ -29,6 +29,12 @@ public record Card(
         String imageKey,
         Document raw) {
 
+    Card withImageKey(String newImageKey) {
+        return new Card(id, name, supertype, subtypes, hp, types, evolvesFrom, evolvesTo, abilities, attacks,
+                weaknesses, resistances, retreatCost, convertedRetreatCost, rules, setId, number, rarity, artist,
+                nationalPokedexNumbers, sourceImages, newImageKey, raw);
+    }
+
     public enum Supertype { POKEMON, TRAINER, ENERGY }
     public enum DamageModifier { PLUS, TIMES, MINUS }
     public record Ability(String name, String text, String type) { }

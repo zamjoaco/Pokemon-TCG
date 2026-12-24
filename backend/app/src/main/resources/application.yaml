@@ -10,5 +10,22 @@ spring:
     username: ${MONGO_USER:pokeduelist}
     password: ${MONGO_PASSWORD:change-me}
     authentication-database: admin
+catalog:
+  import:
+    # Imports the xy1 set once, at the first start. Later starts find it complete and make no request.
+    enabled: true
+    api-base-url: https://api.pokemontcg.io/v2
+    api-key: ${POKEMONTCG_API_KEY:}
+    fallback-base-url: https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master
+    request-timeout: 20s
+    retry-delay: 1s
+  storage:
+    # Garage, through the plain S3 API. Defaults match infra/docker-compose.yml and .env.example.
+    endpoint: http://127.0.0.1:${GARAGE_S3_PORT:3900}
+    region: garage
+    path-style-access: true
+    access-key: ${GARAGE_ACCESS_KEY_ID:GK000000000000000000000000}
+    secret-key: ${GARAGE_SECRET_ACCESS_KEY:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}
+    bucket: card-images
 server:
   port: 8081
