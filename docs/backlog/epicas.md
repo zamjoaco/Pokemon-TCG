@@ -1,12 +1,12 @@
 ---
 tags: [pokeduelist, backlog, epicas]
 status: borrador
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Épicas e historias
 
-Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación completos se escriben en refinamiento, antes de que la historia entre a un sprint (ver [Definition of Ready](../proceso/scrum.md)). Los sprints 0 a 3 están detallados en [`sprints.md`](sprints.md).
+Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación completos se escriben en refinamiento, antes de que la historia entre a un sprint (ver [Definition of Ready](../proceso/scrum.md)). Los sprints 0 a 4 están detallados en [`sprints.md`](sprints.md); allí también se indica qué historias se entregan por partes.
 
 ## EP-01 Fundaciones e infraestructura (v0.1)
 - TT-01-01 · POM padre y módulos `engine`, `app`, `gateway` vacíos · 3 · Must
@@ -35,6 +35,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - HU-03-03 · Clasificación de cartas por nivel de efecto (1, 2, 3) · 3 · Must
 
 ## EP-04 Mazos (v0.3)
+- TT-04-01 · Dos mazos de demostración para el MVP, con cartas importadas · 2 · Must
 - HU-04-01 · Crear, editar, borrar y listar mazos por jugador · 5 · Must
 - HU-04-02 · Validación de mazo (60 cartas, 4 copias, 1 AS TÁCTICO, 1 Básico) con Specification · 5 · Must
 - HU-04-03 · Mazo inicial válido al registrarse · 3 · Must
@@ -69,6 +70,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - HU-07-01 · Crear partida, lobby y emparejamiento · 5 · Must
   - Se crea y se une a una sala con un código (modo Friend); no hay lista pública de salas.
 - TT-07-01 · Adaptador del engine: aplicar comando, cargar y guardar estado · 5 · Must
+- TT-07-02 · Contrato de comandos, vista del jugador y mensajes · 2 · Must
 - HU-07-02 · Persistencia de snapshot JSONB y log de eventos inmutable en una transacción · 8 · Must
 - HU-07-03 · WebSocket con STOMP, autenticado en el handshake · 8 · Must
 - HU-07-04 · Eventos a cada jugador con su vista privada · 5 · Must

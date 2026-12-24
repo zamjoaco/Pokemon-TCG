@@ -31,7 +31,7 @@ Scrum con sprints de 1 semana ([proceso](proceso/scrum.md); ADR-007 decía "1 a 
 Los carriles se unen en v0.4 (integración). Las dependencias reales: `decks` necesita `auth` y `catalog`; `game` necesita `engine`, `decks` y `auth`.
 
 ## Primeros sprints
-El plan vigente de los sprints 0 a 3, con objetivos, entregables y reparto por carril, está en [`backlog/sprints.md`](backlog/sprints.md). Los demás sprints se planifican al cierre del anterior, con la matriz de trazabilidad como backlog.
+El plan vigente de los sprints 0 a 4 (el 4 entrega un MVP jugable en local, antes de v0.3 y v0.4 completas), con objetivos, entregables y reparto por carril, está en [`backlog/sprints.md`](backlog/sprints.md). Los demás sprints se planifican al cierre del anterior, con la matriz de trazabilidad como backlog.
 
 ## Definición de "terminado" de la v1.0
 - Todas las filas obligatorias de la [matriz](requirements-traceability.md) en `Hecho`.

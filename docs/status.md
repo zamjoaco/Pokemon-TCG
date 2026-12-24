@@ -44,6 +44,7 @@ updated: 2026-12-23
 5. Sprint 1 (ver [plan de sprints](backlog/sprints.md)): diseño del engine (TT-05-01) y chequeo de fronteras (TT-01-05). Arranca con la confirmación del responsable del sprint.
 6. Marcar el check `CI` como obligatorio en `develop` y `main` (lo configura quien administra el repo).
 7. Fijar por SHA las acciones `actions/*` del CI y pasarlas a una versión que no corra sobre Node 20 (deprecado) cuando se sume Dependabot.
+8. Después del Sprint 3, el Sprint 4: MVP con una partida jugable en local, 60 puntos, aprobado por el PO (ver [plan de sprints](backlog/sprints.md)).
 
 ## Preguntas abiertas
 - Nombre y propiedad del dominio/repo de PokéDuelist. Además, "Poké" es parte de una marca registrada: se mantiene el nombre elegido y el README declara que es un proyecto de fans.
