@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 
 class GameEngineTest {
 
-    private final DefaultGameEngine engine = new DefaultGameEngine();
+    private final DefaultGameEngine engine = TestMatches.engine();
 
     @Test
     void startShufflesAndDrawsSevenLeavingTheMatchInSetup() {
@@ -146,7 +146,8 @@ class GameEngineTest {
 
     private static GameState copy(GameState state) {
         return new GameState(state.matchId(), state.version(), state.status(), state.rng(), state.first(),
-                state.second(), state.turn(), state.stadium(), state.suddenDeathRound(), state.result(),
+                state.second(), state.turn(), state.stadium(), state.pending(), state.setup(), state.suddenDeathRound(),
+                state.result(),
                 state.nextEventSeq());
     }
 }

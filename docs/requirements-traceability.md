@@ -13,7 +13,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Módulo | Verificación | Estado |
 |---|---|---|---|---|
-| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | En curso (barajado con semilla y 7 cartas en `start`, TT-05-02; faltan mulligan, colocación, Premios y moneda, HU-05-01) |
+| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | En curso (barajado con semilla y 7 cartas en `start`, TT-05-02; mulligan y robos extra, probado en `MulliganTest`, HU-05-01; faltan colocación, Premios y moneda) |
 | RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | Pendiente |
 | RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | Pendiente |
 | RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
@@ -72,7 +72,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; falta el adaptador de `game`, TT-07-01) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
 | RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | Pendiente |
-| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` quita las cartas robadas, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; falta el envío en `game`) |
+| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` solo deja al rival la cantidad robada, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; las opciones de una elección solo las ve quien elige, probado en `MulliganTest`, HU-05-01; falta el envío en `game`) |
 | RNF-05d | Mazo y Premios ocultos | game | Test de PlayerView | En curso (`PlayerView` solo envía cantidades, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
 | RNF-05e | Validación de entradas y manejo de errores | todos | Unit + integración | Pendiente |
 | RNF-05f | (Opcional) JWT | auth, gateway | Integración | Pendiente |

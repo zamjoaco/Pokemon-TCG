@@ -42,7 +42,6 @@
 
     <div id="results">
       <ul class="col-grid" id="grid" aria-label="Cards"></ul>
-      <nav id="grid-pager" aria-label="Card pages"></nav>
 
       <section id="binder" aria-label="Binder" hidden>
         <div class="col-stage">
@@ -53,10 +52,18 @@
         <p class="col-pageno"><span id="pageno" aria-live="polite"></span><span id="found"></span></p>
       </section>
 
-      <div class="pd-empty" id="empty" hidden>
-        <h2>No cards match</h2>
-        <p>Try another name or loosen a filter.</p>
-        <button type="button" class="pd-btn pd-btn--primary" id="empty-clear">Clear filters</button>
+      <!-- Nothing found: empty card slots in the grid view, the open binder itself in the other. -->
+      <div class="col-grid col-ghosts" id="ghosts" aria-hidden="true" hidden>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="col-none" id="empty" hidden>
+        <div class="col-none__card">
+          <span class="col-none__art" id="empty-art"></span>
+          <h2>No card found</h2>
+          <p id="empty-text"></p>
+          <button type="button" class="pd-btn pd-btn--primary" id="empty-clear">Clear filters</button>
+        </div>
       </div>
     </div>
   </main>

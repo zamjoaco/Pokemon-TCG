@@ -26,7 +26,12 @@ final class TestMatches {
                 new PlayerSetup(ASH, deck("a")), new PlayerSetup(GARY, deck("g")));
     }
 
+    /** Every card is a Basic Pokemon, so no hand needs a mulligan. */
+    static DefaultGameEngine engine() {
+        return new DefaultGameEngine(card -> true);
+    }
+
     static Accepted started(long seed) {
-        return (Accepted) new DefaultGameEngine().start(setup(seed));
+        return (Accepted) engine().start(setup(seed));
     }
 }

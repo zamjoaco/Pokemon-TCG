@@ -561,7 +561,8 @@ div.pd-card { cursor: default; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pd-card--sm:hover, .pd-card--md:hover { transform: translateY(calc(var(--lift) * 2)) rotate(-1.5deg) scale(1.03); }
+  /* Lift only: scaling or rotating resamples the card and it blurs until the motion ends. */
+  .pd-card--sm:hover, .pd-card--md:hover { transform: translateY(calc(var(--lift) * 2)); }
   div.pd-card--sm:hover, div.pd-card--md:hover { transform: none; }
 }
 button.pd-card:active { transform: scale(0.97); transition-duration: var(--dur-press); }
