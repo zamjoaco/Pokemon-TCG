@@ -153,7 +153,7 @@ stateDiagram-v2
 
 1. Crea las 120 `CardInstance`, baraja cada mazo y cada jugador roba 7.
 2. **Mulligan:** mientras un jugador no tenga Básicos, muestra la mano (evento público con las cartas), baraja, vuelve a robar 7 y suma 1 a su contador. Se repite hasta que los dos tengan al menos un Básico; se resuelven primero todos los del primer jugador y después los del segundo. Cada mulligan emite `MULLIGAN_DECLARED`, `DECK_SHUFFLED` y `CARDS_DRAWN`.
-3. **Robos extra:** los mulligans que los dos hacen a la vez se anulan y solo cuentan los de más ([§13](#13-decisiones-para-el-po), decisión 10). El jugador con menos mulligans recibe una `PendingChoice` `EXTRA_DRAWS`: puede robar de 0 a N cartas, con N igual a la diferencia ("puede robar", RF-01a) y con el tamaño de su mazo como tope. Las opciones son las cantidades `0`..`N` y se elige una. Si los dos hicieron la misma cantidad, nadie roba.
+3. **Robos extra:** los mulligans que los dos hacen a la vez se anulan y solo cuentan los de más ([§13](#13-decisiones-para-el-po), decisión 10). El jugador con menos mulligans recibe una `PendingChoice` `EXTRA_DRAWS`: puede robar de 0 a N cartas, con N igual a la diferencia ("puede robar", RF-01a) y con un tope: en el mazo tienen que quedar 6 cartas para los Premios. Las opciones son las cantidades `0`..`N` y se elige una. Si los dos hicieron la misma cantidad, nadie roba.
 4. Cada jugador envía `ChooseOpening(active, bench)`. Las dos elecciones son simultáneas y ocultas: el rival solo ve cuántas cartas colocó.
 5. Con las dos colocaciones hechas: cada jugador pone las primeras `prizeCount` cartas del mazo como Premios, se tira la moneda de quién empieza, se revelan los Pokémon y la partida pasa a `ACTIVE`, en `DRAW` del jugador que empieza.
 

@@ -168,19 +168,19 @@ class MulliganTest {
     }
 
     @Test
-    void extraDrawsNeverExceedTheDeck() {
+    void extraDrawsAlwaysLeaveEnoughCardsForThePrizes() {
         var engine = new DefaultGameEngine(ONLY_ASH_MULLIGANS);
-        // A one-Basic deck needs more than 53 mulligans about once in a thousand matches.
+        // A one-Basic deck sometimes takes more than 47 mulligans, the most that leaves 6 cards.
         GameState state = LongStream.range(0, 20_000)
                 .mapToObj(seed -> ((Accepted) engine.start(TestMatches.setup(seed))).state())
-                .filter(started -> started.setup().firstMulligans() > 53)
+                .filter(started -> started.setup().firstMulligans() > 47)
                 .findFirst()
                 .orElseThrow();
 
-        assertEquals(54, state.pending().get(0).options().size());
-        PlayerState gary = resolve(engine, state, GARY, "53").state().second();
-        assertEquals(List.of(), gary.deck());
-        assertEquals(60, gary.hand().size());
+        assertEquals(48, state.pending().get(0).options().size());
+        PlayerState gary = resolve(engine, state, GARY, "47").state().second();
+        assertEquals(6, gary.deck().size());
+        assertEquals(54, gary.hand().size());
     }
 
     @Test

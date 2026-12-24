@@ -39,6 +39,7 @@ import java.util.stream.IntStream;
 public final class DefaultGameEngine implements GameEngine {
 
     private static final int OPENING_HAND = 7;
+    private static final int PRIZE_COUNT = 6;
 
     private final CardCatalog catalog;
 
@@ -224,7 +225,7 @@ public final class DefaultGameEngine implements GameEngine {
     }
 
     private static PendingChoice extraDraws(String prefix, PlayerState chooser, int extraMulligans) {
-        int most = Math.min(extraMulligans, chooser.deck().size());
+        int most = Math.min(extraMulligans, chooser.deck().size() - PRIZE_COUNT);
         List<String> options = IntStream.rangeClosed(0, most).mapToObj(Integer::toString).toList();
         return new PendingChoice(new ChoiceId(prefix + "-extra-draws"), chooser.id(), ChoiceKind.EXTRA_DRAWS,
                 options, 1, 1);
