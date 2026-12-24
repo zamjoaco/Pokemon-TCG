@@ -32,6 +32,7 @@ import com.pokeduelist.engine.model.WinReason;
 import com.pokeduelist.engine.random.RandomSource;
 import com.pokeduelist.engine.random.RngState;
 import com.pokeduelist.engine.rules.Draft;
+import com.pokeduelist.engine.rules.KnockoutResolver;
 import com.pokeduelist.engine.rules.RuleValidator;
 import com.pokeduelist.engine.rules.TurnActions;
 import com.pokeduelist.engine.rules.TurnManager;
@@ -54,11 +55,13 @@ public final class DefaultGameEngine implements GameEngine {
     private final TurnManager turns = new TurnManager();
     private final TurnActions actions = new TurnActions();
     private final AttackPipeline attacks;
+    private final KnockoutResolver knockouts;
 
     public DefaultGameEngine(CardCatalog catalog) {
         this.catalog = Objects.requireNonNull(catalog);
         this.rules = new RuleValidator(catalog);
         this.attacks = new AttackPipeline(catalog);
+        this.knockouts = new KnockoutResolver(catalog);
     }
 
     @Override
@@ -156,7 +159,13 @@ public final class DefaultGameEngine implements GameEngine {
                 if (stopped.isPresent()) {
                     return stopped.get();
                 }
-                turns.endTurn(draft);
+                PlayerId defender = draft.opponent(by).id();
+                knockouts.resolve(draft, defender);
+                knockouts.requestPromotion(draft, defender);
+                // With a promotion open, the turn ends once it is answered.
+                if (draft.pending().isEmpty()) {
+                    turns.endTurn(draft);
+                }
             }
             case Command.EndTurn end -> turns.endTurn(draft);
             default -> throw new IllegalStateException("not a main phase command: " + command);
@@ -263,7 +272,7 @@ public final class DefaultGameEngine implements GameEngine {
         return card;
     }
 
-    private static Result resolveChoice(GameState state, PlayerId by, Command.ResolveChoice command) {
+    private Result resolveChoice(GameState state, PlayerId by, Command.ResolveChoice command) {
         if (command.expectedVersion() != state.version()) {
             return rejected(RejectionCode.STALE_VERSION);
         }
@@ -277,16 +286,20 @@ public final class DefaultGameEngine implements GameEngine {
             return rejected(RejectionCode.INVALID_SELECTION);
         }
 
-        if (choice.kind() != ChoiceKind.EXTRA_DRAWS) {
-            return rejected(RejectionCode.NOT_IMPLEMENTED);
-        }
-
-        // The selected option of EXTRA_DRAWS is the number of cards.
         List<PendingChoice> pending = state.pending().subList(1, state.pending().size());
         var draft = new Draft(state);
         draft.pending(pending);
         draft.emit(Optional.of(by), EventType.CHOICE_RESOLVED, Visibility.PUBLIC, Map.of("kind", choice.kind()));
-        draft.draw(by, Integer.parseInt(command.selection().get(0)));
+        String selected = command.selection().get(0);
+        switch (choice.kind()) {
+            // The selected option of EXTRA_DRAWS is the number of cards.
+            case EXTRA_DRAWS -> draft.draw(by, Integer.parseInt(selected));
+            case PROMOTE_ACTIVE -> {
+                // The knockout paused the end of the attacker's turn.
+                knockouts.promote(draft, by, selected);
+                turns.endTurn(draft);
+            }
+        }
         if (!pending.isEmpty()) {
             draft.emit(pending.get(0).chooser(), EventType.CHOICE_REQUESTED, Map.of("kind", pending.get(0).kind()));
         }
