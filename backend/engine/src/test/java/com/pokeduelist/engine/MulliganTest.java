@@ -99,6 +99,23 @@ class MulliganTest {
     }
 
     @Test
+    void onlyTheFirstPlayerDrawsWhenOnlyTheSecondOneMulligans() {
+        CardCatalog onlyGaryMulligans = card -> card.value().startsWith("a-") || card.value().equals("g-1");
+        var engine = new DefaultGameEngine(onlyGaryMulligans);
+        GameState state = start(onlyGaryMulligans, BOTH_SEED).state();
+        int mulligans = state.setup().secondMulligans();
+
+        assertTrue(mulligans > 0);
+        assertEquals(new SetupState(0, mulligans), state.setup());
+        assertEquals(List.of(ASH), state.pending().stream().map(PendingChoice::chooser).toList());
+        assertEquals(mulligans + 1, state.pending().get(0).options().size());
+        Accepted accepted = resolve(engine, state, ASH, Integer.toString(mulligans));
+        assertEquals(List.of(), accepted.state().pending());
+        assertEquals(7 + mulligans, accepted.state().first().hand().size());
+        assertEquals(state.second(), accepted.state().second());
+    }
+
+    @Test
     void aDeckWithoutBasicsIsInvalidInput() {
         var engine = new DefaultGameEngine(card -> card.value().startsWith("a-"));
         var other = new DefaultGameEngine(card -> card.value().startsWith("g-"));
@@ -143,7 +160,10 @@ class MulliganTest {
             assertEquals(List.of(EventType.CHOICE_RESOLVED, EventType.CARDS_DRAWN),
                     accepted.events().stream().map(GameEvent::type).toList());
             assertEquals(state.nextEventSeq() + 2, accepted.state().nextEventSeq());
-            assertEquals(Map.of("count", count), accepted.events().get(1).visibleTo(ASH).orElseThrow().payload());
+            GameEvent draw = accepted.events().get(1);
+            assertEquals(Map.of("cards", state.second().deck().subList(0, count), "count", count),
+                    draw.visibleTo(GARY).orElseThrow().payload());
+            assertEquals(Map.of("count", count), draw.visibleTo(ASH).orElseThrow().payload());
         }
     }
 
@@ -158,6 +178,9 @@ class MulliganTest {
                 .orElseThrow();
 
         assertEquals(54, state.pending().get(0).options().size());
+        PlayerState gary = resolve(engine, state, GARY, "53").state().second();
+        assertEquals(List.of(), gary.deck());
+        assertEquals(60, gary.hand().size());
     }
 
     @Test
