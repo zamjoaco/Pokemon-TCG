@@ -5,7 +5,7 @@ updated: 2026-12-24
 
 # Estado actual
 
-**Fase:** Sprints 0 a 2 terminados (build, CI, diseño y base del engine, esqueleto del frontend) y prototipo visual listo. En curso: Sprint 4 (MVP); el carril A está implementado en ramas locales y falta revisarlo.
+**Fase:** Sprints 0 a 2 terminados (build, CI, diseño y base del engine, esqueleto del frontend) y prototipo visual listo. En curso: Sprint 4 (MVP); el carril A está implementado y en revisión.
 
 ## Hecho
 - Análisis del documento base y de un diseño de referencia de gateway y autenticación.
@@ -31,7 +31,7 @@ updated: 2026-12-24
 - TT-01-05 (issue #9): `EngineBoundaryTest` permite al engine depender solo de sí mismo y del JDK sin I/O, y le prohíbe leer el reloj, el azar sin semilla y el proceso. Una librería nueva en el engine hay que agregarla a la lista permitida. La parte del JDK es una lista de prohibidos y la reflexión puede saltarla.
 
 ## En revisión
-- Sprint 4, carril A, en ramas locales apiladas (sin push ni PR). En orden de merge:
+- Sprint 4, carril A, en los PRs #109 a #113, sin mergear. En orden de merge:
   1. `feature/tt-07-02-match-contract` (TT-07-02, issue #105): [contrato de la partida](match-contract.md), en `borrador` hasta que lo aprueben los dos integrantes.
   2. `feature/hu-05-01-opening` a `feature/hu-05-10-victory` (#30 parte 2, #31, #32, #35, #38 y #39): una partida se juega completa en el engine. La rama de #38 sola no puede terminar una partida: se mergea junto con la de #39.
   3. `feature/tt-07-01-engine-adapter` y `feature/hu-07-01-room-code` (#49 y #48): partidas en memoria y salas por código con una clave por jugador.
