@@ -72,7 +72,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; falta el adaptador de `game`, TT-07-01) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
 | RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | Pendiente |
-| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
+| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` quita las cartas robadas, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; falta el envío en `game`) |
 | RNF-05d | Mazo y Premios ocultos | game | Test de PlayerView | En curso (`PlayerView` solo envía cantidades, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
 | RNF-05e | Validación de entradas y manejo de errores | todos | Unit + integración | Pendiente |
 | RNF-05f | (Opcional) JWT | auth, gateway | Integración | Pendiente |
