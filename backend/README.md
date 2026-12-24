@@ -16,6 +16,8 @@ The wrapper checksum is for the Maven `.zip`. If `unzip` is missing, the wrapper
 
 Running the app outside tests requires PostgreSQL, available through the Docker Compose setup in `infra/` (PR #91). Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`; for example, `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/<db>`.
 
+MongoDB is used for the card catalog. Set `SPRING_MONGODB_URI` to `mongodb://<MONGO_USER>:<MONGO_PASSWORD>@127.0.0.1:27017/pokeduelist?authSource=admin` when running against the local MongoDB service.
+
 Run from the repository root:
 
 ```sh

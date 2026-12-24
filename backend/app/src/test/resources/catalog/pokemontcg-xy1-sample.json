@@ -1,0 +1,725 @@
+[
+  {
+    "id": "xy1-42",
+    "name": "Pikachu",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Lightning"
+    ],
+    "evolvesTo": [
+      "Raichu"
+    ],
+    "attacks": [
+      {
+        "name": "Nuzzle",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed."
+      },
+      {
+        "name": "Quick Attack",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20+",
+        "text": "Flip a coin. If heads, this attack does 10 more damage."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Metal",
+        "value": "-20"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "42",
+    "artist": "MAHOU",
+    "rarity": "Common",
+    "flavorText": "It raises its tail to check its surroundings. The tail is sometimes struck by lightning in this pose.",
+    "nationalPokedexNumbers": [
+      25
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/42.png",
+      "large": "https://images.pokemontcg.io/xy1/42_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-55",
+    "name": "Trevenant",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 1"
+    ],
+    "hp": "110",
+    "types": [
+      "Psychic"
+    ],
+    "evolvesFrom": "Phantump",
+    "abilities": [
+      {
+        "name": "Forest's Curse",
+        "text": "As long as this Pokémon is your Active Pokémon, your opponent can't play any Item cards from his or her hand.",
+        "type": "Ability"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tree Slam",
+        "cost": [
+          "Psychic",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "60",
+        "text": "This attack does 20 damage to 2 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-20"
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 3,
+    "number": "55",
+    "artist": "5ban Graphics",
+    "rarity": "Rare Holo",
+    "flavorText": "It can control trees at will. It will trap people who harm the forest, so they can never leave.",
+    "nationalPokedexNumbers": [
+      709
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/55.png",
+      "large": "https://images.pokemontcg.io/xy1/55_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-5",
+    "name": "Beedrill",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage 2"
+    ],
+    "hp": "120",
+    "types": [
+      "Grass"
+    ],
+    "evolvesFrom": "Kakuna",
+    "attacks": [
+      {
+        "name": "Poison Jab",
+        "cost": [
+          "Grass"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "20",
+        "text": "Your opponent's Active Pokémon is now Poisoned."
+      },
+      {
+        "name": "Flash Needle",
+        "cost": [
+          "Grass",
+          "Grass"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "40×",
+        "text": "Flip 3 coins. This attack does 40 damage times the number of heads. If all of them are heads, prevent all effects of attacks, including damage, done to this Pokémon during your opponent's next turn."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "5",
+    "artist": "Shin Nagasawa",
+    "rarity": "Rare",
+    "flavorText": "It has three poisonous stingers on its forelegs and its tail. They are used to jab its enemy repeatedly.",
+    "nationalPokedexNumbers": [
+      15
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/5.png",
+      "large": "https://images.pokemontcg.io/xy1/5_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-1",
+    "name": "Venusaur-EX",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic",
+      "EX"
+    ],
+    "hp": "180",
+    "types": [
+      "Grass"
+    ],
+    "evolvesTo": [
+      "M Venusaur-EX"
+    ],
+    "rules": [
+      "Pokémon-EX rule: When a Pokémon-EX has been Knocked Out, your opponent takes 2 Prize cards."
+    ],
+    "attacks": [
+      {
+        "name": "Poison Powder",
+        "cost": [
+          "Grass",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "60",
+        "text": "Your opponent's Active Pokémon is now Poisoned."
+      },
+      {
+        "name": "Jungle Hammer",
+        "cost": [
+          "Grass",
+          "Grass",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 4,
+        "damage": "90",
+        "text": "Heal 30 damage from this Pokémon."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 4,
+    "number": "1",
+    "artist": "Eske Yoshinob",
+    "rarity": "Rare Holo EX",
+    "nationalPokedexNumbers": [
+      3
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/1.png",
+      "large": "https://images.pokemontcg.io/xy1/1_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-2",
+    "name": "M Venusaur-EX",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "MEGA",
+      "EX"
+    ],
+    "hp": "230",
+    "types": [
+      "Grass"
+    ],
+    "evolvesFrom": "Venusaur-EX",
+    "rules": [
+      "Mega Evolution rule: When 1 of your Pokémon becomes a Mega Evolution Pokémon, your turn ends.",
+      "Pokémon-EX rule: When a Pokémon-EX has been Knocked Out, your opponent takes 2 Prize cards."
+    ],
+    "attacks": [
+      {
+        "name": "Crisis Vine",
+        "cost": [
+          "Grass",
+          "Grass",
+          "Grass",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 4,
+        "damage": "120",
+        "text": "Your opponent's Active Pokémon is now Paralyzed and Poisoned."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 4,
+    "number": "2",
+    "artist": "5ban Graphics",
+    "rarity": "Rare Holo EX",
+    "nationalPokedexNumbers": [
+      3
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/2.png",
+      "large": "https://images.pokemontcg.io/xy1/2_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-3",
+    "name": "Weedle",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "50",
+    "types": [
+      "Grass"
+    ],
+    "evolvesTo": [
+      "Kakuna"
+    ],
+    "attacks": [
+      {
+        "name": "Leaf Munch",
+        "cost": [
+          "Grass"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10+",
+        "text": "If your opponent's Active Pokémon is a Grass Pokémon, this attack does 20 more damage."
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "3",
+    "artist": "Suwama Chiaki",
+    "rarity": "Common",
+    "flavorText": "Often found in forests and grasslands. It has a sharp, toxic barb of around two inches on top of its head.",
+    "nationalPokedexNumbers": [
+      13
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/3.png",
+      "large": "https://images.pokemontcg.io/xy1/3_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-115",
+    "name": "Cassius",
+    "supertype": "Trainer",
+    "subtypes": [
+      "Supporter"
+    ],
+    "rules": [
+      "Shuffle 1 of your Pokémon and all cards attached to it into your deck.",
+      "You may play only 1 Supporter card during your turn (before your attack)."
+    ],
+    "number": "115",
+    "artist": "Masakazu Fukuda",
+    "rarity": "Uncommon",
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/115.png",
+      "large": "https://images.pokemontcg.io/xy1/115_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-116",
+    "name": "Evosoda",
+    "supertype": "Trainer",
+    "subtypes": [
+      "Item"
+    ],
+    "rules": [
+      "Search your deck for a card that evolves from 1 of your Pokémon and put it onto that Pokémon. (This counts as evolving that Pokémon.) Shuffle your deck afterward. You can't use this card during your first turn or on a Pokémon that was put into play this turn.",
+      "You may play as many Item cards as you like during your turn (before your attack)."
+    ],
+    "number": "116",
+    "artist": "5ban Graphics",
+    "rarity": "Uncommon",
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/116.png",
+      "large": "https://images.pokemontcg.io/xy1/116_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-117",
+    "name": "Fairy Garden",
+    "supertype": "Trainer",
+    "subtypes": [
+      "Stadium"
+    ],
+    "rules": [
+      "Each Pokémon that has any Fairy Energy attached to it (both yours and your opponent's) has no Retreat Cost.",
+      "This card stays in play when you play it. Discard this card if another Stadium card comes into play. If another card with the same name is in play, you can't play this card."
+    ],
+    "number": "117",
+    "artist": "Ryo Ueda",
+    "rarity": "Uncommon",
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/117.png",
+      "large": "https://images.pokemontcg.io/xy1/117_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-119",
+    "name": "Hard Charm",
+    "supertype": "Trainer",
+    "subtypes": [
+      "Pokémon Tool"
+    ],
+    "rules": [
+      "Attach a Pokémon Tool to 1 of your Pokémon that doesn't already have a Pokémon Tool attached to it.",
+      "Any damage done to the Pokémon this card is attached to by an opponent's attack is reduced by 20 (after applying Weakness and Resistance).",
+      "You may play as many Item cards as you like during your turn (before your attack)."
+    ],
+    "number": "119",
+    "artist": "5ban Graphics",
+    "rarity": "Uncommon",
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/119.png",
+      "large": "https://images.pokemontcg.io/xy1/119_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-130",
+    "name": "Double Colorless Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Special"
+    ],
+    "rules": [
+      "Double Colorless Energy provides ColorlessColorless Energy."
+    ],
+    "number": "130",
+    "artist": "5ban Graphics",
+    "rarity": "Uncommon",
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/130.png",
+      "large": "https://images.pokemontcg.io/xy1/130_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-132",
+    "name": "Grass Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "132",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/132.png",
+      "large": "https://images.pokemontcg.io/xy1/132_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  }
+]

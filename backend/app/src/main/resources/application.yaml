@@ -1,5 +1,7 @@
 spring:
   application:
     name: pokeduelist-app
+  mongodb:
+    uri: ${SPRING_MONGODB_URI:mongodb://localhost:27017/pokeduelist}
 server:
   port: 8081
