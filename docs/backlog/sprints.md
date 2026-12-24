@@ -74,7 +74,7 @@ Quedan 2 puntos de margen: es el primer sprint con código de verdad y sirve par
 **Entregable demostrable:** un test que, con una semilla fija, produce el mismo estado inicial dos veces y cumple `mazo + mano + Activo + Banca + Premios = 60` para ambos jugadores.
 **Candidatas:** HU-05-01 (8, carril A), TT-03-01 (3, carril B; suma MongoDB al compose).
 
-HU-05-01 vale 8 y una persona hace unos 5 por sprint: en el refinamiento se divide (por ejemplo, mano y mulligan por un lado; Activo, Banca, Premios y moneda por el otro) o se acepta que cruce dos sprints. Criterio clave: mulligan múltiple, el rival roba una carta extra por cada mulligan, 6 Premios después de robar la mano.
+HU-05-01 vale 8 y una persona hace unos 5 por sprint: en el refinamiento se divide (por ejemplo, mano y mulligan por un lado; Activo, Banca, Premios y moneda por el otro) o se acepta que cruce dos sprints. Criterio clave: mulligan múltiple, el rival roba una carta extra por cada mulligan de más (los simultáneos se anulan), 6 Premios después de robar la mano.
 
 **División acordada:** HU-05-01 va en dos partes: mulligan y robos extra (con el mecanismo básico de `PendingChoice`), y Activo, Banca, Premios y moneda. El Sprint 4 necesita las dos partes y TT-03-01 terminadas.
 

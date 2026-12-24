@@ -51,6 +51,7 @@ record PlayerSetup(PlayerId id, List<CardId> deck) {}      // 60 cartas, ya vali
 
 - El `GameEngine` se construye con un `CardCatalog` (definiciones de `xy1` ya cargadas) y un `EffectRegistry` (efectos por carta). Ambos son inmutables y se comparten entre partidas. Por ahora el catálogo solo dice si una carta es un Pokémon Básico (`isBasicPokemon`) y todavía no hay `EffectRegistry`.
 - `legalActions` alimenta el panel de acciones (RF-07e) y los resaltados de objetivos válidos (RNF-06). Cada `ActionOption` trae el comando listo para enviar o, si está bloqueado, el motivo, como el mismo `RejectionCode` que daría `apply`. Así el frontend no duplica reglas.
+- `legalActions` no enumera las respuestas a una elección abierta: con varias cartas para elegir serían demasiadas. Se contestan armando `ResolveChoice` con `PlayerView.choice` (id, opciones, `min`, `max`) y `PlayerView.version`.
 - `apply` exige que el comando traiga `expectedVersion` igual a `state.version()`. Si no coincide se rechaza con `STALE_VERSION`. Esto evita aplicar dos veces un clic repetido o un comando que llegó tarde. Las dos excepciones, `ChooseOpening` y `Concede`, están en §6.
 - Un comando rechazado no cambia el estado ni emite eventos.
 - `start` y `view` lanzan `IllegalArgumentException` ante una entrada inválida (un mazo sin ningún Pokémon Básico en `start`, o `view` para alguien que no juega la partida): es un error del que llama, no una jugada ilegal.
@@ -108,7 +109,7 @@ classDiagram
 
 | Tipo | Contenido | Notas |
 |---|---|---|
-| `CardInstance` | `instanceId`, `cardId` | `instanceId` es único en la partida (por ejemplo `p1-37`). Los comandos y eventos hablan de instancias, no de cartas, porque puede haber 4 copias iguales. |
+| `CardInstance` | `instanceId`, `cardId` | `instanceId` es único en la partida (por ejemplo `p1-37`). Los comandos y eventos hablan de instancias, no de cartas, porque puede haber 4 copias iguales. El id no cambia al rebarajar, así que una carta mostrada en un mulligan se puede reconocer si vuelve a aparecer en público; `game` no debe enviar ids de cartas ocultas. |
 | `PlayerState` | `deck` (con orden), `hand`, `prizes`, `discard`, `active`, `bench` (máx. 5) | Las seis zonas de RF-05a. Invariante: la suma de cartas de un jugador es siempre 60. |
 | `PokemonInPlay` | `stack` (Básico abajo, evolución actual arriba), `damageCounters`, `energy`, `tool`, `conditions`, `enteredPlayOnTurn`, `lastEvolvedOnTurn` | El daño se guarda en contadores (1 cada 10), como pide RF-01c. |
 | `SpecialConditions` | `rotation` (`NONE`, `ASLEEP`, `CONFUSED`, `PARALYZED`), `paralyzedOnTurn`, `burned`, `poisoned` | El tipo hace imposibles las combinaciones inválidas: Dormido, Confundido y Paralizado se excluyen; Quemado y Envenenado se suman (RF-01e). |
@@ -152,7 +153,7 @@ stateDiagram-v2
 
 1. Crea las 120 `CardInstance`, baraja cada mazo y cada jugador roba 7.
 2. **Mulligan:** mientras un jugador no tenga Básicos, muestra la mano (evento público con las cartas), baraja, vuelve a robar 7 y suma 1 a su contador. Se repite hasta que los dos tengan al menos un Básico; se resuelven primero todos los del primer jugador y después los del segundo. Cada mulligan emite `MULLIGAN_DECLARED`, `DECK_SHUFFLED` y `CARDS_DRAWN`.
-3. Si un jugador hizo mulligans, su rival recibe una `PendingChoice` `EXTRA_DRAWS`: puede robar de 0 a N cartas, con N igual a la cantidad de mulligans del otro ("puede robar", RF-01a) y con el tamaño de su mazo como tope. Las opciones son las cantidades `0`..`N` y se elige una. Si los dos hicieron mulligans hay dos elecciones en cola: primero la del primer jugador.
+3. **Robos extra:** los mulligans que los dos hacen a la vez se anulan y solo cuentan los de más ([§13](#13-decisiones-para-el-po), decisión 10). El jugador con menos mulligans recibe una `PendingChoice` `EXTRA_DRAWS`: puede robar de 0 a N cartas, con N igual a la diferencia ("puede robar", RF-01a) y con el tamaño de su mazo como tope. Las opciones son las cantidades `0`..`N` y se elige una. Si los dos hicieron la misma cantidad, nadie roba.
 4. Cada jugador envía `ChooseOpening(active, bench)`. Las dos elecciones son simultáneas y ocultas: el rival solo ve cuántas cartas colocó.
 5. Con las dos colocaciones hechas: cada jugador pone las primeras `prizeCount` cartas del mazo como Premios, se tira la moneda de quién empieza, se revelan los Pokémon y la partida pasa a `ACTIVE`, en `DRAW` del jugador que empieza.
 
@@ -325,7 +326,7 @@ enum Visibility { PUBLIC, OWNER_ONLY, OWNER_FULL_OTHERS_COUNT }
 - Del rival: Activo y Banca completos, cantidad de cartas en mano, mazo y Premios, el descarte completo (es público).
 - Propio: la mano completa; del mazo y de los Premios, solo la cantidad (boca abajo también para el dueño).
 - Durante la colocación inicial: lo propio boca arriba, lo del rival como cantidades.
-- La `PendingChoice` con sus opciones solo para quien elige.
+- La `PendingChoice` con sus opciones solo para quien elige. Con eso responde; no pasa por `legalActions` (§3).
 - Las `ActionOption` de `legalActions` solo para el jugador del turno.
 
 ## 12. Log y reproducción
@@ -375,6 +376,7 @@ Casos que el documento base no define o define de forma ambigua. Donde la regla 
 | 7 | **Daño a la Banca** | Sin Debilidad ni Resistencia, salvo que la carta diga otra cosa (regla oficial). |
 | 8 | **Megaevolución** (opcional en RF-02) | Fuera de v1.0. Cuando se haga: un `Evolve` sobre un Pokémon-EX que termina el turno, y 2 Premios al quedar Fuera de Combate. |
 | 9 | **Muerte súbita** | Mismos mazos, nueva preparación con 1 Premio, misma secuencia de azar. |
+| 10 | **Mulligan de los dos a la vez** | Se anulan: solo los mulligans que un jugador hace de más le dan robos al rival (regla oficial). Si los dos hacen la misma cantidad, nadie roba. Decidida el 2026-12-24, después de la firma de las otras 9. |
 
 ## 14. Estructura del módulo
 

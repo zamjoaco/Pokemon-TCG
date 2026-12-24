@@ -31,7 +31,7 @@ updated: 2026-12-24
 - TT-01-05 (issue #9): `EngineBoundaryTest` permite al engine depender solo de sí mismo y del JDK sin I/O, y le prohíbe leer el reloj, el azar sin semilla y el proceso. Una librería nueva en el engine hay que agregarla a la lista permitida. La parte del JDK es una lista de prohibidos y la reflexión puede saltarla.
 
 ## En revisión
-- HU-05-01, parte 1 (issue #30): mulligan y robos extra del rival. `start` resuelve los mulligans y `ResolveChoice` responde `EXTRA_DRAWS`; el engine recibe un `CardCatalog`. Falta la parte 2 (Activo, Banca, Premios y moneda), que además debe cubrir un mazo con menos de 6 cartas tras robos extra grandes (posible con muy pocos Básicos) y devolver `CHOICE_PENDING` en `ChooseOpening`.
+- HU-05-01, parte 1 (issue #30): mulligan y robos extra del rival (los mulligans simultáneos se anulan). `start` resuelve los mulligans y `ResolveChoice` responde `EXTRA_DRAWS`; el engine recibe un `CardCatalog`. Falta la parte 2 (Activo, Banca, Premios y moneda), que además debe cubrir un mazo con menos de 6 cartas tras robos extra grandes (posible con muy pocos Básicos) y devolver `CHOICE_PENDING` en `ChooseOpening`.
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código), 019 (CI por rutas) y 020 (scroll en la grid de la colección).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
