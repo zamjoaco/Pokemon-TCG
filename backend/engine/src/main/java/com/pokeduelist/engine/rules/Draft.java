@@ -5,6 +5,7 @@ import com.pokeduelist.engine.event.EventType;
 import com.pokeduelist.engine.event.GameEvent;
 import com.pokeduelist.engine.event.Visibility;
 import com.pokeduelist.engine.choice.PendingChoice;
+import com.pokeduelist.engine.model.CardInstance;
 import com.pokeduelist.engine.model.GameResult;
 import com.pokeduelist.engine.model.GameState;
 import com.pokeduelist.engine.model.MatchStatus;
@@ -102,6 +103,18 @@ public final class Draft {
 
     public void pending(List<PendingChoice> next) {
         pending = List.copyOf(next);
+    }
+
+    /** Moves the top {@code count} cards of the deck to the hand. */
+    public void draw(PlayerId id, int count) {
+        PlayerState player = player(id);
+        List<CardInstance> drawn = player.deck().subList(0, count);
+        List<CardInstance> hand = new ArrayList<>(player.hand());
+        hand.addAll(drawn);
+        put(new PlayerState(id, player.deck().subList(count, player.deck().size()), hand, player.prizes(),
+                player.discard(), player.active(), player.bench()));
+        emit(Optional.of(id), EventType.CARDS_DRAWN, Visibility.OWNER_FULL_OTHERS_COUNT,
+                Map.of("cards", List.copyOf(drawn), "count", count));
     }
 
     /** Ends the match. An empty winner is a draw. */

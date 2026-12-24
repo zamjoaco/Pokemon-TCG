@@ -110,7 +110,7 @@ public final class DefaultGameEngine implements GameEngine {
             case Command.PlaceBasic place -> rejected(RejectionCode.NOT_IMPLEMENTED);
             case Command.AttachEnergy attach -> rejected(RejectionCode.NOT_IMPLEMENTED);
             case Command.Attack attack -> rejected(RejectionCode.NOT_IMPLEMENTED);
-            case Command.EndTurn end -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.EndTurn end -> endTurn(state, by, end);
         };
     }
 
@@ -119,7 +119,29 @@ public final class DefaultGameEngine implements GameEngine {
         if (state.status() == MatchStatus.FINISHED || !isPlayer(state, player)) {
             return List.of();
         }
-        return List.of(new ActionOption(new Command.Concede()));
+        List<ActionOption> actions = new ArrayList<>();
+        if (rules.isMainPhaseOf(state, player)) {
+            actions.add(option(state, player, new Command.EndTurn(state.version())));
+        }
+        actions.add(new ActionOption(new Command.Concede()));
+        return List.copyOf(actions);
+    }
+
+    /** Offered or blocked with the same answer {@code apply} would give. */
+    private ActionOption option(GameState state, PlayerId player, Command command) {
+        return rules.check(state, player, command)
+                .map(rejection -> new ActionOption(command, Optional.of(rejection.code()), rejection.details()))
+                .orElseGet(() -> new ActionOption(command));
+    }
+
+    private Result endTurn(GameState state, PlayerId by, Command.EndTurn command) {
+        Optional<Rejected> rejection = rules.check(state, by, command);
+        if (rejection.isPresent()) {
+            return rejection.get();
+        }
+        var draft = new Draft(state);
+        turns.endTurn(draft);
+        return draft.accept();
     }
 
     @Override
@@ -214,28 +236,15 @@ public final class DefaultGameEngine implements GameEngine {
         }
 
         // The selected option of EXTRA_DRAWS is the number of cards.
-        int count = Integer.parseInt(command.selection().get(0));
-        boolean isFirst = state.first().id().equals(by);
-        PlayerState player = isFirst ? state.first() : state.second();
-        List<CardInstance> drawn = player.deck().subList(0, count);
-        List<CardInstance> hand = new ArrayList<>(player.hand());
-        hand.addAll(drawn);
-        var updated = new PlayerState(player.id(), player.deck().subList(count, player.deck().size()), hand,
-                player.prizes(), player.discard(), player.active(), player.bench());
-
         List<PendingChoice> pending = state.pending().subList(1, state.pending().size());
-        List<GameEvent> events = new ArrayList<>();
-        emitChoice(events, state.nextEventSeq(), EventType.CHOICE_RESOLVED, choice);
-        emitDraw(events, state.nextEventSeq(), by, drawn);
+        var draft = new Draft(state);
+        draft.pending(pending);
+        draft.emit(Optional.of(by), EventType.CHOICE_RESOLVED, Visibility.PUBLIC, Map.of("kind", choice.kind()));
+        draft.draw(by, Integer.parseInt(command.selection().get(0)));
         if (!pending.isEmpty()) {
-            emitChoice(events, state.nextEventSeq(), EventType.CHOICE_REQUESTED, pending.get(0));
+            draft.emit(pending.get(0).chooser(), EventType.CHOICE_REQUESTED, Map.of("kind", pending.get(0).kind()));
         }
-
-        var next = new GameState(state.matchId(), state.version() + 1, state.status(), state.rng(),
-                isFirst ? updated : state.first(), isFirst ? state.second() : updated, state.turn(),
-                state.stadium(), pending, state.setup(), state.suddenDeathRound(), state.result(),
-                state.nextEventSeq() + events.size());
-        return new Accepted(next, events);
+        return draft.accept();
     }
 
     private static Result concede(GameState state, PlayerId by) {

@@ -10,6 +10,8 @@ import com.pokeduelist.engine.model.InstanceId;
 import com.pokeduelist.engine.model.MatchStatus;
 import com.pokeduelist.engine.model.PlayerId;
 import com.pokeduelist.engine.model.PlayerState;
+import com.pokeduelist.engine.model.TurnPhase;
+import com.pokeduelist.engine.model.TurnState;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -55,6 +57,36 @@ public final class RuleValidator {
             }
         }
         return Optional.empty();
+    }
+
+    /** Checks a command of the main phase: {@code PlaceBasic}, {@code AttachEnergy}, {@code Attack}, {@code EndTurn}. */
+    public Optional<Rejected> check(GameState state, PlayerId by, Command command) {
+        return switch (command) {
+            case Command.EndTurn end -> checkTurn(state, by, end.expectedVersion());
+            default -> rejected(RejectionCode.NOT_IMPLEMENTED);
+        };
+    }
+
+    /** It is {@code by}'s turn, in the main phase, and nothing is waiting for an answer. */
+    public boolean isMainPhaseOf(GameState state, PlayerId by) {
+        return checkTurn(state, by, state.version()).isEmpty();
+    }
+
+    private static Optional<Rejected> checkTurn(GameState state, PlayerId by, long expectedVersion) {
+        if (expectedVersion != state.version()) {
+            return rejected(RejectionCode.STALE_VERSION);
+        }
+        if (!state.pending().isEmpty()) {
+            return rejected(RejectionCode.CHOICE_PENDING);
+        }
+        if (state.status() != MatchStatus.ACTIVE) {
+            return rejected(RejectionCode.WRONG_PHASE);
+        }
+        TurnState turn = state.turn().orElseThrow();
+        if (!turn.current().equals(by)) {
+            return rejected(RejectionCode.NOT_YOUR_TURN);
+        }
+        return turn.phase() == TurnPhase.MAIN ? Optional.empty() : rejected(RejectionCode.WRONG_PHASE);
     }
 
     private static Optional<Rejected> rejected(RejectionCode code) {
