@@ -3,7 +3,10 @@ package com.pokeduelist.app.catalog.internal;
 import java.util.List;
 import tools.jackson.databind.JsonNode;
 
-/** Where the raw data of a set comes from. */
+/**
+ * Where the raw data of a set comes from. Strategy pattern: the importer tries the API source first and switches to the
+ * fallback source when it keeps failing, without knowing how either one reads the data.
+ */
 interface CardSource {
 
     String name();

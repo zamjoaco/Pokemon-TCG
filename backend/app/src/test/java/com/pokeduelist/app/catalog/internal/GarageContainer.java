@@ -37,7 +37,7 @@ final class GarageContainer extends GenericContainer<GarageContainer> {
     }
 
     String endpoint() {
-        return "http://127.0.0.1:" + getMappedPort(S3_PORT);
+        return "http://" + getHost() + ":" + getMappedPort(S3_PORT);
     }
 
     void allowKeyToCreateBuckets() {

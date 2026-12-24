@@ -1,6 +1,7 @@
 import os
 import re
 import subprocess
+import sys
 
 
 GARAGE = ["/garage", "--config", "/etc/garage.toml"]
@@ -8,13 +9,11 @@ ENV = os.environ.copy()
 
 
 def run(*args, check=True):
-    return subprocess.run(
-        [*GARAGE, *args],
-        check=check,
-        capture_output=True,
-        text=True,
-        env=ENV,
-    )
+    result = subprocess.run([*GARAGE, *args], capture_output=True, text=True, env=ENV)
+    if check and result.returncode != 0:
+        # Name only the subcommand: the arguments can hold the secret key.
+        sys.exit(f"garage {' '.join(args[:2])} failed: {result.stderr.strip()}")
+    return result
 
 
 status = run("status").stdout
@@ -27,7 +26,7 @@ if node_id not in layout:
     layout = run("layout", "show").stdout
     layout_version = int(next(re.search(r"version: (\d+)", line).group(1) for line in layout.splitlines() if "current cluster layout version" in line.lower()))
 
-if layout_version == 0 or "STAGED CLUSTER LAYOUT" in layout:
+if layout_version == 0 or "STAGED ROLE CHANGES" in layout:
     run("layout", "apply", "--version", str(layout_version + 1))
 
 key_id = os.environ["GARAGE_ACCESS_KEY_ID"]

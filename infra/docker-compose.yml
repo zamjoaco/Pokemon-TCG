@@ -71,6 +71,8 @@ services:
       GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?set GARAGE_SECRET_ACCESS_KEY in .env}
     volumes:
       - ./garage/garage.toml:/etc/garage.toml:ro
+      # Mounted, not copied into the image, so a changed script runs without a rebuild.
+      - ./garage:/opt/garage-init:ro
       - garage-meta:/var/lib/garage/meta
 
 volumes:
