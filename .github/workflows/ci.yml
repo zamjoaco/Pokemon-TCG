@@ -31,6 +31,7 @@ jobs:
       engine: ${{ steps.filter.outputs.engine }}
       app: ${{ steps.filter.outputs.app }}
       gateway: ${{ steps.filter.outputs.gateway }}
+      frontend: ${{ steps.filter.outputs.frontend }}
       build: ${{ steps.filter.outputs.build }}
       full: ${{ steps.mode.outputs.full }}
     steps:
@@ -46,6 +47,8 @@ jobs:
               - 'backend/app/**'
             gateway:
               - 'backend/gateway/**'
+            frontend:
+              - 'frontend/**'
             build:
               - 'pom.xml'
               - 'mvnw'
@@ -112,12 +115,35 @@ jobs:
           cache: maven
       - run: ./mvnw -B verify
 
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
   CI:
     if: always()
     needs:
       - changes
       - modules
       - full-build
+      - frontend
     runs-on: ubuntu-latest
     steps:
       - name: Check required jobs
@@ -125,8 +151,9 @@ jobs:
           CHANGES_RESULT: ${{ needs.changes.result }}
           MODULES_RESULT: ${{ needs.modules.result }}
           FULL_BUILD_RESULT: ${{ needs.full-build.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
         run: |
-          for result in "$CHANGES_RESULT" "$MODULES_RESULT" "$FULL_BUILD_RESULT"; do
+          for result in "$CHANGES_RESULT" "$MODULES_RESULT" "$FULL_BUILD_RESULT" "$FRONTEND_RESULT"; do
             if [ "$result" = failure ] || [ "$result" = cancelled ]; then
               echo "A required CI job ended with: $result"
               exit 1
