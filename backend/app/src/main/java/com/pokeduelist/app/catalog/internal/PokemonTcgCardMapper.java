@@ -61,7 +61,7 @@ final class PokemonTcgCardMapper {
         return values;
     }
 
-    private static Damage parseDamage(String value) {
+    static Damage parseDamage(String value) {
         if (value == null || value.isBlank()) return null;
         String amount = value;
         Card.DamageModifier modifier = null;
@@ -102,5 +102,5 @@ final class PokemonTcgCardMapper {
         return value.isMissingNode() || value.isNull() ? null : value.asString();
     }
 
-    private record Damage(Integer base, Card.DamageModifier modifier) { }
+    record Damage(Integer base, Card.DamageModifier modifier) { }
 }

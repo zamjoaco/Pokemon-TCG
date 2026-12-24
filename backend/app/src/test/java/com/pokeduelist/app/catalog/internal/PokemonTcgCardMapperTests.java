@@ -5,8 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.Arguments;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -39,18 +43,36 @@ class PokemonTcgCardMapperTests {
                 .containsExactly(null, 20);
         assertThat(pikachu.attacks().get(0).damageModifier()).isNull();
         assertThat(pikachu.attacks().get(1).damageModifier()).isEqualTo(Card.DamageModifier.PLUS);
-        assertThat(allAttacks()).anySatisfy(attack -> {
-            if ("40×".equals(attack.damage())) {
-                assertThat(attack.damageBase()).isEqualTo(40);
-                assertThat(attack.damageModifier()).isEqualTo(Card.DamageModifier.TIMES);
-            }
-        });
-        assertThat(allAttacks()).anySatisfy(attack -> {
-            if ("60".equals(attack.damage())) {
-                assertThat(attack.damageBase()).isEqualTo(60);
-                assertThat(attack.damageModifier()).isNull();
-            }
-        });
+        Card.Attack timesAttack = attackWithDamage("40×");
+        assertThat(timesAttack.damageBase()).isEqualTo(40);
+        assertThat(timesAttack.damageModifier()).isEqualTo(Card.DamageModifier.TIMES);
+        Card.Attack plainAttack = attackWithDamage("60");
+        assertThat(plainAttack.damageBase()).isEqualTo(60);
+        assertThat(plainAttack.damageModifier()).isNull();
+    }
+
+    @ParameterizedTest
+    @MethodSource("damageCases")
+    void parsesDamageForms(String rawDamage, Integer expectedBase, Card.DamageModifier expectedModifier) {
+        PokemonTcgCardMapper.Damage damage = PokemonTcgCardMapper.parseDamage(rawDamage);
+        if (expectedBase == null) {
+            assertThat(damage).isNull();
+        } else {
+            assertThat(damage).isNotNull();
+            assertThat(damage.base()).isEqualTo(expectedBase);
+            assertThat(damage.modifier()).isEqualTo(expectedModifier);
+        }
+    }
+
+    static Stream<Arguments> damageCases() {
+        return Stream.of(
+                Arguments.of("", null, null),
+                Arguments.of(null, null, null),
+                Arguments.of("60", 60, null),
+                Arguments.of("20+", 20, Card.DamageModifier.PLUS),
+                Arguments.of("40×", 40, Card.DamageModifier.TIMES),
+                Arguments.of("30-", 30, Card.DamageModifier.MINUS),
+                Arguments.of("?", null, null));
     }
 
     @Test
@@ -80,5 +102,9 @@ class PokemonTcgCardMapperTests {
 
     private static List<Card.Attack> allAttacks() {
         return fixtures.stream().map(MAPPER::mapCard).flatMap(card -> card.attacks().stream()).toList();
+    }
+
+    private static Card.Attack attackWithDamage(String damage) {
+        return allAttacks().stream().filter(attack -> damage.equals(attack.damage())).findFirst().orElseThrow();
     }
 }
