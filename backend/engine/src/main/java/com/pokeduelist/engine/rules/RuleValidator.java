@@ -3,14 +3,18 @@ package com.pokeduelist.engine.rules;
 import com.pokeduelist.engine.api.Command;
 import com.pokeduelist.engine.api.Rejected;
 import com.pokeduelist.engine.api.RejectionCode;
+import com.pokeduelist.engine.attack.EnergyRequirementStep;
+import com.pokeduelist.engine.card.Attack;
 import com.pokeduelist.engine.card.CardCatalog;
 import com.pokeduelist.engine.card.EnergyCard;
+import com.pokeduelist.engine.card.PokemonCard;
 import com.pokeduelist.engine.model.CardInstance;
 import com.pokeduelist.engine.model.GameState;
 import com.pokeduelist.engine.model.InstanceId;
 import com.pokeduelist.engine.model.MatchStatus;
 import com.pokeduelist.engine.model.PlayerId;
 import com.pokeduelist.engine.model.PlayerState;
+import com.pokeduelist.engine.model.PokemonInPlay;
 import com.pokeduelist.engine.model.TurnPhase;
 import com.pokeduelist.engine.model.TurnState;
 import java.util.ArrayList;
@@ -28,8 +32,11 @@ public final class RuleValidator {
 
     private final CardCatalog catalog;
 
+    private final EnergyRequirementStep energyRequirement;
+
     public RuleValidator(CardCatalog catalog) {
         this.catalog = Objects.requireNonNull(catalog);
+        this.energyRequirement = new EnergyRequirementStep(catalog);
     }
 
     public Optional<Rejected> checkOpening(GameState state, PlayerId by, Command.ChooseOpening opening) {
@@ -67,6 +74,8 @@ public final class RuleValidator {
                     .or(() -> checkPlaceBasic(player(state, by), place));
             case Command.AttachEnergy attach -> checkTurn(state, by, attach.expectedVersion())
                     .or(() -> checkAttachEnergy(state, player(state, by), attach));
+            case Command.Attack attack -> checkTurn(state, by, attack.expectedVersion())
+                    .or(() -> checkAttack(state, player(state, by), attack));
             case Command.EndTurn end -> checkTurn(state, by, end.expectedVersion());
             default -> rejected(RejectionCode.NOT_IMPLEMENTED);
         };
@@ -96,6 +105,21 @@ public final class RuleValidator {
         }
         boolean attached = state.turn().orElseThrow().flags().energyAttached();
         return attached ? rejected(RejectionCode.ENERGY_ALREADY_ATTACHED) : Optional.empty();
+    }
+
+    private Optional<Rejected> checkAttack(GameState state, PlayerState player, Command.Attack command) {
+        if (state.turn().orElseThrow().number() == 1) {
+            return rejected(RejectionCode.ATTACK_ON_FIRST_TURN);
+        }
+        Optional<PokemonInPlay> active = player.active();
+        List<Attack> attacks = active
+                .map(pokemon -> ((PokemonCard) catalog.card(pokemon.card().cardId())).attacks())
+                .orElse(List.of());
+        int index = command.attackIndex();
+        if (index < 0 || index >= attacks.size()) {
+            return rejected(RejectionCode.UNKNOWN_ATTACK);
+        }
+        return energyRequirement.check(active.orElseThrow(), attacks.get(index));
     }
 
     private static PlayerState player(GameState state, PlayerId id) {

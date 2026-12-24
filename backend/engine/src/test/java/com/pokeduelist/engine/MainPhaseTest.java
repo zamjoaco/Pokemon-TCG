@@ -118,6 +118,9 @@ class MainPhaseTest {
                 new Command.PlaceBasic(10, state.first().hand().get(1).instanceId()),
                 new Command.AttachEnergy(10, energy, state.first().active().orElseThrow().id()),
                 new Command.AttachEnergy(10, energy, state.first().bench().get(0).id()),
+                new Command.Attack(10, 0),
+                new Command.Attack(10, 1),
+                new Command.Attack(10, 2),
                 new Command.EndTurn(10),
                 new Command.Concede()), offered);
         assertEquals(List.of(new ActionOption(new Command.Concede())), engine.legalActions(state, GARY));

@@ -8,8 +8,10 @@ import com.pokeduelist.engine.api.PlayerSetup;
 import com.pokeduelist.engine.api.Rejected;
 import com.pokeduelist.engine.api.RejectionCode;
 import com.pokeduelist.engine.api.Result;
+import com.pokeduelist.engine.attack.AttackPipeline;
 import com.pokeduelist.engine.card.CardCatalog;
 import com.pokeduelist.engine.card.EnergyCard;
+import com.pokeduelist.engine.card.PokemonCard;
 import com.pokeduelist.engine.choice.ChoiceId;
 import com.pokeduelist.engine.choice.ChoiceKind;
 import com.pokeduelist.engine.choice.PendingChoice;
@@ -51,10 +53,12 @@ public final class DefaultGameEngine implements GameEngine {
     private final RuleValidator rules;
     private final TurnManager turns = new TurnManager();
     private final TurnActions actions = new TurnActions();
+    private final AttackPipeline attacks;
 
     public DefaultGameEngine(CardCatalog catalog) {
         this.catalog = Objects.requireNonNull(catalog);
         this.rules = new RuleValidator(catalog);
+        this.attacks = new AttackPipeline(catalog);
     }
 
     @Override
@@ -112,7 +116,7 @@ public final class DefaultGameEngine implements GameEngine {
             case Command.ChooseOpening opening -> chooseOpening(state, by, opening);
             case Command.PlaceBasic place -> play(state, by, place);
             case Command.AttachEnergy attach -> play(state, by, attach);
-            case Command.Attack attack -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.Attack attack -> play(state, by, attack);
             case Command.EndTurn end -> play(state, by, end);
         };
     }
@@ -147,6 +151,13 @@ public final class DefaultGameEngine implements GameEngine {
         switch (command) {
             case Command.PlaceBasic place -> actions.placeBasic(draft, by, place);
             case Command.AttachEnergy attach -> actions.attachEnergy(draft, by, attach);
+            case Command.Attack attack -> {
+                Optional<Rejected> stopped = attacks.resolve(draft, by, attack);
+                if (stopped.isPresent()) {
+                    return stopped.get();
+                }
+                turns.endTurn(draft);
+            }
             case Command.EndTurn end -> turns.endTurn(draft);
             default -> throw new IllegalStateException("not a main phase command: " + command);
         }
@@ -169,6 +180,12 @@ public final class DefaultGameEngine implements GameEngine {
                         new Command.AttachEnergy(version, card.instanceId(), target.id())));
             }
         }
+        player.active().ifPresent(active -> {
+            var card = (PokemonCard) catalog.card(active.card().cardId());
+            for (int i = 0; i < card.attacks().size(); i++) {
+                candidates.add(new Command.Attack(version, i));
+            }
+        });
         candidates.add(new Command.EndTurn(version));
         return candidates;
     }

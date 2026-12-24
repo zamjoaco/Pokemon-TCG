@@ -15,7 +15,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 |---|---|---|---|---|
 | RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | Hecho en engine (mulligan y robos extra en `MulliganTest`; colocación, Premios y moneda en `OpeningTest`, HU-05-01); falta `game` |
 | RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | En curso (robo, primer turno sin robar, `EndTurn` y derrota por mazo vacío en `TurnTest`, HU-05-02; Básicos a la Banca y 1 Energía por turno en `MainPhaseTest`, HU-05-03a) |
-| RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | Pendiente |
+| RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | En curso (cadena de pasos con energía y daño, debilidad y resistencia en `AttackTest`, HU-05-06a; faltan los pasos de efectos) |
 | RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
 | RF-01e | Condiciones especiales, incompatibilidades y orden entre turnos | engine (StatusEffectManager) | Unit >90% | Pendiente (la parálisis sigue la regla oficial: [decisión 1](engine-design.md#13-decisiones-para-el-po)) |
 | RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | Pendiente |

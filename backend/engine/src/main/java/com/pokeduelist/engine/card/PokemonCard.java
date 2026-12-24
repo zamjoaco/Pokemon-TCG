@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * @param basic a Basic Pokemon, EX included
  * @param ex gives two prizes when knocked out (RF-01d)
- * @param types the first one is checked against the defender's weakness and resistance
+ * @param types checked against the defender's weaknesses and resistances when it attacks
  * @param weaknesses types that deal double damage to this Pokemon
  * @param resistances types that deal 20 less damage to this Pokemon
  */

@@ -33,6 +33,15 @@ public record PokemonInPlay(
         return stack.get(0).instanceId();
     }
 
+    /** The card on top of the stack, whose definition applies. */
+    public CardInstance card() {
+        return stack.get(stack.size() - 1);
+    }
+
+    public PokemonInPlay withDamage(int counters) {
+        return new PokemonInPlay(stack, counters, energy, tool, conditions, enteredPlayOnTurn, lastEvolvedOnTurn);
+    }
+
     public PokemonInPlay withEnergy(CardInstance card) {
         List<CardInstance> attached = new ArrayList<>(energy);
         attached.add(card);
