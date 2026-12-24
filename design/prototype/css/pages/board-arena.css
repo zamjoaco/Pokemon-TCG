@@ -2,9 +2,6 @@
    Scene landmarks (1310x714): wall 95 to 153, big circle 187 to 1119, halfway line 340, center circle at x 655,
    stone platforms near x 130 (yours) and x 1187 (theirs). */
 
-/* While the art loads (1 MB), its first frame is already there */
-.bd-viewport { background-image: var(--arena), url("../../img/arena-still.webp"); }
-
 /* The controls use the room around the scene: up and out to the window edges, with a limit so they never drift away */
 .bd-stage, .bd-overlay { --rise: min(var(--edge, 0px), 110px); --out: min(var(--side, 0px), 200px); }
 

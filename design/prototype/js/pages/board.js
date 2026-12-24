@@ -51,6 +51,10 @@
   overlay.setAttribute('aria-hidden', 'true'); // #live already announces each event
   var notices = overlay.appendChild(el('div', 'bd-notices'));
   stage.parentNode.appendChild(overlay);
+  var arena = document.createElement('video');
+  arena.className = 'bd-backdrop';
+  arena.muted = arena.loop = arena.playsInline = true;
+  stage.parentNode.prepend(arena);
   var lastKey = null; // card that opened the menu, to give focus back to it
   var shownHp = new Map(); // bar width last drawn for each Pokemon, so it can animate from there
   // { label, valid: [mon|'bench'|'stadium'], apply(target) }, or { label, valid: [], hand: [card], apply(card) } to pick from the hand
@@ -256,6 +260,13 @@
    * changes when it arrives. With reduced motion there is no travel, but the pauses stay. */
   function wait(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
   function moves() { return PD.settings().animations && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  // Downloaded only if it is going to be seen.
+  function playArena() {
+    if (!moves()) { arena.pause(); return; }
+    if (!arena.src) arena.src = 'media/arena-loop.mp4';
+    arena.play().catch(function () { /* autoplay blocked: the still stays */ });
+  }
 
   async function run(steps) {
     busy = true;
@@ -844,7 +855,7 @@
   /* ---------- Settings ---------- */
   function openSettings() {
     var body = el('div', 'pd-stack');
-    PD.settingsFields(body, function (next) { stage.parentNode.classList.toggle('no-motion', !next.animations); });
+    PD.settingsFields(body, function (next) { stage.parentNode.classList.toggle('no-motion', !next.animations); playArena(); });
     var actions = [{ label: 'Back to the duel', variant: 'primary' }];
     if (!game.over) actions.unshift({ label: 'Surrender', variant: 'danger', onClick: function (close) {
       close();
@@ -1112,6 +1123,8 @@
 
   fit();
   stage.parentNode.classList.toggle('no-motion', !PD.settings().animations);
+  playArena();
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', playArena);
   render();
   splash();
 })(window.PD = window.PD || {});

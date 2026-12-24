@@ -1,10 +1,11 @@
 /* Match board: a fixed 1310x714 battle scene scaled to the window. */
 .bd-body { overflow: hidden; }
 /* The arena is placed by fit(), so its halfway line always matches the scene. */
-.bd-viewport { --arena: url("../../img/arena.svg"); position: fixed; inset: 0; background: var(--ground) var(--arena) var(--arena-x) var(--arena-y) / var(--arena-w) auto no-repeat; }
-/* A background SVG ignores reduced motion, so it is swapped for a still */
-.bd-viewport.no-motion { --arena: url("../../img/arena-still.webp"); }
-@media (prefers-reduced-motion: reduce) { .bd-viewport { --arena: url("../../img/arena-still.webp"); } }
+.bd-viewport { position: fixed; inset: 0; background: var(--ground) url("../../img/arena-still.webp") var(--arena-x) var(--arena-y) / var(--arena-w) auto no-repeat; }
+/* The arena moves in a video over its still. With reduced motion only the still is left. */
+.bd-viewport video { position: absolute; left: var(--arena-x); top: var(--arena-y); width: var(--arena-w); max-width: none; height: auto; }
+.bd-viewport.no-motion video { display: none; }
+@media (prefers-reduced-motion: reduce) { .bd-viewport video { display: none; } }
 .bd-stage, .bd-overlay { position: absolute; left: 50%; top: 50%; width: 1310px; height: 714px; transform: translate(-50%, -50%) scale(var(--scale, 1)); }
 .bd-stage > * { position: absolute; }
 
