@@ -26,7 +26,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-03c | Backend única fuente de verdad | game, frontend | Revisión + E2E | Pendiente |
 | RF-03d | Log completo de eventos | game | Integración | Pendiente |
 | RF-03e | Persistencia automática tras cada acción | game | Integración (reconstrucción) | Pendiente |
-| RF-03f | El motor usa solo el caché local de cartas | catalog, game | Test de arquitectura | Pendiente |
+| RF-03f | El motor usa solo el caché local de cartas | catalog, game | Test de arquitectura | En curso (`game` arma el catálogo del engine desde Mongo a través de la interfaz pública de `catalog` y rechaza las cartas que el engine no puede representar, probado en `CatalogCardsTests`, parte de TT-04-01; faltan la importación y los mazos) |
 | RF-03g | (Opcional) Chat entre jugadores | game | E2E | Pendiente |
 | RF-03h | (Opcional) Ranking / historial por jugador | game | Integración | Pendiente |
 | RF-04a | Set base `xy1` (146 cartas) | catalog | Test de importación | Pendiente |
