@@ -11,11 +11,7 @@ export interface Admission {
 
 /** Server error codes of the `game` module. */
 export type RoomErrorCode =
-  | 'ROOM_NOT_FOUND'
-  | 'ROOM_FULL'
-  | 'INVALID_KEY'
-  | 'MATCH_NOT_STARTED'
-  | 'MALFORMED_MESSAGE';
+  'ROOM_NOT_FOUND' | 'ROOM_FULL' | 'INVALID_KEY' | 'MATCH_NOT_STARTED' | 'MALFORMED_MESSAGE';
 
 /** Body of an `ERROR` answer. */
 export interface ServerError {

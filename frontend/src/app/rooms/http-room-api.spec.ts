@@ -10,7 +10,9 @@ describe('HttpRoomApi', () => {
   const admission = { code: 'K7M2QX', matchId: 'm1', playerId: 'p1', key: 'secret' };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), HttpRoomApi] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), HttpRoomApi],
+    });
     api = TestBed.inject(HttpRoomApi);
     http = TestBed.inject(HttpTestingController);
   });
@@ -39,14 +41,20 @@ describe('HttpRoomApi', () => {
   });
   it('maps MATCH_NOT_STARTED to WAITING', async () => {
     const result = firstValueFrom(api.matchState('m1', 'secret'));
-    http.expectOne('/api/matches/m1').flush({ type: 'ERROR', code: 'MATCH_NOT_STARTED' }, { status: 409, statusText: 'Conflict' });
+    http
+      .expectOne('/api/matches/m1')
+      .flush({ type: 'ERROR', code: 'MATCH_NOT_STARTED' }, { status: 409, statusText: 'Conflict' });
     expect(await result).toBe('WAITING');
   });
   it.each([
-    ['INVALID_KEY', 401], ['ROOM_NOT_FOUND', 404], ['ROOM_FULL', 409],
+    ['INVALID_KEY', 401],
+    ['ROOM_NOT_FOUND', 404],
+    ['ROOM_FULL', 409],
   ] as const)('maps %s', async (code, status) => {
     const result = firstValueFrom(api.joinRoom('K7M2QX'));
-    http.expectOne('/api/rooms/K7M2QX/join').flush({ type: 'ERROR', code }, { status, statusText: 'Error' });
+    http
+      .expectOne('/api/rooms/K7M2QX/join')
+      .flush({ type: 'ERROR', code }, { status, statusText: 'Error' });
     await expect(result).rejects.toMatchObject({ failure: code, status });
   });
   it('maps a bodyless server failure to UNEXPECTED', async () => {

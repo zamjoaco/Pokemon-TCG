@@ -1,4 +1,4 @@
-# PokÈDuelist frontend
+# Pok√©Duelist frontend
 
 Angular app. Requires the Node version in `.nvmrc` (26).
 

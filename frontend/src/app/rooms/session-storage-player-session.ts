@@ -4,7 +4,9 @@ import { PlayerSession } from './player-session';
 
 @Injectable()
 export class SessionStoragePlayerSession extends PlayerSession {
-  private key(matchId: string): string { return `pd.admission.${matchId}`; }
+  private key(matchId: string): string {
+    return `pd.admission.${matchId}`;
+  }
 
   override save(admission: Admission): void {
     sessionStorage.setItem(this.key(admission.matchId), JSON.stringify(admission));
@@ -17,8 +19,12 @@ export class SessionStoragePlayerSession extends PlayerSession {
       const value: unknown = JSON.parse(raw);
       if (typeof value !== 'object' || value === null) return null;
       const candidate = value as Partial<Admission>;
-      return typeof candidate.code === 'string' && typeof candidate.matchId === 'string' &&
-        typeof candidate.playerId === 'string' && typeof candidate.key === 'string' ? candidate as Admission : null;
+      return typeof candidate.code === 'string' &&
+        typeof candidate.matchId === 'string' &&
+        typeof candidate.playerId === 'string' &&
+        typeof candidate.key === 'string'
+        ? (candidate as Admission)
+        : null;
     } catch {
       return null;
     }
