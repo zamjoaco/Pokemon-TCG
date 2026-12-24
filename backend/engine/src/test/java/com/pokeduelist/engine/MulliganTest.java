@@ -37,11 +37,11 @@ import org.junit.jupiter.api.Test;
 class MulliganTest {
 
     /** One Basic per deck: both players take several mulligans. */
-    private static final CardCatalog ONE_BASIC_EACH = card -> card.value().endsWith("-1");
+    private static final CardCatalog ONE_BASIC_EACH = TestCards.basicsWhere(card -> card.value().endsWith("-1"));
 
     /** Every card of Gary is a Basic and Ash has one: only Ash takes mulligans. */
     private static final CardCatalog ONLY_ASH_MULLIGANS =
-            card -> card.value().startsWith("g-") || card.value().equals("a-1");
+            TestCards.basicsWhere(card -> card.value().startsWith("g-") || card.value().equals("a-1"));
 
     /** With {@link #ONE_BASIC_EACH}, both players take more than one mulligan. */
     private static final long BOTH_SEED = 1;
@@ -100,7 +100,8 @@ class MulliganTest {
 
     @Test
     void onlyTheFirstPlayerDrawsWhenOnlyTheSecondOneMulligans() {
-        CardCatalog onlyGaryMulligans = card -> card.value().startsWith("a-") || card.value().equals("g-1");
+        CardCatalog onlyGaryMulligans =
+                TestCards.basicsWhere(card -> card.value().startsWith("a-") || card.value().equals("g-1"));
         var engine = new DefaultGameEngine(onlyGaryMulligans);
         GameState state = start(onlyGaryMulligans, BOTH_SEED).state();
         int mulligans = state.setup().secondMulligans();
@@ -117,8 +118,8 @@ class MulliganTest {
 
     @Test
     void aDeckWithoutBasicsIsInvalidInput() {
-        var engine = new DefaultGameEngine(card -> card.value().startsWith("a-"));
-        var other = new DefaultGameEngine(card -> card.value().startsWith("g-"));
+        var engine = new DefaultGameEngine(TestCards.basicsWhere(card -> card.value().startsWith("a-")));
+        var other = new DefaultGameEngine(TestCards.basicsWhere(card -> card.value().startsWith("g-")));
 
         assertThrows(IllegalArgumentException.class, () -> engine.start(TestMatches.setup(1)));
         assertThrows(IllegalArgumentException.class, () -> other.start(TestMatches.setup(1)));

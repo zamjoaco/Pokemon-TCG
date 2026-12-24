@@ -4,6 +4,7 @@ import com.pokeduelist.engine.api.Command;
 import com.pokeduelist.engine.api.Rejected;
 import com.pokeduelist.engine.api.RejectionCode;
 import com.pokeduelist.engine.card.CardCatalog;
+import com.pokeduelist.engine.card.EnergyCard;
 import com.pokeduelist.engine.model.CardInstance;
 import com.pokeduelist.engine.model.GameState;
 import com.pokeduelist.engine.model.InstanceId;
@@ -35,7 +36,7 @@ public final class RuleValidator {
         if (!state.pending().isEmpty()) {
             return rejected(RejectionCode.CHOICE_PENDING);
         }
-        PlayerState player = state.first().id().equals(by) ? state.first() : state.second();
+        PlayerState player = player(state, by);
         if (state.status() != MatchStatus.SETUP || player.active().isPresent()) {
             return rejected(RejectionCode.OPENING_ALREADY_CHOSEN);
         }
@@ -62,9 +63,43 @@ public final class RuleValidator {
     /** Checks a command of the main phase: {@code PlaceBasic}, {@code AttachEnergy}, {@code Attack}, {@code EndTurn}. */
     public Optional<Rejected> check(GameState state, PlayerId by, Command command) {
         return switch (command) {
+            case Command.PlaceBasic place -> checkTurn(state, by, place.expectedVersion())
+                    .or(() -> checkPlaceBasic(player(state, by), place));
+            case Command.AttachEnergy attach -> checkTurn(state, by, attach.expectedVersion())
+                    .or(() -> checkAttachEnergy(state, player(state, by), attach));
             case Command.EndTurn end -> checkTurn(state, by, end.expectedVersion());
             default -> rejected(RejectionCode.NOT_IMPLEMENTED);
         };
+    }
+
+    private Optional<Rejected> checkPlaceBasic(PlayerState player, Command.PlaceBasic command) {
+        Optional<CardInstance> card = player.cardInHand(command.card());
+        if (card.isEmpty()) {
+            return rejected(RejectionCode.CARD_NOT_IN_HAND);
+        }
+        if (!catalog.isBasicPokemon(card.get().cardId())) {
+            return rejected(RejectionCode.NOT_A_BASIC);
+        }
+        return player.bench().size() < PlayerState.MAX_BENCH ? Optional.empty() : rejected(RejectionCode.BENCH_FULL);
+    }
+
+    private Optional<Rejected> checkAttachEnergy(GameState state, PlayerState player, Command.AttachEnergy command) {
+        Optional<CardInstance> card = player.cardInHand(command.card());
+        if (card.isEmpty()) {
+            return rejected(RejectionCode.CARD_NOT_IN_HAND);
+        }
+        if (!(catalog.card(card.get().cardId()) instanceof EnergyCard)) {
+            return rejected(RejectionCode.NOT_AN_ENERGY);
+        }
+        if (player.inPlay().stream().noneMatch(pokemon -> pokemon.id().equals(command.target()))) {
+            return rejected(RejectionCode.INVALID_TARGET);
+        }
+        boolean attached = state.turn().orElseThrow().flags().energyAttached();
+        return attached ? rejected(RejectionCode.ENERGY_ALREADY_ATTACHED) : Optional.empty();
+    }
+
+    private static PlayerState player(GameState state, PlayerId id) {
+        return state.first().id().equals(id) ? state.first() : state.second();
     }
 
     /** It is {@code by}'s turn, in the main phase, and nothing is waiting for an answer. */

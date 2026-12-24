@@ -95,7 +95,8 @@ class OpeningTest {
     @Test
     void rejectsANonBasic() {
         // Only one card of Ash's opening hand with this seed is a Basic.
-        CardCatalog oneBasic = card -> card.value().startsWith("g-") || card.value().equals("a-60");
+        CardCatalog oneBasic =
+                TestCards.basicsWhere(card -> card.value().startsWith("g-") || card.value().equals("a-60"));
         var strict = new DefaultGameEngine(oneBasic);
         GameState state = ((Accepted) strict.start(TestMatches.setup(42))).state();
         if (!state.pending().isEmpty()) {
@@ -109,7 +110,8 @@ class OpeningTest {
 
     @Test
     void cannotPlaceWhileAChoiceIsOpen() {
-        CardCatalog onlyAshMulligans = card -> card.value().startsWith("g-") || card.value().equals("a-1");
+        CardCatalog onlyAshMulligans =
+                TestCards.basicsWhere(card -> card.value().startsWith("g-") || card.value().equals("a-1"));
         var strict = new DefaultGameEngine(onlyAshMulligans);
         GameState state = ((Accepted) strict.start(TestMatches.setup(42))).state();
 

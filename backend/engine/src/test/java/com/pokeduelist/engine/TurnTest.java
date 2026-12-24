@@ -65,8 +65,8 @@ class TurnTest {
 
     @Test
     void onlyTheCurrentPlayerIsOfferedTurnActions() {
-        assertEquals(new Command.EndTurn(turnOne.version()),
-                engine.legalActions(turnOne, starter).get(0).command());
+        List<ActionOption> offered = engine.legalActions(turnOne, starter);
+        assertEquals(new Command.EndTurn(turnOne.version()), offered.get(offered.size() - 2).command());
         assertEquals(List.of(new ActionOption(new Command.Concede())), engine.legalActions(turnOne, other));
     }
 

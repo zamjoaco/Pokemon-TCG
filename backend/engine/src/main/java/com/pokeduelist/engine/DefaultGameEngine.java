@@ -9,6 +9,7 @@ import com.pokeduelist.engine.api.Rejected;
 import com.pokeduelist.engine.api.RejectionCode;
 import com.pokeduelist.engine.api.Result;
 import com.pokeduelist.engine.card.CardCatalog;
+import com.pokeduelist.engine.card.EnergyCard;
 import com.pokeduelist.engine.choice.ChoiceId;
 import com.pokeduelist.engine.choice.ChoiceKind;
 import com.pokeduelist.engine.choice.PendingChoice;
@@ -30,6 +31,7 @@ import com.pokeduelist.engine.random.RandomSource;
 import com.pokeduelist.engine.random.RngState;
 import com.pokeduelist.engine.rules.Draft;
 import com.pokeduelist.engine.rules.RuleValidator;
+import com.pokeduelist.engine.rules.TurnActions;
 import com.pokeduelist.engine.rules.TurnManager;
 import com.pokeduelist.engine.view.ActionOption;
 import com.pokeduelist.engine.view.PlayerView;
@@ -48,6 +50,7 @@ public final class DefaultGameEngine implements GameEngine {
     private final CardCatalog catalog;
     private final RuleValidator rules;
     private final TurnManager turns = new TurnManager();
+    private final TurnActions actions = new TurnActions();
 
     public DefaultGameEngine(CardCatalog catalog) {
         this.catalog = Objects.requireNonNull(catalog);
@@ -107,10 +110,10 @@ public final class DefaultGameEngine implements GameEngine {
             case Command.ResolveChoice resolve -> resolveChoice(state, by, resolve);
             case Command.Concede concede -> concede(state, by);
             case Command.ChooseOpening opening -> chooseOpening(state, by, opening);
-            case Command.PlaceBasic place -> rejected(RejectionCode.NOT_IMPLEMENTED);
-            case Command.AttachEnergy attach -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.PlaceBasic place -> play(state, by, place);
+            case Command.AttachEnergy attach -> play(state, by, attach);
             case Command.Attack attack -> rejected(RejectionCode.NOT_IMPLEMENTED);
-            case Command.EndTurn end -> endTurn(state, by, end);
+            case Command.EndTurn end -> play(state, by, end);
         };
     }
 
@@ -119,12 +122,12 @@ public final class DefaultGameEngine implements GameEngine {
         if (state.status() == MatchStatus.FINISHED || !isPlayer(state, player)) {
             return List.of();
         }
-        List<ActionOption> actions = new ArrayList<>();
+        List<ActionOption> options = new ArrayList<>();
         if (rules.isMainPhaseOf(state, player)) {
-            actions.add(option(state, player, new Command.EndTurn(state.version())));
+            candidates(state, player).forEach(command -> options.add(option(state, player, command)));
         }
-        actions.add(new ActionOption(new Command.Concede()));
-        return List.copyOf(actions);
+        options.add(new ActionOption(new Command.Concede()));
+        return List.copyOf(options);
     }
 
     /** Offered or blocked with the same answer {@code apply} would give. */
@@ -134,14 +137,40 @@ public final class DefaultGameEngine implements GameEngine {
                 .orElseGet(() -> new ActionOption(command));
     }
 
-    private Result endTurn(GameState state, PlayerId by, Command.EndTurn command) {
+    /** A command of the main phase. */
+    private Result play(GameState state, PlayerId by, Command command) {
         Optional<Rejected> rejection = rules.check(state, by, command);
         if (rejection.isPresent()) {
             return rejection.get();
         }
         var draft = new Draft(state);
-        turns.endTurn(draft);
+        switch (command) {
+            case Command.PlaceBasic place -> actions.placeBasic(draft, by, place);
+            case Command.AttachEnergy attach -> actions.attachEnergy(draft, by, attach);
+            case Command.EndTurn end -> turns.endTurn(draft);
+            default -> throw new IllegalStateException("not a main phase command: " + command);
+        }
         return draft.accept();
+    }
+
+    /** Every command of the main phase the player could try with the cards they have, blocked or not. */
+    private List<Command> candidates(GameState state, PlayerId id) {
+        PlayerState player = state.first().id().equals(id) ? state.first() : state.second();
+        long version = state.version();
+        List<Command> candidates = new ArrayList<>();
+        for (CardInstance card : player.hand()) {
+            if (catalog.isBasicPokemon(card.cardId())) {
+                candidates.add(new Command.PlaceBasic(version, card.instanceId()));
+            }
+        }
+        for (CardInstance card : player.hand()) {
+            if (catalog.card(card.cardId()) instanceof EnergyCard) {
+                player.inPlay().forEach(target -> candidates.add(
+                        new Command.AttachEnergy(version, card.instanceId(), target.id())));
+            }
+        }
+        candidates.add(new Command.EndTurn(version));
+        return candidates;
     }
 
     @Override

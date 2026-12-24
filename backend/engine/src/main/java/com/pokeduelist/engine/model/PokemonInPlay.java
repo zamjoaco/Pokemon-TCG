@@ -1,5 +1,6 @@
 package com.pokeduelist.engine.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,18 @@ public record PokemonInPlay(
         if (damageCounters < 0) {
             throw new IllegalArgumentException("damage counters cannot be negative");
         }
+    }
+
+    /** The bottom card identifies the Pokemon while it stays in play. */
+    public InstanceId id() {
+        return stack.get(0).instanceId();
+    }
+
+    public PokemonInPlay withEnergy(CardInstance card) {
+        List<CardInstance> attached = new ArrayList<>(energy);
+        attached.add(card);
+        return new PokemonInPlay(stack, damageCounters, attached, tool, conditions, enteredPlayOnTurn,
+                lastEvolvedOnTurn);
     }
 
     /** A Pokemon just put into play from one card. */

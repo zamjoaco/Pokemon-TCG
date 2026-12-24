@@ -38,7 +38,7 @@ final class TestMatches {
 
     /** Every card is a Basic Pokemon, so no hand needs a mulligan. */
     static DefaultGameEngine engine() {
-        return new DefaultGameEngine(card -> true);
+        return new DefaultGameEngine(TestCards.basicsWhere(card -> true));
     }
 
     static Accepted started(long seed) {
