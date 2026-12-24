@@ -2,7 +2,13 @@ spring:
   application:
     name: pokeduelist-app
   mongodb:
-    # Defaults match infra/docker-compose.yml and .env.example. Set SPRING_MONGODB_URI to override it whole.
-    uri: ${SPRING_MONGODB_URI:mongodb://${MONGO_USER:pokeduelist}:${MONGO_PASSWORD:change-me}@127.0.0.1:${MONGO_PORT:27017}/pokeduelist?authSource=admin}
+    # Separate properties need no percent-encoding. Defaults match infra/docker-compose.yml and .env.example.
+    # SPRING_MONGODB_URI, when set, replaces host, port and credentials.
+    host: 127.0.0.1
+    port: ${MONGO_PORT:27017}
+    database: pokeduelist
+    username: ${MONGO_USER:pokeduelist}
+    password: ${MONGO_PASSWORD:change-me}
+    authentication-database: admin
 server:
   port: 8081

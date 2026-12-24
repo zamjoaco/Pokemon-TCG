@@ -17,13 +17,13 @@ cp .env.example .env
 
 `MONGO_USER` and `MONGO_PASSWORD` are applied only when the data volume is first created. Changing them later in `.env` requires either `docker compose -f infra/docker-compose.yml down -v` (this deletes local data) or updating the values inside MongoDB.
 
-The app builds its MongoDB URI from `MONGO_USER`, `MONGO_PASSWORD` and `MONGO_PORT` when they are exported, with the `.env.example` values as defaults. To set it whole instead:
+The app connects with `MONGO_USER`, `MONGO_PASSWORD` and `MONGO_PORT` when they are exported, with the `.env.example` values as defaults. These are passed as separate settings, so they need no encoding. To set a full connection string instead:
 
 ```text
 SPRING_MONGODB_URI=mongodb://<MONGO_USER>:<MONGO_PASSWORD>@127.0.0.1:<MONGO_PORT>/pokeduelist?authSource=admin
 ```
 
-A user name or password with reserved characters (such as `@`, `:`, `/` or `%`) must be percent-encoded in the URI: `p@ss:word` becomes `p%40ss%3Aword`.
+In that string, a user name or password with reserved characters (such as `@`, `:`, `/` or `%`) must be percent-encoded: `p@ss:word` becomes `p%40ss%3Aword`.
 
 ## Usage
 

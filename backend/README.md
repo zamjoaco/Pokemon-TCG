@@ -16,7 +16,7 @@ The wrapper checksum is for the Maven `.zip`. If `unzip` is missing, the wrapper
 
 Running the app outside tests requires PostgreSQL, available through the Docker Compose setup in `infra/` (PR #91). Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`; for example, `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/<db>`.
 
-MongoDB is used for the card catalog. The app connects to the local Compose service with `MONGO_USER`, `MONGO_PASSWORD` and `MONGO_PORT` (defaults: the `.env.example` values), or with `SPRING_MONGODB_URI` set to `mongodb://<MONGO_USER>:<MONGO_PASSWORD>@127.0.0.1:<MONGO_PORT>/pokeduelist?authSource=admin`. A user name or password with reserved characters (such as `@`, `:`, `/` or `%`) must be percent-encoded in the URI: `p@ss:word` becomes `p%40ss%3Aword`.
+MongoDB is used for the card catalog. The app connects to the local Compose service with `MONGO_USER`, `MONGO_PASSWORD` and `MONGO_PORT` (defaults: the `.env.example` values), (passed as separate settings, so no encoding is needed), or with `SPRING_MONGODB_URI` set to `mongodb://<MONGO_USER>:<MONGO_PASSWORD>@127.0.0.1:<MONGO_PORT>/pokeduelist?authSource=admin`. In that string, a user name or password with reserved characters (such as `@`, `:`, `/` or `%`) must be percent-encoded: `p@ss:word` becomes `p%40ss%3Aword`.
 
 Run from the repository root:
 
