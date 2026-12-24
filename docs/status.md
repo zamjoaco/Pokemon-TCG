@@ -13,6 +13,7 @@ updated: 2026-12-24
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
+- Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es un álbum paginado sobre la mesa; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 - Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
@@ -32,7 +33,7 @@ updated: 2026-12-24
 ## En revisión
 - HU-05-01, parte 1 (issue #30): mulligan y robos extra del rival. `start` resuelve los mulligans y `ResolveChoice` responde `EXTRA_DRAWS`; el engine recibe un `CardCatalog`. Falta la parte 2 (Activo, Banca, Premios y moneda), que además debe cubrir un mazo con menos de 6 cartas tras robos extra grandes (posible con muy pocos Básicos) y devolver `CHOICE_PENDING` en `ChooseOpening`.
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
-- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código) y 019 (CI por rutas).
+- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código), 019 (CI por rutas) y 020 (scroll en la grid de la colección).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 - ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
 
@@ -44,6 +45,7 @@ updated: 2026-12-24
 5. Sprint 3 (ver [plan de sprints](backlog/sprints.md)): HU-05-01 parte 2 (carril A) y TT-03-01 (carril B).
 6. Marcar el check `CI` como obligatorio en `develop` y `main` (lo configura quien administra el repo).
 7. Fijar por SHA las acciones `actions/*` del CI y pasarlas a una versión que no corra sobre Node 20 (deprecado) cuando se sume Dependabot.
+8. Después del Sprint 3, el Sprint 4: MVP con una partida jugable en local, 60 puntos, aprobado por el PO (ver [plan de sprints](backlog/sprints.md)).
 
 ## Preguntas abiertas
 - Nombre y propiedad del dominio/repo de PokéDuelist. Además, "Poké" es parte de una marca registrada: se mantiene el nombre elegido y el README declara que es un proyecto de fans.
@@ -52,7 +54,6 @@ updated: 2026-12-24
 - Verificar términos vigentes del hosting gratuito.
 - Partidas contra bots (EX-14): si dan monedas y si avanzan misiones.
 - Login con Google: sin decidir (issue #93).
-- Filtros de tipo en la vista Binder de la colección: hoy solo oscurecen; se resuelve en otro PR.
 - Política de retención de logs de partida.
 - Detalle de efectos de las 146 cartas de `xy1` (nivel 1/2/3) y cuáles entran en el mazo temático inicial.
 - Estrategia de seguridad adicional: 2FA, recuperación de contraseña, sesiones concurrentes.
