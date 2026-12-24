@@ -17,7 +17,7 @@ flowchart LR
   A --> PG[(PostgreSQL)]
   A --> MG[(MongoDB)]
   A --> RD[(Redis)]
-  A --> MI[(MinIO)]
+  A --> MI[(Garage S3)]
   A -. métricas .-> PR[Prometheus]
   G -. métricas .-> PR
   PR --> GR
@@ -45,7 +45,7 @@ docs/             esta documentación
 |---|---|---|
 | `auth` | Registro, login, emisión de JWT (RS256) y JWKS, sesiones, refresh, 2FA (más adelante) | Redis (sesiones), PG (credenciales) |
 | `users` | Perfil, estado de cuenta, roles y permisos | PG |
-| `catalog` | Importación única desde pokemontcg.io, consulta de cartas | MongoDB, MinIO |
+| `catalog` | Importación única desde pokemontcg.io, consulta de cartas | MongoDB, Garage (S3) |
 | `decks` | Mazos por jugador, validación (Specification), mazos semilla | PG |
 | `game` | Lobby, matchmaking, orquestación de partidas, WebSocket, persistencia de estado. Usa `engine` | PG, Redis |
 | `economy` | Moneda, libro mayor (ledger), recompensas | PG |
@@ -101,7 +101,8 @@ Con constraints (FK, unique, check), índices por consulta real y migraciones ve
 ### Redis
 `session:{userId}:{sid}`, lobby y colas de matchmaking, rate limit, estado caliente de partida, presencia.
 
-### MinIO
+### Garage (almacenamiento S3)
+Servidor S3 compatible ([ADR-021](decisions/021-almacenamiento-de-objetos-garage.md)); la app usa solo la API S3 estándar.
 Bucket `card-images` (grande y pequeña), `avatars`, `packs` y modelos 3D.
 
 ## 6. Persistencia del estado de partida ([ADR-008](decisions/008-persistencia-estado-partida.md))
@@ -109,7 +110,7 @@ Tras cada comando aceptado, en una sola transacción: se agrega la entrada a `ma
 
 ## 7. Flujos principales
 
-**Importación del catálogo (una vez):** arranque con Mongo vacío → job lee `xy1` de pokemontcg.io → guarda JSON crudo y normalizado en Mongo → descarga imágenes a MinIO → marca la importación como completa. Es idempotente y reanudable. Exporta un dump versionado.
+**Importación del catálogo (una vez):** arranque con Mongo vacío → job lee `xy1` de pokemontcg.io → guarda JSON crudo y normalizado en Mongo → descarga imágenes a Garage (S3) → marca la importación como completa. Es idempotente y reanudable. Exporta un dump versionado.
 
 **Login:** `POST /api/auth/login` → `auth` valida credenciales → crea `session:{userId}:{sid}` en Redis → emite access token (~10 min, RS256) + refresh rotativo → el gateway valida la firma contra el JWKS y la sesión en Redis en cada request.
 

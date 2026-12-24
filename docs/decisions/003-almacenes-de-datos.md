@@ -6,6 +6,8 @@ date: 2026-12-21
 
 # ADR-003 — Almacenes de datos
 
+> Reemplazado en parte por [ADR-021](021-almacenamiento-de-objetos-garage.md): el almacenamiento de objetos usa Garage en lugar de MinIO.
+
 ## Contexto
 Los datos tienen formas y patrones de acceso distintos: transaccionales y relacionales (usuarios, economía), documentos grandes y de forma variable (cartas), estado efímero y rápido (sesiones, lobby), y binarios (imágenes).
 

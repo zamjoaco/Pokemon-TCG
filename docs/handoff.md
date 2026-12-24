@@ -15,7 +15,7 @@ Existe un documento base (PDF del TPI de Programación III de la UTN FRC) con re
 
 ## Decisiones ya tomadas
 - Monolito modular + API Gateway + nginx. Java 21 y Spring Boot **4.1.1** (desvío aceptado del "3.x" del PDF).
-- PostgreSQL (verdad), MongoDB (catálogo de cartas), Redis, MinIO (imágenes). Todo en Docker.
+- PostgreSQL (verdad), MongoDB (catálogo de cartas), Redis, Garage, S3 (imágenes, ADR-021). Todo en Docker.
 - El catálogo `xy1` se importa **una sola vez** desde pokemontcg.io y nunca más se llama a esa API.
 - El engine es un módulo Maven de Java puro, sin Spring, determinista (RNG con semilla).
 - Código en inglés; documentación en español; UI en español e inglés (i18n).
