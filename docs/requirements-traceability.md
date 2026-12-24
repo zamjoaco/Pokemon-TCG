@@ -37,7 +37,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-05a | Estado persistido mínimo (tablero, manos, mazos con orden, descartes, Premios, daño, condiciones, flags) | game | Integración | Pendiente |
 | RF-05b | Reconstrucción completa sin pérdida | game | Integración | Pendiente |
 | RF-05c | Log inmutable con turno, jugador, acción y resultado | game | Integración | Pendiente |
-| RF-06a | WebSocket bidireccional | game | Integración | Pendiente |
+| RF-06a | WebSocket bidireccional | game | Integración | En curso (mensajes y destinos STOMP definidos en [match-contract](match-contract.md), TT-07-02; falta implementarlo) |
 | RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | Pendiente |
 | RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
 | RF-06d | Reconexión robusta | game | Integración | Pendiente |

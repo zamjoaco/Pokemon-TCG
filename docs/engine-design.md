@@ -202,7 +202,7 @@ El robo del turno no es un comando: lo hace el engine al entrar en `DRAW`.
 | Límites del turno | `ENERGY_ALREADY_ATTACHED`, `SUPPORTER_ALREADY_PLAYED`, `STADIUM_ALREADY_PLAYED`, `SAME_STADIUM_IN_PLAY`, `RETREAT_ALREADY_USED`, `ABILITY_ALREADY_USED` |
 | Tablero | `BENCH_FULL`, `NO_BENCH_POKEMON`, `TOOL_ALREADY_ATTACHED` |
 | Evolución | `NOT_AN_EVOLUTION_OF`, `EVOLVE_ON_FIRST_TURN`, `EVOLVE_SAME_TURN_IN_PLAY` |
-| Ataque y retirada | `ATTACK_ON_FIRST_TURN`, `INSUFFICIENT_ENERGY` (`details.missing`: tipos y cantidades), `BLOCKED_BY_CONDITION` (`details.condition`), `RETREAT_COST_NOT_PAID` |
+| Ataque y retirada | `ATTACK_ON_FIRST_TURN`, `UNKNOWN_ATTACK`, `INSUFFICIENT_ENERGY` (`details.missing`: tipos y cantidades), `BLOCKED_BY_CONDITION` (`details.condition`), `RETREAT_COST_NOT_PAID` |
 | Efectos y elecciones | `EFFECT_NOT_PLAYABLE` (`details.reason`), `INVALID_SELECTION` |
 
 ## 7. `PendingChoice`
