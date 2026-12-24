@@ -132,7 +132,7 @@ El servidor deriva el jugador de la clave y **rechaza suscripciones fuera de `/u
 
 En `/app/matches/{matchId}/commands` el servidor comprueba que `matchId` sea la partida de la clave; si no, responde un `ERROR` con código `INVALID_KEY` en `/user/queue/errors` y no aplica el comando.
 
-`/ws` pasa por el gateway, igual que `/api`. El gateway todavía no tiene rutas: las agrega el carril B con HU-07-03a.
+`/ws` pasa por el gateway, igual que `/api`. El gateway está fuera del alcance del Sprint 4 (ver [plan de sprints](backlog/sprints.md)): en el MVP los clientes hablan directo con `app`, y `/ws` se tiene que incluir cuando se agreguen las rutas del gateway.
 
 ## 4. Comandos
 
@@ -422,7 +422,6 @@ En `DAMAGE_DEALT`, `base` es el daño de la carta; `weakness` y `resistance` apa
 |---|---|
 | Reglas de los comandos nuevos, `legalActions` y eventos | Carril A: HU-05-01 parte 2, HU-05-02, 03a, 06a, 09, 10a |
 | Sala, claves, `GET /api/matches` | Carril A: HU-07-01a, TT-07-01 |
-| Rutas del gateway para `/api` y `/ws` | Carril B: HU-07-03a |
 | STOMP y serialización de los mensajes | Carril B: HU-07-03a |
 | `GET /api/cards?ids=` y `/api/cards/{id}/image` | Carril B: HU-08-02a |
 
