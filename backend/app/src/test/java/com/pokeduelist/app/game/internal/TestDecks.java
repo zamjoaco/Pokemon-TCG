@@ -1,7 +1,13 @@
 package com.pokeduelist.app.game.internal;
 
 import com.pokeduelist.app.game.DemoDecks;
+import com.pokeduelist.engine.card.Attack;
+import com.pokeduelist.engine.card.Attack;
 import com.pokeduelist.engine.card.CardCatalog;
+import com.pokeduelist.engine.card.EnergyType;
+import com.pokeduelist.engine.card.PokemonCard;
+import com.pokeduelist.engine.card.EnergyType;
+import com.pokeduelist.engine.card.PokemonCard;
 import com.pokeduelist.engine.model.CardId;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -21,7 +27,8 @@ final class TestDecks implements DemoDecks {
 
     @Override
     public CardCatalog catalog() {
-        return card -> true;
+        return id -> new PokemonCard(id.value(), true, false, 60, List.of(EnergyType.GRASS),
+                List.of(new Attack("Tackle", List.of(), 10)), List.of(), List.of());
     }
 
     private static List<CardId> deck(String prefix) {
