@@ -111,12 +111,12 @@ class Matches implements MatchService {
 
     private void publish(Match match, List<GameEvent> events) {
         for (PlayerId player : List.of(match.state.first().id(), match.state.second().id())) {
-            MatchUpdate update = updateFor(match, player, events);
             try {
+                MatchUpdate update = updateFor(match, player, events);
                 publisher.publishEvent(new MatchUpdated(match.state.matchId(), player, update));
             } catch (RuntimeException e) {
-                // The command is already applied: a failed delivery must not look like a failed command,
-                // nor keep the other player from getting theirs. The client recovers with a GET.
+                // The command is already applied: failing to build or deliver an update must not look like a failed
+                // command, nor keep the other player from getting theirs. The client recovers with a GET.
                 LOG.error("Could not deliver an update of match {}", match.state.matchId().value(), e);
             }
         }
