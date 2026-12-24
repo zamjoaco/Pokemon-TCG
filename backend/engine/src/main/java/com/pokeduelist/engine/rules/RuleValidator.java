@@ -77,7 +77,7 @@ public final class RuleValidator {
             case Command.Attack attack -> checkTurn(state, by, attack.expectedVersion())
                     .or(() -> checkAttack(state, player(state, by), attack));
             case Command.EndTurn end -> checkTurn(state, by, end.expectedVersion());
-            default -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            default -> throw new IllegalArgumentException("not a main phase command: " + command);
         };
     }
 

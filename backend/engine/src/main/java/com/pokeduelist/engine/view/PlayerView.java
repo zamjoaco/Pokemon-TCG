@@ -48,7 +48,7 @@ public record PlayerView(
         }
     }
 
-    /** @param faceDownCount Pokemon placed face down during setup; 0 outside setup */
+    /** @param faceDownCount Pokemon placed face down and not revealed yet; 0 once the first turn starts */
     public record Opponent(
             PlayerId id,
             int handCount,

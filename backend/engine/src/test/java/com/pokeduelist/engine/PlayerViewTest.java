@@ -5,6 +5,8 @@ import static com.pokeduelist.engine.TestMatches.GARY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.pokeduelist.engine.api.Accepted;
+import com.pokeduelist.engine.api.Command;
 import com.pokeduelist.engine.model.CardInstance;
 import com.pokeduelist.engine.model.GameState;
 import com.pokeduelist.engine.model.MatchStatus;
@@ -62,7 +64,9 @@ class PlayerViewTest {
         assertEquals(Optional.empty(), engine.view(placed, ASH).opponent().active());
         assertEquals(1, engine.view(placed, ASH).opponent().faceDownCount());
         assertEquals(placed.second().active(), engine.view(placed, GARY).own().active());
-        GameState active = withOpponentActive(setup, MatchStatus.ACTIVE);
+        var conceded = (Accepted) engine.apply(placed, ASH, new Command.Concede());
+        assertEquals(Optional.empty(), engine.view(conceded.state(), ASH).opponent().active());
+        GameState active = TestMatches.active(engine, 42);
         assertEquals(active.second().active(), engine.view(active, ASH).opponent().active());
         assertEquals(0, engine.view(active, ASH).opponent().faceDownCount());
     }

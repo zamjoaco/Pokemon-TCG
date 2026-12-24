@@ -36,6 +36,7 @@ import com.pokeduelist.engine.rules.KnockoutResolver;
 import com.pokeduelist.engine.rules.RuleValidator;
 import com.pokeduelist.engine.rules.TurnActions;
 import com.pokeduelist.engine.rules.TurnManager;
+import com.pokeduelist.engine.victory.VictoryConditionChecker;
 import com.pokeduelist.engine.view.ActionOption;
 import com.pokeduelist.engine.view.PlayerView;
 import java.util.ArrayList;
@@ -54,6 +55,7 @@ public final class DefaultGameEngine implements GameEngine {
     private final RuleValidator rules;
     private final TurnManager turns = new TurnManager();
     private final TurnActions actions = new TurnActions();
+    private final VictoryConditionChecker victory = new VictoryConditionChecker();
     private final AttackPipeline attacks;
     private final KnockoutResolver knockouts;
 
@@ -161,9 +163,11 @@ public final class DefaultGameEngine implements GameEngine {
                 }
                 PlayerId defender = draft.opponent(by).id();
                 knockouts.resolve(draft, defender);
-                knockouts.requestPromotion(draft, defender);
+                victory.check(draft.first(), draft.second()).ifPresentOrElse(
+                        result -> draft.finish(result.winner(), result.reason(), Optional.empty()),
+                        () -> knockouts.requestPromotion(draft, defender));
                 // With a promotion open, the turn ends once it is answered.
-                if (draft.pending().isEmpty()) {
+                if (!draft.finished() && draft.pending().isEmpty()) {
                     turns.endTurn(draft);
                 }
             }
@@ -207,8 +211,8 @@ public final class DefaultGameEngine implements GameEngine {
         boolean isFirst = state.first().id().equals(player);
         PlayerState own = isFirst ? state.first() : state.second();
         PlayerState other = isFirst ? state.second() : state.first();
-        // Opening placements are face down until both players have chosen.
-        boolean faceDown = state.status() == MatchStatus.SETUP;
+        // Opening placements stay face down until both players have chosen and the first turn starts.
+        boolean faceDown = state.turn().isEmpty();
 
         return new PlayerView(state.matchId(), state.version(), state.status(),
                 new PlayerView.Own(own.id(), own.hand(), own.deck().size(), own.prizes().size(), own.discard(),
