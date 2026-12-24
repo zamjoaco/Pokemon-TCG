@@ -25,8 +25,8 @@
     <div class="arena">
       <div class="arena__main">
         <section class="battle" aria-labelledby="battle-title">
-          <div class="battle__scene battle__scene--casual" aria-hidden="true"></div>
-          <div class="battle__scene battle__scene--ranked" aria-hidden="true"></div>
+          <div class="battle__scene battle__scene--casual" aria-hidden="true"><video class="battle__video" data-mode="casual" data-src="media/lobby-casual.mp4" poster="media/lobby-casual-poster.jpg" preload="none" muted loop playsinline></video></div>
+          <div class="battle__scene battle__scene--ranked" aria-hidden="true"><video class="battle__video" data-mode="ranked" data-src="media/lobby-ranked.mp4" poster="media/lobby-ranked-poster.jpg" preload="none" muted loop playsinline></video></div>
           <h2 id="battle-title">Find a match</h2>
           <div class="fan" id="fan"></div>
           <div class="bar">
@@ -63,5 +63,6 @@
   <script src="js/card.js"></script>
   <script src="js/shell.js"></script>
   <script src="js/pages/lobby.js"></script>
+  <script src="js/pages/lobby-video.js"></script>
 </body>
 </html>

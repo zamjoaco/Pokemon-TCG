@@ -20,6 +20,7 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
 | `board.html`, `js/pages/board.js`, `css/pages/board.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
 | `img/arena.svg` | Board backdrop, original artwork |
+| `media/lobby-*.mp4`, `media/lobby-*-poster.jpg`, `js/pages/lobby-video.js` | Lobby video backdrops for Quick and Ranked (H.264, CRF 28, no audio), their first frames, and the script that loads and plays only the selected one |
 | `_foundation-demo.html` | Every component on one page |
 
 ## Page template
