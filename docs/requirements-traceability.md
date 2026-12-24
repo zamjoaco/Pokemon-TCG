@@ -41,7 +41,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | Pendiente |
 | RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
 | RF-06d | Reconexión robusta | game | Integración | Pendiente |
-| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | Pendiente |
+| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (lobby y espera en el frontend, HU-08-01a; falta el E2E contra `app`, HU-12-02a) |
 | RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
 | RF-07d | HP, daño, energías, Herramienta, condiciones (rotación/marcadores), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
