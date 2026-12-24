@@ -21,8 +21,8 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | Pendiente |
 | RF-02 | Tipos de carta: Pokémon, EX, Energías, Entrenadores (Objeto, AS TÁCTICO, Partidario, Estadio, Herramienta) | engine, catalog | Unit por tipo | En curso (el catálogo modela y mapea todos los tipos de `xy1`, probado en `PokemonTcgCardMapperTests`, TT-03-01; falta el engine) |
 | RF-02op | (Opcional) Megaevolución | engine | Unit | Pendiente |
-| RF-03a | Ciclo de partida: creación, matchmaking, turnos, fin | game | Integración | Pendiente |
-| RF-03b | Estados WAITING/SETUP/ACTIVE/FINISHED y fases del turno | engine, game | Unit (State) | En curso (estados y fases modelados en el engine, TT-05-02; faltan las transiciones y `WAITING` en `game`) |
+| RF-03a | Ciclo de partida: creación, matchmaking, turnos, fin | game | Integración | En curso (sala por código y partidas en memoria, probado en `RoomApiTests` y `RoomsTests`, HU-07-01a; sin matchmaking ni persistencia) |
+| RF-03b | Estados WAITING/SETUP/ACTIVE/FINISHED y fases del turno | engine, game | Unit (State) | En curso (estados y fases modelados en el engine, TT-05-02; `WAITING` es la sala de `game` hasta que entra el segundo jugador, HU-07-01a; faltan las transiciones) |
 | RF-03c | Backend única fuente de verdad | game, frontend | Revisión + E2E | Pendiente |
 | RF-03d | Log completo de eventos | game | Integración | Pendiente |
 | RF-03e | Persistencia automática tras cada acción | game | Integración (reconstrucción) | Pendiente |
@@ -41,7 +41,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | Pendiente |
 | RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
 | RF-06d | Reconexión robusta | game | Integración | Pendiente |
-| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | Pendiente |
+| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; falta el lobby del frontend) |
 | RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
 | RF-07d | HP, daño, energías, Herramienta, condiciones (rotación/marcadores), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
@@ -72,7 +72,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; el adaptador de `game` usa solo la API pública del engine, probado en `MatchesTests`, TT-07-01; falta el transporte) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
 | RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | En curso (cada comando pasa por el engine y un rechazo no cambia el estado, probado en `MatchesTests`; la lectura estricta de comandos en `GameJsonTests`, TT-07-01; faltan las reglas y STOMP) |
-| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` solo deja al rival la cantidad robada, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; las opciones de una elección solo las ve quien elige, probado en `MulliganTest`, HU-05-01; falta el envío en `game`) |
+| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` solo deja al rival la cantidad robada, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; las opciones de una elección solo las ve quien elige, probado en `MulliganTest`, HU-05-01; `game` publica y devuelve a cada jugador solo lo suyo, autenticado por su clave, probado en `MatchesTests` y `RoomApiTests`, TT-07-01 y HU-07-01a; falta el envío por STOMP) |
 | RNF-05d | Mazo y Premios ocultos | game | Test de PlayerView | En curso (`PlayerView` solo envía cantidades, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
 | RNF-05e | Validación de entradas y manejo de errores | todos | Unit + integración | Pendiente |
 | RNF-05f | (Opcional) JWT | auth, gateway | Integración | Pendiente |
