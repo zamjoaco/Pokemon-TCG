@@ -1,0 +1,45 @@
+/* PokéDuelist buttons and form controls. */
+.pd-btn {
+  --btn-bg: var(--surface-2);
+  --btn-fg: var(--ink);
+  --cut: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: 0;
+  clip-path: var(--clip-cut);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out);
+}
+.pd-btn:focus-visible { outline-offset: -5px; }
+.pd-btn--primary { --btn-bg: var(--ember); --btn-fg: #fff; }
+.pd-btn--danger { --btn-bg: var(--berry); --btn-fg: #fff; }
+.pd-btn--sm { --cut: 6px; min-height: 36px; padding: var(--space-1) var(--space-4); font-size: 0.9375rem; }
+.pd-btn--lg { --cut: 14px; min-height: 60px; padding: var(--space-3) var(--space-7); font-size: var(--text-xl); }
+.pd-btn--icon { width: 44px; padding: 0; }
+.pd-btn--sm.pd-btn--icon { width: 36px; }
+@media (hover: hover) and (pointer: fine) {
+  .pd-btn:hover:not(:disabled, [aria-disabled="true"]) { filter: brightness(1.18); transform: translateY(var(--lift)); }
+}
+.pd-btn:active:not(:disabled, [aria-disabled="true"]), .pd-btn.is-pressed { transform: translateY(var(--press)) scale(0.98); transition-duration: var(--dur-press); }
+.pd-btn:disabled, .pd-btn[aria-disabled="true"] { --btn-bg: #1b1d1f; --btn-fg: #70736f; }
+.pd-field { display: grid; gap: var(--space-2); }
+.pd-label { font-weight: 800; font-size: var(--text-sm); }
+.pd-input { width: 100%; min-height: 46px; padding: var(--space-2) var(--space-4); background: #0f1116; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.pd-input::placeholder { color: var(--ink-soft); opacity: 1; }
+.pd-input[aria-invalid="true"] { border-color: var(--berry); }
+.pd-error { color: #ff8b98; font-size: var(--text-sm); font-weight: 800; }

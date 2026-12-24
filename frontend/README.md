@@ -1,6 +1,8 @@
-# Pok√©Duelist frontend
+# PokÈDuelist frontend
 
 Angular app. Requires the Node version in `.nvmrc` (26).
+
+For local development, the backend must run on port `8081`; the dev server proxies `/api` there. Later, API traffic will go through the gateway.
 
 | Command         | Purpose                                   |
 | --------------- | ----------------------------------------- |
