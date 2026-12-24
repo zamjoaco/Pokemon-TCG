@@ -1,5 +1,5 @@
 # Local data services for development.
-# Redis and MinIO are intentionally not here yet: each joins with the first task that uses it.
+# Only Redis joins later, with the first task that uses it.
 name: pokeduelist
 
 services:
@@ -39,6 +39,42 @@ services:
       retries: 10
       start_period: 10s
 
+  garage:
+    image: dxflrs/garage:v2.6.0
+    restart: unless-stopped
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?set GARAGE_RPC_SECRET in .env}
+    ports:
+      - "127.0.0.1:${GARAGE_S3_PORT:-3900}:3900"
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  garage-init:
+    build:
+      context: ./garage
+    restart: "no"
+    depends_on:
+      garage:
+        condition: service_healthy
+    network_mode: "service:garage"
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?set GARAGE_RPC_SECRET in .env}
+      GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?set GARAGE_ACCESS_KEY_ID in .env}
+      GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?set GARAGE_SECRET_ACCESS_KEY in .env}
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+
 volumes:
   postgres-data:
   mongodb-data:
+  garage-meta:
+  garage-data:
