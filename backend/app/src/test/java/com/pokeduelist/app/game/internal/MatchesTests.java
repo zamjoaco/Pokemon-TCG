@@ -5,22 +5,27 @@ import static com.pokeduelist.app.game.internal.Matches.HOST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.pokeduelist.app.game.DemoDecks;
 import com.pokeduelist.app.game.GameException;
 import com.pokeduelist.app.game.MatchUpdate;
 import com.pokeduelist.app.game.MatchUpdated;
 import com.pokeduelist.app.game.RejectedMessage;
 import com.pokeduelist.engine.api.Command;
 import com.pokeduelist.engine.api.RejectionCode;
+import com.pokeduelist.engine.card.CardCatalog;
 import com.pokeduelist.engine.choice.ChoiceId;
 import com.pokeduelist.engine.event.EventType;
+import com.pokeduelist.engine.model.CardId;
 import com.pokeduelist.engine.model.CardInstance;
 import com.pokeduelist.engine.model.MatchId;
 import com.pokeduelist.engine.model.MatchStatus;
+import com.pokeduelist.engine.model.PlayerId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -96,6 +101,50 @@ class MatchesTests {
 
         assertThat(failing.submit(ID, HOST, new Command.Concede())).isEmpty();
         assertThat(failing.current(ID, GUEST).view().status()).isEqualTo(MatchStatus.FINISHED);
+    }
+
+    @Test
+    void anUpdateThatCannotBeBuiltDoesNotHideTheCommand() {
+        var broken = new AtomicBoolean();
+        var decks = new TestDecks();
+        var working = decks.catalog();
+        var fragile = new Matches(Optional.of(new DemoDecks() {
+            @Override
+            public List<CardId> hostDeck() {
+                return decks.hostDeck();
+            }
+
+            @Override
+            public List<CardId> guestDeck() {
+                return decks.guestDeck();
+            }
+
+            @Override
+            public CardCatalog catalog() {
+                return id -> {
+                    if (broken.get()) {
+                        throw new IllegalStateException("card data lost");
+                    }
+                    return working.card(id);
+                };
+            }
+        }), event -> published.add((MatchUpdated) event));
+        fragile.start(ID);
+        for (PlayerId player : List.of(HOST, GUEST)) {
+            var active = fragile.current(ID, player).view().own().hand().getFirst().instanceId();
+            fragile.submit(ID, player, new Command.ChooseOpening(active, List.of()));
+        }
+        var view = fragile.current(ID, HOST).view();
+        PlayerId current = view.turn().orElseThrow().current();
+        PlayerId next = current.equals(HOST) ? GUEST : HOST;
+        published.clear();
+        broken.set(true);
+
+        assertThat(fragile.submit(ID, current, new Command.EndTurn(view.version()))).isEmpty();
+        // Only the player whose turn starts needs card data for their actions: the other one still gets theirs.
+        assertThat(published).extracting(MatchUpdated::player).containsExactly(current);
+        broken.set(false);
+        assertThat(fragile.current(ID, next).view().version()).isGreaterThan(view.version());
     }
 
     @Test
