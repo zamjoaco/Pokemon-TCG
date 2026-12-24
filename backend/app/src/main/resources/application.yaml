@@ -10,5 +10,22 @@ spring:
     username: ${MONGO_USER:pokeduelist}
     password: ${MONGO_PASSWORD:change-me}
     authentication-database: admin
+catalog:
+  import:
+    # Imports the xy1 set once, at the first start. Later starts find it complete and make no request.
+    enabled: true
+    api-base-url: https://api.pokemontcg.io/v2
+    api-key: ${POKEMONTCG_API_KEY:}
+    fallback-base-url: https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master
+    request-timeout: 20s
+    retry-delay: 1s
+  images:
+    # MinIO, through the plain S3 API. Defaults match infra/docker-compose.yml and .env.example.
+    endpoint: http://127.0.0.1:${MINIO_PORT:9000}
+    region: us-east-1 # MinIO ignores it, but S3 clients require one.
+    path-style-access: true
+    access-key: ${MINIO_ROOT_USER:pokeduelist}
+    secret-key: ${MINIO_ROOT_PASSWORD:change-me-now}
+    bucket: card-images
 server:
   port: 8081

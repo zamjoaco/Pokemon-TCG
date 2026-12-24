@@ -1,0 +1,5 @@
+# Loaded on top of the main application.yaml. No test may reach the real card API by accident:
+# the tests of the import turn it on and point it to a local stub.
+catalog:
+  import:
+    enabled: false
