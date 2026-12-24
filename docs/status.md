@@ -27,6 +27,7 @@ updated: 2026-12-23
 - Diseño del engine (TT-05-01, issue #7) en [`engine-design.md`](engine-design.md): modelo de estado, comandos, `PendingChoice`, eventos y log. Aceptado: el PO aprobó las 9 decisiones de reglas de su sección 13.
 
 ## En revisión
+- TT-03-01 (issue #20): módulo `catalog` en `app` con los documentos `Card` (`cards`) y `CardSet` (`sets`), el mapeo del JSON de pokemontcg.io v2 (daño separado en base y modificador, JSON original en `raw`), repositorios e índices de búsqueda (nombre, tipo de carta, tipos, subtipos y `setId` + `number` único). MongoDB 8.0 entra al compose. Probado con 12 cartas reales de `xy1` y con Mongo en Testcontainers. Sin importación ni imágenes: llegan con HU-03-01.
 - Base del engine (TT-05-02, issue #8): estado inmutable, azar con semilla (SplitMix64 propio) y fachada `GameEngine`. `start` baraja y reparte 7 cartas; el único comando es `Concede`. Mulligans, colocación, Premios y moneda quedan para HU-05-01.
 - TT-01-06 (issue #10): esqueleto del frontend en `frontend/` con Angular 22, TypeScript estricto, angular-eslint y Vitest; Node fijado en `frontend/.nvmrc` (26). El CI corre `npm ci`, lint, test y build cuando cambia `frontend/` y en el modo completo. Sin diseño visual: llega con TT-08-01.
 - TT-01-05 (issue #9): `EngineBoundaryTest` permite al engine depender solo de sí mismo y del JDK sin I/O, y le prohíbe leer el reloj, el azar sin semilla y el proceso. Una librería nueva en el engine hay que agregarla a la lista permitida. La parte del JDK es una lista de prohibidos y la reflexión puede saltarla.

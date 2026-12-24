@@ -19,7 +19,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
 | RF-01e | Condiciones especiales, incompatibilidades y orden entre turnos | engine (StatusEffectManager) | Unit >90% | Pendiente (la parálisis sigue la regla oficial: [decisión 1](engine-design.md#13-decisiones-para-el-po)) |
 | RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | Pendiente |
-| RF-02 | Tipos de carta: Pokémon, EX, Energías, Entrenadores (Objeto, AS TÁCTICO, Partidario, Estadio, Herramienta) | engine, catalog | Unit por tipo | Pendiente |
+| RF-02 | Tipos de carta: Pokémon, EX, Energías, Entrenadores (Objeto, AS TÁCTICO, Partidario, Estadio, Herramienta) | engine, catalog | Unit por tipo | En curso (el catálogo modela y mapea todos los tipos de `xy1`, probado en `PokemonTcgCardMapperTests`, TT-03-01; falta el engine) |
 | RF-02op | (Opcional) Megaevolución | engine | Unit | Pendiente |
 | RF-03a | Ciclo de partida: creación, matchmaking, turnos, fin | game | Integración | Pendiente |
 | RF-03b | Estados WAITING/SETUP/ACTIVE/FINISHED y fases del turno | engine, game | Unit (State) | En curso (estados y fases modelados en el engine, TT-05-02; faltan las transiciones y `WAITING` en `game`) |
@@ -82,7 +82,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Estado |
 |---|---|---|
-| TEC-01 | Java 21+, Spring Boot (se usa 4.1.1, ver [ADR-001](decisions/001-stack-y-versiones.md)), Angular 21+, PostgreSQL, pokemontcg.io con caché local, WebSockets | En curso (Java 21, Boot 4.1.1 y PostgreSQL listos en el Sprint 0; Angular 22 con Node 26 en TT-01-06) |
+| TEC-01 | Java 21+, Spring Boot (se usa 4.1.1, ver [ADR-001](decisions/001-stack-y-versiones.md)), Angular 21+, PostgreSQL, pokemontcg.io con caché local, WebSockets | En curso (Java 21, Boot 4.1.1 y PostgreSQL listos en el Sprint 0; Angular 22 con Node 26 en TT-01-06; MongoDB 8.0 para el catálogo en TT-03-01) |
 | ENT-01 | Repositorio con README (instalación, ejecución, stack, diagrama de arquitectura) | Pendiente |
 | ENT-02 | Esquema SQL con migraciones versionadas y datos semilla | Pendiente |
 | ENT-03 | Documentación técnica: Swagger/OpenAPI, decisiones de diseño, manual de despliegue | Pendiente |
