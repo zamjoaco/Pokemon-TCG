@@ -14,7 +14,6 @@ import com.pokeduelist.engine.card.Attack;
 import com.pokeduelist.engine.card.CardCatalog;
 import com.pokeduelist.engine.card.EnergyCard;
 import com.pokeduelist.engine.card.PokemonCard;
-import com.pokeduelist.engine.card.TrainerCard;
 import com.pokeduelist.engine.model.CardId;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,14 +41,13 @@ class CatalogCardsTests {
     }
 
     @Test
-    void buildsEnergiesAndTrainersFromTheSample() {
-        CardCatalog catalog = load("xy1-132", "xy1-132", "xy1-130", "xy1-115");
+    void buildsEnergiesFromTheSample() {
+        CardCatalog catalog = load("xy1-132", "xy1-132", "xy1-130");
 
         assertThat(catalog.card(new CardId("xy1-132")))
                 .isEqualTo(new EnergyCard("Grass Energy", List.of(GRASS)));
         assertThat(catalog.card(new CardId("xy1-130")))
                 .isEqualTo(new EnergyCard("Double Colorless Energy", List.of(COLORLESS, COLORLESS)));
-        assertThat(catalog.card(new CardId("xy1-115"))).isEqualTo(new TrainerCard("Cassius"));
         assertThatThrownBy(() -> catalog.card(new CardId("xy1-1"))).hasMessageContaining("not loaded");
     }
 
@@ -71,9 +69,10 @@ class CatalogCardsTests {
     @CsvSource(delimiter = '|', value = {
         "xy1-42 | Pikachu | has card text",
         "xy1-1 | Venusaur-EX | has card text",
-        "xy1-55 | Trevenant | abilities are not supported"
+        "xy1-55 | Trevenant | abilities are not supported",
+        "xy1-115 | Cassius | Trainers cannot be played yet"
     })
-    void refusesPokemonItWouldHaveToSimplify(String id, String name, String problem) {
+    void refusesCardsItWouldHaveToSimplify(String id, String name, String problem) {
         assertThatThrownBy(() -> load(id))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining(id)
@@ -105,6 +104,22 @@ class CatalogCardsTests {
 
         assertThatThrownBy(() -> new CatalogCards(lookup).load(List.of(new CardId("x-1"))))
                 .hasMessageContaining(problem);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Stage 1 |",
+        "Stage 2 |",
+        "MEGA | EX"
+    })
+    void refusesEvolutions(String subtype, String other) {
+        var subtypes = other == null ? List.of(subtype) : List.of(subtype, other);
+        var card = new CatalogCard("x-2", "Testmon", CatalogCard.Supertype.POKEMON, subtypes, 90,
+                List.of("Grass"), List.of(), List.of(), List.of(), List.of());
+        CardLookup lookup = ids -> List.of(card);
+
+        assertThatThrownBy(() -> new CatalogCards(lookup).load(List.of(new CardId("x-2"))))
+                .hasMessageContaining("evolutions cannot be played yet");
     }
 
     @Test

@@ -8,7 +8,6 @@ import com.pokeduelist.engine.card.CardDefinition;
 import com.pokeduelist.engine.card.EnergyCard;
 import com.pokeduelist.engine.card.EnergyType;
 import com.pokeduelist.engine.card.PokemonCard;
-import com.pokeduelist.engine.card.TrainerCard;
 import com.pokeduelist.engine.model.CardId;
 import java.util.Arrays;
 import java.util.Collection;
@@ -21,14 +20,15 @@ import org.springframework.stereotype.Component;
 
 /**
  * Builds the engine {@link CardCatalog} of a match from the local card catalog (Adapter). The engine applies no
- * card text, so a card that would play differently from what is printed is refused instead of simplified.
+ * card text and the MVP cannot play evolutions or Trainers, so a card that would play differently from what is
+ * printed is refused instead of simplified.
  */
 @Component
 class CatalogCards {
 
     /** Its whole text is "provides two Colorless Energy", which the engine can represent. */
     private static final String DOUBLE_COLORLESS = "Double Colorless Energy";
-    private static final Set<String> POKEMON_SUBTYPES = Set.of("Basic", "Stage 1", "Stage 2", "EX", "MEGA");
+    private static final Set<String> POKEMON_SUBTYPES = Set.of("Basic", "EX");
 
     private final CardLookup lookup;
 
@@ -62,15 +62,16 @@ class CatalogCards {
         return switch (card.supertype()) {
             case POKEMON -> pokemon(card);
             case ENERGY -> energy(card);
-            case TRAINER -> new TrainerCard(card.name());
+            case TRAINER -> throw unusable(card, "Trainers cannot be played yet");
         };
     }
 
     private static PokemonCard pokemon(CatalogCard card) {
-        require(card, POKEMON_SUBTYPES.containsAll(card.subtypes()), "unsupported subtypes " + card.subtypes());
         require(card, card.abilities().isEmpty(), "abilities are not supported: " + card.abilities());
+        require(card, card.subtypes().contains("Basic"), "evolutions cannot be played yet");
+        require(card, POKEMON_SUBTYPES.containsAll(card.subtypes()), "unsupported subtypes " + card.subtypes());
         require(card, card.hp() != null && card.hp() > 0, "it has no HP");
-        return new PokemonCard(card.name(), card.subtypes().contains("Basic"), card.subtypes().contains("EX"),
+        return new PokemonCard(card.name(), true, card.subtypes().contains("EX"),
                 card.hp(), types(card, card.types()),
                 card.attacks().stream().map(attack -> attack(card, attack)).toList(),
                 modifiers(card, card.weaknesses(), "×2"), modifiers(card, card.resistances(), "-20"));
@@ -115,8 +116,12 @@ class CatalogCards {
 
     private static void require(CatalogCard card, boolean condition, String problem) {
         if (!condition) {
-            throw new IllegalStateException(
-                    "Card %s (%s) cannot be used in a match: %s".formatted(card.id(), card.name(), problem));
+            throw unusable(card, problem);
         }
+    }
+
+    private static IllegalStateException unusable(CatalogCard card, String problem) {
+        return new IllegalStateException(
+                "Card %s (%s) cannot be used in a match: %s".formatted(card.id(), card.name(), problem));
     }
 }
