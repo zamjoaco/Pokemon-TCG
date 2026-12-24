@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, engine, diseño]
 status: aceptado
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Diseño del engine
@@ -49,11 +49,11 @@ record GameSetup(MatchId matchId, long seed, PlayerSetup first, PlayerSetup seco
 record PlayerSetup(PlayerId id, List<CardId> deck) {}      // 60 cartas, ya validadas por `decks`
 ```
 
-- El `GameEngine` se construye con un `CardCatalog` (definiciones de `xy1` ya cargadas) y un `EffectRegistry` (efectos por carta). Ambos son inmutables y se comparten entre partidas.
+- El `GameEngine` se construye con un `CardCatalog` (definiciones de `xy1` ya cargadas) y un `EffectRegistry` (efectos por carta). Ambos son inmutables y se comparten entre partidas. Por ahora el catálogo solo dice si una carta es un Pokémon Básico (`isBasicPokemon`) y todavía no hay `EffectRegistry`.
 - `legalActions` alimenta el panel de acciones (RF-07e) y los resaltados de objetivos válidos (RNF-06). Cada `ActionOption` trae el comando listo para enviar o, si está bloqueado, el motivo, como el mismo `RejectionCode` que daría `apply`. Así el frontend no duplica reglas.
 - `apply` exige que el comando traiga `expectedVersion` igual a `state.version()`. Si no coincide se rechaza con `STALE_VERSION`. Esto evita aplicar dos veces un clic repetido o un comando que llegó tarde. Las dos excepciones, `ChooseOpening` y `Concede`, están en §6.
 - Un comando rechazado no cambia el estado ni emite eventos.
-- `start` y `view` lanzan `IllegalArgumentException` ante una entrada inválida (por ejemplo, `view` para alguien que no juega la partida): es un error del que llama, no una jugada ilegal.
+- `start` y `view` lanzan `IllegalArgumentException` ante una entrada inválida (un mazo sin ningún Pokémon Básico en `start`, o `view` para alguien que no juega la partida): es un error del que llama, no una jugada ilegal.
 
 ## 4. Modelo de estado
 
@@ -151,8 +151,8 @@ stateDiagram-v2
 `start(GameSetup)` hace lo automático y deja la partida esperando las decisiones de los jugadores:
 
 1. Crea las 120 `CardInstance`, baraja cada mazo y cada jugador roba 7.
-2. **Mulligan:** mientras un jugador no tenga Básicos, muestra la mano (evento público con las cartas), baraja, vuelve a robar 7 y suma 1 a su contador. Se repite hasta que los dos tengan al menos un Básico.
-3. Si un jugador hizo mulligans, su rival recibe una `PendingChoice` `EXTRA_DRAWS`: puede robar de 0 a N cartas, con N igual a la cantidad de mulligans del otro ("puede robar", RF-01a).
+2. **Mulligan:** mientras un jugador no tenga Básicos, muestra la mano (evento público con las cartas), baraja, vuelve a robar 7 y suma 1 a su contador. Se repite hasta que los dos tengan al menos un Básico; se resuelven primero todos los del primer jugador y después los del segundo. Cada mulligan emite `MULLIGAN_DECLARED`, `DECK_SHUFFLED` y `CARDS_DRAWN`.
+3. Si un jugador hizo mulligans, su rival recibe una `PendingChoice` `EXTRA_DRAWS`: puede robar de 0 a N cartas, con N igual a la cantidad de mulligans del otro ("puede robar", RF-01a) y con el tamaño de su mazo como tope. Las opciones son las cantidades `0`..`N` y se elige una. Si los dos hicieron mulligans hay dos elecciones en cola: primero la del primer jugador.
 4. Cada jugador envía `ChooseOpening(active, bench)`. Las dos elecciones son simultáneas y ocultas: el rival solo ve cuántas cartas colocó.
 5. Con las dos colocaciones hechas: cada jugador pone las primeras `prizeCount` cartas del mazo como Premios, se tira la moneda de quién empieza, se revelan los Pokémon y la partida pasa a `ACTIVE`, en `DRAW` del jugador que empieza.
 
@@ -175,7 +175,7 @@ Todos llevan `expectedVersion`, salvo `ChooseOpening` y `Concede`. Esos dos pued
 | `UseAbility(pokemon, ability)` | Jugador del turno | `MAIN` | El Pokémon es propio y tiene esa Habilidad; se cumple su condición de uso; no se usó si es "una vez por turno" | Ejecuta el efecto de la Habilidad (RF-01b, RF-07h) |
 | `Attack(attackIndex)` | Jugador del turno | `MAIN` | No es el primer turno del que empieza; el Activo no está Dormido ni Paralizado; tiene la energía que pide el ataque | Pasa a `ATTACK` y corre el pipeline (§8) |
 | `EndTurn` | Jugador del turno | `MAIN` | — | Pasa a `BETWEEN_TURNS` (§9) |
-| `ResolveChoice(choiceId, selection)` | El jugador de la `PendingChoice` | La de la elección | `choiceId` es el abierto; la selección es válida para su tipo y cantidad (§7) | Retoma la acción pausada |
+| `ResolveChoice(choiceId, selection)` | El jugador de la `PendingChoice` | La de la elección | `choiceId` es el abierto y es del que lo envía (si no, o si no hay elección, `NOT_YOUR_CHOICE`); la selección es válida para su tipo y cantidad (§7, `INVALID_SELECTION`) | Retoma la acción pausada |
 | `Concede` | Cualquiera | Cualquiera, salvo `FINISHED` | — | `FINISHED`; gana el rival con motivo `CONCEDE` |
 
 El robo del turno no es un comando: lo hace el engine al entrar en `DRAW`.
@@ -221,6 +221,8 @@ record PendingChoice(
 
 record Continuation(ResumePoint point, int step, Map<String, Object> context) {}
 ```
+
+Hoy solo existe `EXTRA_DRAWS`, cuyo tipo ya dice qué hacer con la respuesta: `PendingChoice` es `(id, chooser, kind, options, min, max)` y las opciones son textos. `prompt`, `resume`, `ChoiceOption` y el resto de los tipos llegan con la primera elección que los necesite. `CHOICE_REQUESTED` se emite cuando una elección pasa a ser la abierta.
 
 **Reglas del contrato**
 1. **Una sola abierta a la vez.** `pending` es una cola: si dos jugadores tienen que elegir (por ejemplo, los dos Activos derrotados entre turnos), primero elige el rival del jugador que acaba de jugar y después el otro ([§13](#13-decisiones-para-el-po)).
@@ -300,7 +302,7 @@ record GameEvent(long seq, int turn, Optional<PlayerId> actor, EventType type,
 enum Visibility { PUBLIC, OWNER_ONLY, OWNER_FULL_OTHERS_COUNT }
 ```
 
-`turn` vale 0 durante la preparación y `actor` está vacío en los eventos del sistema; en los de visibilidad `OWNER_*`, `actor` es el dueño. `game` obtiene lo que puede ver cada jugador con `GameEvent.visibleTo(player)`: devuelve vacío para el rival en `OWNER_ONLY` y quita `cards` del payload en `OWNER_FULL_OTHERS_COUNT`. Las cartas ocultas de un evento van siempre en esa clave.
+`turn` vale 0 durante la preparación y `actor` está vacío en los eventos del sistema; en los de visibilidad `OWNER_*`, `actor` es el dueño y el constructor rechaza que falte. `game` obtiene lo que puede ver cada jugador con `GameEvent.visibleTo(player)`: devuelve vacío para el rival en `OWNER_ONLY` y le deja solo `count` en `OWNER_FULL_OTHERS_COUNT` (lista de permitidos: un dato nuevo queda oculto por defecto).
 
 `OWNER_FULL_OTHERS_COUNT` sirve, por ejemplo, para `CARDS_DRAWN`: el que roba ve las cartas y el rival solo cuántas.
 
@@ -316,7 +318,7 @@ enum Visibility { PUBLIC, OWNER_ONLY, OWNER_FULL_OTHERS_COUNT }
 | `SPECIAL_CONDITION_APPLIED`, `SPECIAL_CONDITION_REMOVED`, `POKEMON_HEALED`, `CARDS_DISCARDED` | Público | Condiciones (RF-06c) |
 | `KNOCKED_OUT`, `ACTIVE_PROMOTED` | Público | Knockout (RF-06c) |
 | `DECK_SHUFFLED`, `DECK_SEARCHED` | Público (sin cartas) | Que el rival sepa que hubo búsqueda |
-| `CHOICE_REQUESTED`, `CHOICE_RESOLVED` | Dueño completo, rival solo el tipo | Elecciones |
+| `CHOICE_REQUESTED`, `CHOICE_RESOLVED` | Público (solo `kind`; las opciones van en la vista de quien elige) | Elecciones |
 | `SUDDEN_DEATH_STARTED`, `GAME_ENDED` (ganador y motivo) | Público | Fin de partida (RF-06c) |
 
 **`PlayerView`** es lo único que se envía al cliente (RNF-05):
