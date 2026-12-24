@@ -1,0 +1,58 @@
+package com.pokeduelist.engine.view;
+
+import com.pokeduelist.engine.model.CardInstance;
+import com.pokeduelist.engine.model.GameResult;
+import com.pokeduelist.engine.model.MatchId;
+import com.pokeduelist.engine.model.MatchStatus;
+import com.pokeduelist.engine.model.PlayerId;
+import com.pokeduelist.engine.model.PokemonInPlay;
+import com.pokeduelist.engine.model.StadiumInPlay;
+import com.pokeduelist.engine.model.TurnState;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * What one player may see. Deck order and prize contents are hidden from both players, and the opponent's
+ * hand is only a count. It carries no random generator state, which would reveal future draws.
+ */
+public record PlayerView(
+        MatchId matchId,
+        long version,
+        MatchStatus status,
+        Own own,
+        Opponent opponent,
+        Optional<TurnState> turn,
+        Optional<StadiumInPlay> stadium,
+        Optional<GameResult> result) {
+
+    public record Own(
+            PlayerId id,
+            List<CardInstance> hand,
+            int deckCount,
+            int prizeCount,
+            List<CardInstance> discard,
+            Optional<PokemonInPlay> active,
+            List<PokemonInPlay> bench) {
+
+        public Own {
+            hand = List.copyOf(hand);
+            discard = List.copyOf(discard);
+            bench = List.copyOf(bench);
+        }
+    }
+
+    public record Opponent(
+            PlayerId id,
+            int handCount,
+            int deckCount,
+            int prizeCount,
+            List<CardInstance> discard,
+            Optional<PokemonInPlay> active,
+            List<PokemonInPlay> bench) {
+
+        public Opponent {
+            discard = List.copyOf(discard);
+            bench = List.copyOf(bench);
+        }
+    }
+}

@@ -1,0 +1,41 @@
+package com.pokeduelist.engine.event;
+
+import com.pokeduelist.engine.model.PlayerId;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/**
+ * @param turn 0 during setup
+ * @param actor empty for system events; the owner for the {@code OWNER_*} visibilities
+ * @param payload values must be immutable; keys are sorted so that serialization is stable
+ */
+public record GameEvent(
+        long seq,
+        int turn,
+        Optional<PlayerId> actor,
+        EventType type,
+        Visibility visibility,
+        Map<String, Object> payload) {
+
+    public GameEvent {
+        payload = Collections.unmodifiableMap(new TreeMap<>(payload));
+    }
+
+    /**
+     * The event as {@code player} may receive it (RNF-05), or empty if they must not receive it at all.
+     * Under {@code OWNER_FULL_OTHERS_COUNT}, the {@code cards} payload entry is for the actor only.
+     */
+    public Optional<GameEvent> visibleTo(PlayerId player) {
+        if (visibility == Visibility.PUBLIC || actor.filter(player::equals).isPresent()) {
+            return Optional.of(this);
+        }
+        if (visibility == Visibility.OWNER_ONLY) {
+            return Optional.empty();
+        }
+        var redacted = new TreeMap<>(payload);
+        redacted.remove("cards");
+        return Optional.of(new GameEvent(seq, turn, actor, type, visibility, redacted));
+    }
+}
