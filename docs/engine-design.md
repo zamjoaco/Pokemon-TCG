@@ -53,6 +53,7 @@ record PlayerSetup(PlayerId id, List<CardId> deck) {}      // 60 cartas, ya vali
 - `legalActions` alimenta el panel de acciones (RF-07e) y los resaltados de objetivos válidos (RNF-06). Cada `ActionOption` trae el comando listo para enviar o, si está bloqueado, el motivo, como el mismo `RejectionCode` que daría `apply`. Así el frontend no duplica reglas.
 - `apply` exige que el comando traiga `expectedVersion` igual a `state.version()`. Si no coincide se rechaza con `STALE_VERSION`. Esto evita aplicar dos veces un clic repetido o un comando que llegó tarde. Las dos excepciones, `ChooseOpening` y `Concede`, están en §6.
 - Un comando rechazado no cambia el estado ni emite eventos.
+- `start` y `view` lanzan `IllegalArgumentException` ante una entrada inválida (por ejemplo, `view` para alguien que no juega la partida): es un error del que llama, no una jugada ilegal.
 
 ## 4. Modelo de estado
 
@@ -65,7 +66,7 @@ classDiagram
     RngState rng
     PlayerState first
     PlayerState second
-    TurnState turn
+    Optional~TurnState~ turn
     Optional~StadiumInPlay~ stadium
     List~LingeringEffect~ effects
     List~PendingChoice~ pending
@@ -111,7 +112,7 @@ classDiagram
 | `PlayerState` | `deck` (con orden), `hand`, `prizes`, `discard`, `active`, `bench` (máx. 5) | Las seis zonas de RF-05a. Invariante: la suma de cartas de un jugador es siempre 60. |
 | `PokemonInPlay` | `stack` (Básico abajo, evolución actual arriba), `damageCounters`, `energy`, `tool`, `conditions`, `enteredPlayOnTurn`, `lastEvolvedOnTurn` | El daño se guarda en contadores (1 cada 10), como pide RF-01c. |
 | `SpecialConditions` | `rotation` (`NONE`, `ASLEEP`, `CONFUSED`, `PARALYZED`), `paralyzedOnTurn`, `burned`, `poisoned` | El tipo hace imposibles las combinaciones inválidas: Dormido, Confundido y Paralizado se excluyen; Quemado y Envenenado se suman (RF-01e). |
-| `TurnState` | `number`, `current`, `phase`, `flags` | `number` cuenta los turnos de la partida: el primer turno de cada jugador es el 1 o el 2. |
+| `TurnState` | `number`, `current`, `phase`, `flags` | Vacío en `GameState` hasta que empieza el primer turno. `number` cuenta los turnos de la partida: el primer turno de cada jugador es el 1 o el 2. |
 | `TurnFlags` | `energyAttached`, `supporterPlayed`, `stadiumPlayed`, `retreated`, `abilitiesUsed` (instancia + habilidad) | Los flags del turno de RF-05a. Se reinician al empezar cada turno. |
 | `StadiumInPlay` | `card`, `owner` | Zona compartida (RF-02). |
 | `LingeringEffect` | `source`, `kind`, `target`, `expiresAfterTurn` | Efectos que duran ("durante el próximo turno de tu rival"). Los consulta el paso 5 del ataque. |
@@ -205,7 +206,7 @@ El robo del turno no es un comando: lo hace el engine al entrar en `DRAW`.
 
 ## 7. `PendingChoice`
 
-Cuando una acción necesita una decisión de un jugador (un objetivo, qué energía descartar, qué Pokémon sube a Activo), el engine **no** bloquea: guarda la elección en el estado, emite `ChoiceRequested` y devuelve `Accepted`. La partida sigue cuando llega el `ResolveChoice` correcto.
+Cuando una acción necesita una decisión de un jugador (un objetivo, qué energía descartar, qué Pokémon sube a Activo), el engine **no** bloquea: guarda la elección en el estado, emite `CHOICE_REQUESTED` y devuelve `Accepted`. La partida sigue cuando llega el `ResolveChoice` correcto.
 
 ```java
 record PendingChoice(
@@ -293,28 +294,30 @@ Si un solo jugador cumple alguna condición, gana. Si los dos la cumplen a la ve
 El engine devuelve una lista ordenada de `GameEvent`. El módulo `game` los convierte en mensajes de WebSocket para cada jugador (RF-06b, RF-06c).
 
 ```java
-record GameEvent(long seq, int turn, PlayerId actor, EventType type,
+record GameEvent(long seq, int turn, Optional<PlayerId> actor, EventType type,
                  Visibility visibility, Map<String, Object> payload) {}
 
 enum Visibility { PUBLIC, OWNER_ONLY, OWNER_FULL_OTHERS_COUNT }
 ```
 
-`OWNER_FULL_OTHERS_COUNT` sirve, por ejemplo, para `CardsDrawn`: el que roba ve las cartas y el rival solo cuántas.
+`turn` vale 0 durante la preparación y `actor` está vacío en los eventos del sistema; en los de visibilidad `OWNER_*`, `actor` es el dueño. `game` obtiene lo que puede ver cada jugador con `GameEvent.visibleTo(player)`: devuelve vacío para el rival en `OWNER_ONLY` y quita `cards` del payload en `OWNER_FULL_OTHERS_COUNT`. Las cartas ocultas de un evento van siempre en esa clave.
+
+`OWNER_FULL_OTHERS_COUNT` sirve, por ejemplo, para `CARDS_DRAWN`: el que roba ve las cartas y el rival solo cuántas.
 
 | Evento | Visibilidad | Para qué |
 |---|---|---|
-| `GameStarted`, `CoinFlipped` (motivo y resultado) | Público | Inicio y monedas visibles |
-| `CardsDrawn`, `PrizeTaken` | Dueño completo, rival cantidad | Robos y Premios |
-| `MulliganDeclared` (con la mano mostrada) | Público | RF-01a obliga a mostrarla |
-| `OpeningPlaced`, `PokemonRevealed` | Dueño completo, rival cantidad / público | Colocación boca abajo y revelación |
-| `TurnStarted`, `PhaseChanged`, `TurnEnded` | Público | Inicio de turno (RF-06c) |
-| `PokemonPlaced`, `PokemonEvolved`, `EnergyAttached`, `ToolAttached`, `TrainerPlayed`, `StadiumChanged`, `Retreated`, `AbilityUsed` | Público | Acciones del turno |
-| `AttackDeclared`, `AttackFailed`, `DamageDealt` (con el desglose de modificadores) | Público | Ataque y log legible |
-| `SpecialConditionApplied`, `SpecialConditionRemoved`, `PokemonHealed`, `CardsDiscarded` | Público | Condiciones (RF-06c) |
-| `KnockedOut`, `ActivePromoted` | Público | Knockout (RF-06c) |
-| `DeckShuffled`, `DeckSearched` | Público (sin cartas) | Que el rival sepa que hubo búsqueda |
-| `ChoiceRequested`, `ChoiceResolved` | Dueño completo, rival solo el tipo | Elecciones |
-| `SuddenDeathStarted`, `GameEnded` (ganador y motivo) | Público | Fin de partida (RF-06c) |
+| `GAME_STARTED`, `COIN_FLIPPED` (motivo y resultado) | Público | Inicio y monedas visibles |
+| `CARDS_DRAWN`, `PRIZE_TAKEN` | Dueño completo, rival cantidad | Robos y Premios |
+| `MULLIGAN_DECLARED` (con la mano mostrada) | Público | RF-01a obliga a mostrarla |
+| `OPENING_PLACED`, `POKEMON_REVEALED` | Dueño completo, rival cantidad / público | Colocación boca abajo y revelación |
+| `TURN_STARTED`, `PHASE_CHANGED`, `TURN_ENDED` | Público | Inicio de turno (RF-06c) |
+| `POKEMON_PLACED`, `POKEMON_EVOLVED`, `ENERGY_ATTACHED`, `TOOL_ATTACHED`, `TRAINER_PLAYED`, `STADIUM_CHANGED`, `RETREATED`, `ABILITY_USED` | Público | Acciones del turno |
+| `ATTACK_DECLARED`, `ATTACK_FAILED`, `DAMAGE_DEALT` (con el desglose de modificadores) | Público | Ataque y log legible |
+| `SPECIAL_CONDITION_APPLIED`, `SPECIAL_CONDITION_REMOVED`, `POKEMON_HEALED`, `CARDS_DISCARDED` | Público | Condiciones (RF-06c) |
+| `KNOCKED_OUT`, `ACTIVE_PROMOTED` | Público | Knockout (RF-06c) |
+| `DECK_SHUFFLED`, `DECK_SEARCHED` | Público (sin cartas) | Que el rival sepa que hubo búsqueda |
+| `CHOICE_REQUESTED`, `CHOICE_RESOLVED` | Dueño completo, rival solo el tipo | Elecciones |
+| `SUDDEN_DEATH_STARTED`, `GAME_ENDED` (ganador y motivo) | Público | Fin de partida (RF-06c) |
 
 **`PlayerView`** es lo único que se envía al cliente (RNF-05):
 - Del rival: Activo y Banca completos, cantidad de cartas en mano, mazo y Premios, el descarte completo (es público).
@@ -342,8 +345,8 @@ Un ejemplo de entrada de comando:
   "command": { "type": "Attack", "attackIndex": 0, "expectedVersion": 41 },
   "result": "ACCEPTED",
   "events": [
-    { "seq": 118, "type": "AttackDeclared", "visibility": "PUBLIC", "payload": { "attacker": "p1-12", "attack": "Blaze Ball" } },
-    { "seq": 119, "type": "DamageDealt", "visibility": "PUBLIC", "payload": { "target": "p2-03", "base": 40, "weakness": 80, "counters": 8 } }
+    { "seq": 118, "type": "ATTACK_DECLARED", "visibility": "PUBLIC", "payload": { "attacker": "p1-12", "attack": "Blaze Ball" } },
+    { "seq": 119, "type": "DAMAGE_DEALT", "visibility": "PUBLIC", "payload": { "target": "p2-03", "base": 40, "weakness": 80, "counters": 8 } }
   ],
   "stateHash": "sha256:9f2c...",
   "recordedAt": "2027-01-10T21:14:03Z"
