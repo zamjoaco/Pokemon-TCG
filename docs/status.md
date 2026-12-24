@@ -5,7 +5,7 @@ updated: 2026-12-24
 
 # Estado actual
 
-**Fase:** Sprints 0 a 2 terminados (build, CI, diseño y base del engine, esqueleto del frontend) y prototipo visual listo. En curso: Sprint 3, preparación de la partida.
+**Fase:** Sprints 0 a 2 terminados (build, CI, diseño y base del engine, esqueleto del frontend) y prototipo visual listo. En curso: Sprint 4 (MVP); el carril A está implementado en ramas locales y falta revisarlo.
 
 ## Hecho
 - Análisis del documento base y de un diseño de referencia de gateway y autenticación.
@@ -31,8 +31,15 @@ updated: 2026-12-24
 - TT-01-05 (issue #9): `EngineBoundaryTest` permite al engine depender solo de sí mismo y del JDK sin I/O, y le prohíbe leer el reloj, el azar sin semilla y el proceso. Una librería nueva en el engine hay que agregarla a la lista permitida. La parte del JDK es una lista de prohibidos y la reflexión puede saltarla.
 
 ## En revisión
+- Sprint 4, carril A, en ramas locales apiladas (sin push ni PR). En orden de merge:
+  1. `feature/tt-07-02-match-contract` (TT-07-02, issue #105): [contrato de la partida](match-contract.md), en `borrador` hasta que lo aprueben los dos integrantes.
+  2. `feature/hu-05-01-opening` a `feature/hu-05-10-victory` (#30 parte 2, #31, #32, #35, #38 y #39): una partida se juega completa en el engine. La rama de #38 sola no puede terminar una partida: se mergea junto con la de #39.
+  3. `feature/tt-07-01-engine-adapter` y `feature/hu-07-01-room-code` (#49 y #48): partidas en memoria y salas por código con una clave por jugador.
+  4. `feature/tt-04-01-card-catalog` (parte de #106): el catálogo del engine se arma desde MongoDB.
+- Pendiente del carril A: las listas de los dos mazos de demostración (#106). Esperan la importación (HU-03-01). Hasta entonces, unirse a una sala devuelve HTTP 500.
+- Límites conocidos: solo existe la fase `MAIN`, sin las clases de fases (State) del diseño; el ataque aplica daño impreso, debilidad y resistencia, sin efectos; el catálogo rechaza los ataques con texto, así que los mazos necesitan Pokémon sin él; los Entrenadores y las evoluciones se cargan pero no se pueden jugar; las salas no expiran ni limitan intentos (resolver antes de publicar).
 - TT-03-01 (issue #20): módulo `catalog` en `app` con los documentos `Card` (`cards`) y `CardSet` (`sets`), el mapeo del JSON de pokemontcg.io v2 (daño separado en base y modificador, JSON original en `raw`), repositorios e índices de búsqueda (nombre, tipo de carta, tipos, subtipos y `setId` + `number` único). MongoDB 8.0 entra al compose. Probado con 12 cartas reales de `xy1` y con Mongo en Testcontainers. Sin importación ni imágenes: llegan con HU-03-01.
-- HU-05-01, parte 1 (issue #30): mulligan y robos extra del rival (los mulligans simultáneos se anulan). `start` resuelve los mulligans y `ResolveChoice` responde `EXTRA_DRAWS`; el engine recibe un `CardCatalog`. Falta la parte 2 (Activo, Banca, Premios y moneda), que además debe devolver `CHOICE_PENDING` en `ChooseOpening`.
+- HU-05-01, parte 1 (issue #30): mulligan y robos extra del rival (los mulligans simultáneos se anulan). `start` resuelve los mulligans y `ResolveChoice` responde `EXTRA_DRAWS`; el engine recibe un `CardCatalog`. La parte 2 está en `feature/hu-05-01-opening`.
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código), 019 (CI por rutas) y 020 (scroll en la grid de la colección).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
@@ -43,10 +50,10 @@ updated: 2026-12-24
 2. Desarrollar el frontend Angular en `frontend/` tomando como base `design/prototype/` y `DESIGN.md`. El prototipo es referencia visual, no código para copiar; sus datos y reglas son de demostración.
 3. Llevar la dirección visual a lo que falta: tienda, apertura de sobres, panel admin y el constructor de mazos.
 4. En el frontend real quedan por conectar idioma (EX-09) y volumen: en el prototipo solo se guardan.
-5. Sprint 3 (ver [plan de sprints](backlog/sprints.md)): HU-05-01 parte 2 (carril A) y TT-03-01 (carril B).
+5. Aprobar el contrato de la partida y revisar las ramas del carril A.
 6. Marcar el check `CI` como obligatorio en `develop` y `main` (lo configura quien administra el repo).
 7. Fijar por SHA las acciones `actions/*` del CI y pasarlas a una versión que no corra sobre Node 20 (deprecado) cuando se sume Dependabot.
-8. Después del Sprint 3, el Sprint 4: MVP con una partida jugable en local, 60 puntos, aprobado por el PO (ver [plan de sprints](backlog/sprints.md)).
+8. Sprint 4 (MVP con una partida jugable en local, ver [plan de sprints](backlog/sprints.md)): falta el carril B (importación, STOMP, lobby, tablero) y la prueba E2E.
 
 ## Preguntas abiertas
 - Nombre y propiedad del dominio/repo de PokéDuelist. Además, "Poké" es parte de una marca registrada: se mantiene el nombre elegido y el README declara que es un proyecto de fans.
