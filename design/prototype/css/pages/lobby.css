@@ -37,13 +37,25 @@
   --cut: 26px;
   isolation: isolate;
 }
-/* One scene per queue mode, cross-faded over the default stadium (which Friend and Bot keep). */
+/* One scene per queue mode, cross-faded over the default stadium (which Bot keeps). */
 .battle__scene { position: absolute; inset: 0; z-index: -1; opacity: 0; scale: 1.06; background: center 65% / cover; transition: opacity 500ms var(--ease-out), scale 900ms var(--ease-out); }
-.battle__scene--casual { background-image: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 70%, rgb(14 15 16 / 0.6)), url("../../img/stadium-quick.jpg"); }
-.battle__scene--ranked { background-image: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 70%, rgb(14 15 16 / 0.6)), url("../../img/stadium-ranked.jpg"); }
 .battle[data-mode="casual"] .battle__scene--casual,
-.battle[data-mode="ranked"] .battle__scene--ranked { opacity: 1; scale: 1; }
-@media (prefers-reduced-motion: reduce) { .battle__scene { scale: none !important; } }
+.battle[data-mode="ranked"] .battle__scene--ranked,
+.battle[data-mode="friendly"] .battle__scene--friendly { opacity: 1; scale: 1; }
+/* Video backgrounds for quick match, ranked and friendly. The gradient sits on top so the text stays readable. */
+.battle__video { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: center 65%; }
+.battle__scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 70%, rgb(14 15 16 / 0.6)); }
+/* Pause control for the moving backdrop (WCAG 2.2.2). Hidden where nothing moves. */
+.battle__pause { position: absolute; top: var(--space-3); right: var(--space-3); background: rgb(14 15 16 / 0.55); }
+.battle[data-mode="bot"] .battle__pause { display: none; }
+/* Reduced motion: no video, the first frame of the selected mode only. */
+@media (prefers-reduced-motion: reduce) {
+  .battle__scene { scale: none !important; }
+  .battle__video, .battle__pause { display: none; }
+  .battle[data-mode="casual"] .battle__scene--casual { background-image: url("../../media/lobby-casual-poster.jpg"); }
+  .battle[data-mode="ranked"] .battle__scene--ranked { background-image: url("../../media/lobby-ranked-poster.jpg"); }
+  .battle[data-mode="friendly"] .battle__scene--friendly { background-image: url("../../media/lobby-friendly-poster.jpg"); }
+}
 .battle h2 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 0.95; text-align: center; text-transform: uppercase; text-shadow: 0 2px 16px rgb(0 0 0 / 0.8); }
 
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-2); width: min(780px, 100%); }
