@@ -14,7 +14,7 @@ Every requirement is tracked in `docs/requirements-traceability.md`. Extra featu
 ## Stack
 - Backend: Java 21, Spring Boot 4.1.1, Maven (multi-module), Spring Modulith, Spring Cloud Gateway.
 - Frontend: Angular 21+ (standalone, signals), Tailwind CSS, Angular CDK drag & drop, rx-stomp, Three.js (lazy loaded), ngx-translate or Angular i18n (es/en).
-- Data: PostgreSQL (source of truth), MongoDB (card catalog), Redis (sessions, lobby, rate limit), MinIO (card images).
+- Data: PostgreSQL (source of truth), MongoDB (card catalog), Redis (sessions, lobby, rate limit), Garage, S3-compatible (card images; ADR-021).
 - Realtime: WebSocket + STOMP. Backend is the only source of truth.
 - Infra: Docker / docker-compose, nginx (+ ModSecurity/OWASP CRS), Prometheus, Grafana.
 - Tests: JUnit 5, Mockito, Testcontainers, ArchUnit/Modulith verification, JaCoCo, Playwright (E2E).
