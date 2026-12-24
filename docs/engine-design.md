@@ -49,7 +49,7 @@ record GameSetup(MatchId matchId, long seed, PlayerSetup first, PlayerSetup seco
 record PlayerSetup(PlayerId id, List<CardId> deck) {}      // 60 cartas, ya validadas por `decks`
 ```
 
-- El `GameEngine` se construye con un `CardCatalog` (definiciones de `xy1` ya cargadas) y un `EffectRegistry` (efectos por carta). Ambos son inmutables y se comparten entre partidas. Por ahora el catálogo solo dice si una carta es un Pokémon Básico (`isBasicPokemon`) y todavía no hay `EffectRegistry`.
+- El `GameEngine` se construye con un `CardCatalog` (definiciones de `xy1` ya cargadas) y un `EffectRegistry` (efectos por carta). Ambos son inmutables y se comparten entre partidas. `CardCatalog.card(id)` devuelve un `CardDefinition`: `PokemonCard` (nombre, si es Básico, si es EX, HP, tipos, ataques, Debilidades y Resistencias), `EnergyCard` (qué Energías aporta) o `TrainerCard` (solo el nombre). Un `Attack` es nombre, costo y daño base. Todavía no hay `EffectRegistry`.
 - `legalActions` alimenta el panel de acciones (RF-07e) y los resaltados de objetivos válidos (RNF-06). Cada `ActionOption` trae el comando listo para enviar o, si está bloqueado, el motivo, como el mismo `RejectionCode` que daría `apply`. Así el frontend no duplica reglas.
 - `legalActions` no enumera las respuestas a una elección abierta: con varias cartas para elegir serían demasiadas. Se contestan armando `ResolveChoice` con `PlayerView.choice` (id, opciones, `min`, `max`) y `PlayerView.version`.
 - `apply` exige que el comando traiga `expectedVersion` igual a `state.version()`. Si no coincide se rechaza con `STALE_VERSION`. Esto evita aplicar dos veces un clic repetido o un comando que llegó tarde. Las dos excepciones, `ChooseOpening` y `Concede`, están en §6.
@@ -117,7 +117,7 @@ classDiagram
 | `TurnFlags` | `energyAttached`, `supporterPlayed`, `stadiumPlayed`, `retreated`, `abilitiesUsed` (instancia + habilidad) | Los flags del turno de RF-05a. Se reinician al empezar cada turno. |
 | `StadiumInPlay` | `card`, `owner` | Zona compartida (RF-02). |
 | `LingeringEffect` | `source`, `kind`, `target`, `expiresAfterTurn` | Efectos que duran ("durante el próximo turno de tu rival"). Los consulta el paso 5 del ataque. |
-| `SetupState` | `mulligans` por jugador, `placed` por jugador, `prizeCount` | Solo se usa en `SETUP`. `prizeCount` es 6, o 1 en muerte súbita. |
+| `SetupState` | `mulligans` por jugador | Solo se usa en `SETUP`. Que un jugador ya colocó se sabe por su Activo. La cantidad de Premios (6) pasa a ser parte del estado con la muerte súbita. |
 | `RngState` | `seed`, `counter` | Estado completo del generador. Cada número al azar avanza `counter`. |
 | `GameResult` | `winner` (o empate técnico), `reason` (`PRIZES`, `NO_POKEMON`, `DECK_OUT`, `CONCEDE`) | Solo en `FINISHED`. |
 
@@ -145,7 +145,7 @@ stateDiagram-v2
 
 - `DRAW` y `BETWEEN_TURNS` no esperan comandos: el engine las resuelve solo, salvo que haga falta una elección (por ejemplo, reemplazar un Activo derrotado por veneno).
 - `ATTACK` existe mientras el ataque se resuelve. Si el ataque pide una elección, la partida queda en `ATTACK` con una `PendingChoice`.
-- Cada fase es una clase que implementa `PhaseHandler` (patrón State): sabe qué comandos acepta y a qué fase pasa. `TurnManager` las encadena.
+- Cada fase es una clase que implementa `PhaseHandler` (patrón State): sabe qué comandos acepta y a qué fase pasa. `TurnManager` las encadena. Hoy solo `MAIN` acepta comandos, así que lo chequea `RuleValidator`; `PhaseHandler` llega cuando otra fase los acepte.
 
 ## 5. Preparación de la partida (RF-01a)
 
@@ -223,7 +223,7 @@ record PendingChoice(
 record Continuation(ResumePoint point, int step, Map<String, Object> context) {}
 ```
 
-Hoy solo existe `EXTRA_DRAWS`, cuyo tipo ya dice qué hacer con la respuesta: `PendingChoice` es `(id, chooser, kind, options, min, max)` y las opciones son textos. `prompt`, `resume`, `ChoiceOption` y el resto de los tipos llegan con la primera elección que los necesite. `CHOICE_REQUESTED` se emite cuando una elección pasa a ser la abierta.
+Hoy existen `EXTRA_DRAWS` y `PROMOTE_ACTIVE`, y el tipo ya dice qué hacer con la respuesta (después de promover, termina el turno del atacante): `PendingChoice` es `(id, chooser, kind, options, min, max)` y las opciones son textos. `prompt`, `resume`, `ChoiceOption` y el resto de los tipos llegan con la primera elección que los necesite. `CHOICE_REQUESTED` se emite cuando una elección pasa a ser la abierta.
 
 **Reglas del contrato**
 1. **Una sola abierta a la vez.** `pending` es una cola: si dos jugadores tienen que elegir (por ejemplo, los dos Activos derrotados entre turnos), primero elige el rival del jugador que acaba de jugar y después el otro ([§13](#13-decisiones-para-el-po)).
@@ -246,7 +246,7 @@ Cada paso es un `AttackStep`; el pipeline los recorre en orden y cualquiera pued
 | 6 | `DamageStep` | Calcula y aplica el daño con `DamageCalculator` | — |
 | 7 | `PostDamageStep` | Efectos posteriores: condiciones, descartes de energía, daño a la Banca, curación | Pausar |
 
-Después del paso 7 se revisan los knockouts (§10) y la partida pasa a `BETWEEN_TURNS`. Atacar termina el turno (RF-01b).
+Después del paso 7 se revisan los knockouts (§10) y la partida pasa a `BETWEEN_TURNS`. Atacar termina el turno (RF-01b). Hoy la cadena tiene los pasos 1 y 6 (ataques de solo daño); `DamageCalculator` aplica Debilidad y Resistencia sin decoradores porque todavía no hay modificadores.
 
 **`DamageCalculator`** aplica los modificadores en el orden de RF-01c, cada uno como un decorador sobre el anterior:
 
@@ -288,7 +288,7 @@ Las condiciones solo afectan al Activo. Se borran cuando el Pokémon se retira a
 - Tomó su último Premio.
 - El rival no tiene Pokémon para reemplazar a su Activo derrotado.
 
-Si un solo jugador cumple alguna condición, gana. Si los dos la cumplen a la vez, empieza la **muerte súbita**: una partida nueva con los mismos mazos, 1 Premio cada uno y `suddenDeathRound + 1`, con la misma secuencia de azar. Se repite hasta que haya un ganador.
+Si un solo jugador cumple alguna condición, gana. Si los dos la cumplen a la vez, empieza la **muerte súbita**: una partida nueva con los mismos mazos, 1 Premio cada uno y `suddenDeathRound + 1`, con la misma secuencia de azar. Se repite hasta que haya un ganador. Mientras la muerte súbita no exista (MVP), es un empate: `GameResult` sin ganador.
 
 **Derrota por mazo vacío:** si un jugador tiene que robar al empezar su turno y su mazo está vacío, pierde. Se evalúa sola, no compite con las otras.
 
@@ -325,7 +325,7 @@ enum Visibility { PUBLIC, OWNER_ONLY, OWNER_FULL_OTHERS_COUNT }
 **`PlayerView`** es lo único que se envía al cliente (RNF-05):
 - Del rival: Activo y Banca completos, cantidad de cartas en mano, mazo y Premios, el descarte completo (es público).
 - Propio: la mano completa; del mazo y de los Premios, solo la cantidad (boca abajo también para el dueño).
-- Durante la colocación inicial: lo propio boca arriba, lo del rival como cantidades.
+- Durante la colocación inicial y hasta que empieza el primer turno: lo propio boca arriba, lo del rival como cantidades.
 - La `PendingChoice` con sus opciones solo para quien elige. Con eso responde; no pasa por `legalActions` (§3).
 - Las `ActionOption` de `legalActions` solo para el jugador del turno.
 

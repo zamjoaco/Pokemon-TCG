@@ -13,12 +13,12 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Módulo | Verificación | Estado |
 |---|---|---|---|---|
-| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | En curso (barajado con semilla y 7 cartas en `start`, TT-05-02; mulligan y robos extra, probado en `MulliganTest`, HU-05-01; faltan colocación, Premios y moneda) |
-| RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | Pendiente |
-| RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | Pendiente |
-| RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
+| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | Hecho en engine (mulligan y robos extra en `MulliganTest`; colocación, Premios y moneda en `OpeningTest`, HU-05-01); falta `game` |
+| RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | En curso (robo, primer turno sin robar, `EndTurn` y derrota por mazo vacío en `TurnTest`, HU-05-02; Básicos a la Banca y 1 Energía por turno en `MainPhaseTest`, HU-05-03a) |
+| RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | En curso (cadena de pasos con energía y daño, debilidad y resistencia en `AttackTest`, HU-05-06a; faltan los pasos de efectos) |
+| RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Hecho en engine (descarte, 1 o 2 Premios y reemplazo con `PROMOTE_ACTIVE` en `KnockoutTest`, HU-05-09) |
 | RF-01e | Condiciones especiales, incompatibilidades y orden entre turnos | engine (StatusEffectManager) | Unit >90% | Pendiente (la parálisis sigue la regla oficial: [decisión 1](engine-design.md#13-decisiones-para-el-po)) |
-| RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | Pendiente |
+| RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | En curso (victoria por Premios o sin Pokémon en `VictoryTest`, mazo vacío en `TurnTest`, partidas completas en `FullMatchTest`, HU-05-10a; falta la muerte súbita, hoy es empate) |
 | RF-02 | Tipos de carta: Pokémon, EX, Energías, Entrenadores (Objeto, AS TÁCTICO, Partidario, Estadio, Herramienta) | engine, catalog | Unit por tipo | En curso (el catálogo modela y mapea todos los tipos de `xy1`, probado en `PokemonTcgCardMapperTests`, TT-03-01; falta el engine) |
 | RF-02op | (Opcional) Megaevolución | engine | Unit | Pendiente |
 | RF-03a | Ciclo de partida: creación, matchmaking, turnos, fin | game | Integración | Pendiente |
@@ -59,13 +59,13 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-01b | Búsqueda de cartas < 500 ms | catalog | Test de rendimiento | Pendiente |
 | RNF-01c | Imágenes en formatos eficientes | frontend, MinIO, nginx | Revisión | Pendiente |
 | RNF-02a | Convenciones Java 21, SOLID, SRP | todos | Review + checkstyle/PMD | Pendiente |
-| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (frontera verificada con ArchUnit, TT-01-05; faltan los componentes y la cobertura) |
+| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (frontera verificada con ArchUnit, TT-01-05; `RuleValidator`, `TurnManager`, `DamageCalculator` y `VictoryConditionChecker` con tests; falta `StatusEffectManager`) |
 | RNF-02c | Maven | build | CI | Hecho (multi-módulo con wrapper, CI por rutas: #90, #92) |
 | RNF-02d | Angular 21+ estricto con guía de estilo | frontend | Lint + build | Hecho (Angular 22 con TypeScript estricto, angular-eslint, Vitest y build en el CI, TT-01-06) |
 | RNF-02e | Escritorio y tablet; Chrome, Firefox, Safari, Edge | frontend | E2E multi-browser | Pendiente |
 | RNF-03a | JUnit + Mockito | todos | CI | Pendiente |
 | RNF-03b | JaCoCo ≥ 80% global | build | Gate de CI | Pendiente |
-| RNF-03c | >90% en RuleValidator, DamageCalculator, StatusEffectManager | engine | Gate de CI | Pendiente |
+| RNF-03c | >90% en RuleValidator, DamageCalculator, StatusEffectManager | engine | Gate de CI | En curso (`RuleValidator` y `DamageCalculator` por encima del 90 % según JaCoCo; falta `StatusEffectManager` y el gate en CI) |
 | RNF-03d | Integración: partida completa, mulligan, evolución, knockout, victoria | game | Testcontainers | Pendiente |
 | RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | Pendiente |
 | RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | En curso (Facade `GameEngine`, TT-05-02) |

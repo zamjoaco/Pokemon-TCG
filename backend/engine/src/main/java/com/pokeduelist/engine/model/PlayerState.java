@@ -1,5 +1,6 @@
 package com.pokeduelist.engine.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,5 +25,22 @@ public record PlayerState(
         if (bench.size() > MAX_BENCH) {
             throw new IllegalArgumentException("the bench holds at most " + MAX_BENCH + " Pokemon");
         }
+    }
+
+    /** The Active, if any, followed by the Bench. */
+    public List<PokemonInPlay> inPlay() {
+        List<PokemonInPlay> all = new ArrayList<>();
+        active.ifPresent(all::add);
+        all.addAll(bench);
+        return all;
+    }
+
+    public PlayerState withBoard(List<CardInstance> newHand, Optional<PokemonInPlay> newActive,
+            List<PokemonInPlay> newBench) {
+        return new PlayerState(id, deck, newHand, prizes, discard, newActive, newBench);
+    }
+
+    public Optional<CardInstance> cardInHand(InstanceId id) {
+        return hand.stream().filter(card -> card.instanceId().equals(id)).findFirst();
     }
 }

@@ -17,7 +17,5 @@ public enum RejectionCode {
     // Attack and retreat
     ATTACK_ON_FIRST_TURN, UNKNOWN_ATTACK, INSUFFICIENT_ENERGY, BLOCKED_BY_CONDITION, RETREAT_COST_NOT_PAID,
     // Effects and choices
-    EFFECT_NOT_PLAYABLE, INVALID_SELECTION,
-    // Temporary: a command of the contract whose rule does not exist yet
-    NOT_IMPLEMENTED
+    EFFECT_NOT_PLAYABLE, INVALID_SELECTION
 }
