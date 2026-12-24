@@ -263,7 +263,7 @@ Ejemplo para `p1`, en su turno, justo después de unir una Energía:
 ### Reglas de la vista
 
 - Del rival nunca llegan la mano, el orden del mazo ni los Premios: solo cantidades. Del mazo y los Premios propios, también.
-- En `SETUP`, el rival tiene `active: null`, `bench: []` y `faceDownCount` con lo que ya colocó (`0` = todavía no eligió). Lo propio se ve.
+- En `SETUP`, el rival tiene `active: null`, `bench: []` y `faceDownCount` con lo que ya colocó (`0` = todavía no eligió). Lo propio se ve. Si la partida termina antes del primer turno (por abandono), lo del rival sigue oculto.
 - `turn` es `null` hasta que empieza el primer turno. `result` es `null` hasta `FINISHED`.
 - `actions`: el cliente envía `command` tal cual. Si `blockedBy` no es `null`, se muestra deshabilitada con el motivo. El que no está en su turno, o mientras hay una elección abierta, solo recibe `Concede`.
 - `ChooseOpening` y `ResolveChoice` **no** vienen en `actions`: el cliente las arma. Para la colocación usa las cartas de la mano con `supertype` `POKEMON` y subtipo `Basic`; para una elección, `view.choice.details`.
@@ -334,7 +334,6 @@ Un comando rechazado no cambia el estado, no emite eventos y solo lo recibe quie
 | `ATTACK_ON_FIRST_TURN` | Primer turno del que empieza | — |
 | `UNKNOWN_ATTACK` | El Activo no tiene un ataque en ese `attackIndex` | — |
 | `INSUFFICIENT_ENERGY` | Falta Energía | `missing`: lista de `{type, count}` |
-| `NOT_IMPLEMENTED` | **Temporal:** la regla todavía no existe. Se elimina al terminar el Sprint 4 | — |
 
 Los demás códigos de `RejectionCode` son de funciones fuera del MVP.
 
@@ -403,7 +402,9 @@ Todos tienen la forma de `GameEvent`: `seq`, `turn` (0 en la preparación), `act
 ]
 ```
 
-En `DAMAGE_DEALT`, `base` es el daño de la carta; `weakness` y `resistance` aparecen solo si se aplicaron, con el daño resultante de ese paso; `counters` son los contadores puestos. En un empate, `GAME_ENDED` no trae `winner`.
+En `DAMAGE_DEALT`, `base` es el daño de la carta; `weakness` y `resistance` aparecen solo si se aplicaron, con el daño resultante de ese paso; `counters` son los contadores puestos. Un ataque sin daño no emite `DAMAGE_DEALT`. `PHASE_CHANGED` solo se emite al entrar en `MAIN`. En un empate, `GAME_ENDED` no trae `winner` y `reason` es `PRIZES` si alguno tomó su último Premio; si no, `NO_POKEMON`.
+
+Los Premios tomados van a la mano. Después de un knockout, el turno del atacante termina (`TURN_ENDED`) recién cuando se resuelve `PROMOTE_ACTIVE`.
 
 ## 8. Qué implementa cada carril
 
@@ -413,5 +414,3 @@ En `DAMAGE_DEALT`, `base` es el daño de la carta; `weakness` y `resistance` apa
 | Sala, claves, `GET /api/matches` | Carril A: HU-07-01a, TT-07-01 |
 | STOMP y serialización de los mensajes | Carril B: HU-07-03a |
 | `GET /api/cards` e imágenes | Carril B: HU-03-01 |
-
-Hoy el engine solo tiene los tipos: `ChooseOpening`, `PlaceBasic`, `AttachEnergy`, `Attack`, `EndTurn` y la respuesta a `PROMOTE_ACTIVE` devuelven `NOT_IMPLEMENTED`.
