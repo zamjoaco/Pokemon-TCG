@@ -20,12 +20,15 @@ public record GameEvent(
         Map<String, Object> payload) {
 
     public GameEvent {
+        if (visibility != Visibility.PUBLIC && actor.isEmpty()) {
+            throw new IllegalArgumentException(visibility + " needs an actor");
+        }
         payload = Collections.unmodifiableMap(new TreeMap<>(payload));
     }
 
     /**
      * The event as {@code player} may receive it (RNF-05), or empty if they must not receive it at all.
-     * Under {@code OWNER_FULL_OTHERS_COUNT}, the {@code cards} payload entry is for the actor only.
+     * Under {@code OWNER_FULL_OTHERS_COUNT}, everyone but the actor gets the {@code count} payload entry only.
      */
     public Optional<GameEvent> visibleTo(PlayerId player) {
         if (visibility == Visibility.PUBLIC || actor.filter(player::equals).isPresent()) {
@@ -34,8 +37,8 @@ public record GameEvent(
         if (visibility == Visibility.OWNER_ONLY) {
             return Optional.empty();
         }
-        var redacted = new TreeMap<>(payload);
-        redacted.remove("cards");
+        // An allow list: a payload entry added later stays hidden by default.
+        Map<String, Object> redacted = payload.containsKey("count") ? Map.of("count", payload.get("count")) : Map.of();
         return Optional.of(new GameEvent(seq, turn, actor, type, visibility, redacted));
     }
 }

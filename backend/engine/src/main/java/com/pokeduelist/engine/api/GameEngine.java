@@ -9,7 +9,11 @@ import java.util.List;
 /** Facade of the engine. Implementations are stateless and deterministic. */
 public interface GameEngine {
 
-    /** Shuffles both decks and draws the opening hands, leaving the match in setup. */
+    /**
+     * Shuffles both decks, draws the opening hands and resolves mulligans, leaving the match in setup.
+     *
+     * @throws IllegalArgumentException if a deck has no Basic Pokemon
+     */
     Result start(GameSetup setup);
 
     Result apply(GameState state, PlayerId by, Command command);

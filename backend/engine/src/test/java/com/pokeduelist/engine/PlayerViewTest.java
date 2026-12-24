@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 class PlayerViewTest {
 
-    private final DefaultGameEngine engine = new DefaultGameEngine();
+    private final DefaultGameEngine engine = TestMatches.engine();
 
     @Test
     void showsTheOwnHandAndOnlyCountsForHiddenZones() {
@@ -90,6 +90,7 @@ class PlayerViewTest {
 
     private static GameState replace(GameState state, MatchStatus status, PlayerState first, PlayerState second) {
         return new GameState(state.matchId(), state.version(), status, state.rng(), first, second, state.turn(),
-                state.stadium(), state.suddenDeathRound(), state.result(), state.nextEventSeq());
+                state.stadium(), state.pending(), state.setup(), state.suddenDeathRound(), state.result(),
+                state.nextEventSeq());
     }
 }
