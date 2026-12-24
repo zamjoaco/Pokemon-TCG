@@ -5,6 +5,13 @@
 .col-set > summary { font-variant-numeric: tabular-nums; }
 .col-set .pd-progress { width: 90px; }
 .col-set__panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-tooltip); display: grid; gap: var(--space-3); width: min(360px, 80vw); max-height: calc(100dvh - 120px); padding: var(--space-4); overflow-y: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+/* It floats over the cards, so it skips the shared height animation (a relayout per frame)
+   and grows from its summary with opacity and transform only. */
+.col-set::details-content { block-size: auto; overflow: visible; opacity: 1; transition: content-visibility var(--dur-fast) allow-discrete; }
+.col-set__panel { opacity: 0; transform: translateY(-4px) scale(0.97); transform-origin: top left; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.col-set[open] .col-set__panel { opacity: 1; transform: none; }
+@starting-style { .col-set[open] .col-set__panel { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .col-set__panel, .col-set[open] .col-set__panel { transform: none; } }
 .col-rarity { padding-block: var(--space-2); border-top: 1px solid var(--line); }
 .col-rarity__head { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .col-rarity__missing { font-size: var(--text-sm); color: var(--ink-soft); }
@@ -26,41 +33,79 @@
 .col-search { flex: 1 1 200px; }
 .col-search .pd-input { min-height: 40px; }
 
-/* Grid: column count and width are measured by the script */
-.col-grid { display: grid; justify-content: center; gap: var(--space-4); }
+/* Grid: the whole set in one scroll */
+.col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 50% - var(--space-2)), 1fr)); gap: var(--space-5) var(--space-4); }
 .col-grid > li { min-width: 0; }
-.col-grid .pd-card { width: 100%; }
-#grid-pager { margin-top: var(--space-4); }
+.col-grid .pd-card { width: 100%; scroll-margin-block: 96px var(--space-5); }
+/* The filters stay in reach while scrolling. Short and narrow screens keep the height for cards. */
+@media (min-width: 901px) and (min-height: 500px) {
+  .col-toolbar:has(~ #results > #grid:not([hidden])) { position: sticky; top: 0; z-index: calc(var(--z-raised) + 1); margin-inline: calc(-1 * var(--space-3)); padding: var(--space-3); background: var(--ground); }
+}
 
-/* Binder */
-.col-stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); overflow: clip; padding-block: var(--space-2); perspective: 2200px; }
+/* Nothing found: a printed card as the notice, over whatever the view leaves empty. */
+#results { position: relative; }
+.col-ghosts span { aspect-ratio: 63 / 88; border: 1px dashed var(--line); border-radius: var(--radius-lg); opacity: 0.6; }
+.col-none { position: absolute; inset: 0; z-index: calc(var(--z-raised) + 1); display: grid; place-items: center; pointer-events: none; }
+.col-none__card { display: grid; justify-items: center; gap: var(--space-3); width: min(280px, 86%); padding: var(--space-3) var(--space-3) var(--space-4); text-align: center; color: #16141a; background: #fdfcf8; border: 8px solid #e9e7df; border-radius: 14px; box-shadow: var(--shadow-lg); pointer-events: auto; transition: opacity var(--dur-pop) var(--ease-out), transform var(--dur-pop) var(--ease-out); }
+@starting-style { .col-none__card { opacity: 0; transform: translateY(calc(var(--enter-distance) * -1.5)) scale(var(--enter-scale)); } }
+.col-none__art { display: grid; place-items: center; justify-self: stretch; height: 108px; font-size: 2.75rem; color: #4d4a55; background: #e2ded2; border: 1px dashed #4d4a55; border-radius: var(--radius-md); }
+.col-none p { font-size: var(--text-sm); color: #4d4a55; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .col-ghosts span:nth-child(n + 7) { display: none; } }
+
+/* Binder: an open album lying on the table, seen from the player's seat, under a lamp. */
+.col-stage { --cover: 18px; --gutter: 26px; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5); overflow-x: clip; padding-block: calc(var(--cover) + var(--space-2)); perspective: 2200px; }
+.col-stage::before { content: ""; position: absolute; inset: -20px 0 0; pointer-events: none; background: radial-gradient(50% 62% at 50% 48%, rgb(233 205 150 / 0.16), transparent 76%); }
 .col-book {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   justify-self: center;
-  width: 100%;
-  max-width: max(540px, calc((100dvh - 215px) * 1.45));
+  width: calc(100% - 2 * var(--cover));
+  max-width: max(500px, calc((100dvh - 274px) * 1.55));
+  transform: rotateX(22deg);
   transform-style: preserve-3d;
 }
-.col-book.is-single { grid-template-columns: 1fr; max-width: 420px; }
-.col-page { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 0.9vw, 12px); align-content: start; padding: clamp(8px, 1.2vw, 16px); background: #20242e; border: 1px solid var(--line); }
-.col-page--left { border-radius: var(--radius-lg) 0 0 var(--radius-lg); box-shadow: inset -18px 0 24px -18px rgb(0 0 0 / 0.8); }
-.col-page--right { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; box-shadow: inset 18px 0 24px -18px rgb(0 0 0 / 0.8); }
-.col-book.is-single .col-page { border-radius: var(--radius-lg); }
-.col-leaf { position: absolute; top: 0; bottom: 0; right: 0; width: 50%; transform-origin: left center; transform-style: preserve-3d; transform: rotateY(0deg) translateZ(var(--front-z)); transition: transform 600ms cubic-bezier(0.32, 0.72, 0, 1); }
-.col-book.is-single .col-leaf { width: 100%; }
-/* After the half turn, a negative local Z points back at the viewer. */
-.col-leaf.is-turned { transform: rotateY(-180deg) translateZ(var(--back-z)); }
-.col-leaf > .col-page { position: absolute; inset: 0; backface-visibility: hidden; }
-.col-leaf > .col-page:last-child { transform: rotateY(180deg); }
-.col-pocket { position: relative; min-width: 0; aspect-ratio: 63 / 88; background: rgb(0 0 0 / 0.3); border-radius: 6px; }
-.col-pocket .pd-card { width: 100%; height: 100%; }
-.col-pocket > .is-dim { opacity: 0.18; }
+.col-book.is-single { grid-template-columns: 1fr; max-width: 400px; transform: none; }
+.col-book::before { content: ""; position: absolute; inset: calc(-1 * var(--cover)); background: #2a2d33; border-radius: 14px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 0 #16181c, 0 42px 40px rgb(0 0 0 / 0.72); transform: translateZ(-14px); }
+.col-page { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 0.7vw, 9px); align-content: center; padding: 14px; background: #30343b; }
+.col-page--left { padding-right: var(--gutter); border-radius: 8px 0 0 8px; box-shadow: inset -46px 0 38px -32px #000; }
+.col-page--right { padding-left: var(--gutter); border-radius: 0 8px 8px 0; box-shadow: inset 46px 0 38px -32px #000; }
+.col-book > .col-page { transform-style: preserve-3d; }
+.col-book.has-before > .col-page--left { box-shadow: inset -46px 0 38px -32px #000, -3px 4px 0 #202329, -6px 8px 0 #3a3e45; }
+.col-book.has-after > .col-page--right { box-shadow: inset 46px 0 38px -32px #000, 3px 4px 0 #202329, 6px 8px 0 #3a3e45; }
+.col-book.is-single > .col-page { border-radius: 8px; }
+
+/* The sheet in the air: a chain of strips hinged at the spine. */
+.col-sheet { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; pointer-events: none; transform-style: preserve-3d; }
+.col-book.is-single .col-sheet { left: 0; }
+.col-strip { position: absolute; top: 0; bottom: 0; transform-origin: left center; transform-style: preserve-3d; will-change: transform; }
+.col-sheet > .col-strip { height: 100%; }
+.col-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+.col-face--back { transform: rotateY(180deg); }
+.col-face > .col-page { position: absolute; top: 0; bottom: 0; border-radius: 0; box-shadow: none; }
+.col-shade { position: absolute; inset: 0; z-index: 3; opacity: 0; }
+.col-shade--in { background: linear-gradient(90deg, #000, transparent); }
+.col-shade--out { background: linear-gradient(90deg, transparent, #000); }
+
+/* A sleeve, open at the top. Pointing at it slides the card out; the sleeve stays put, so the hover holds. */
+.col-pocket { position: relative; min-width: 0; aspect-ratio: 63 / 88; padding: 3px; background: rgb(0 0 0 / 0.3); border: 1px solid rgb(255 255 255 / 0.08); border-top-color: rgb(255 255 255 / 0.3); border-radius: 3px 3px 7px 7px; }
+.col-pocket::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; background: linear-gradient(125deg, rgb(255 255 255 / 0.14), transparent 28% 72%, rgb(255 255 255 / 0.05)); }
+/* No own perspective: nested in the tilted book it breaks hit testing. */
+.col-pocket .pd-card { width: 100%; height: 100%; perspective: none; transition: transform var(--dur-base) var(--ease-out); }
+.col-pocket .pd-card:hover { transform: none; }
+.col-pocket .pd-card:focus-visible { transform: translateY(-14px); }
+@media (hover: hover) and (pointer: fine) {
+  .col-pocket:hover { z-index: 2; }
+  .col-pocket:hover::after { z-index: 0; }
+  .col-pocket:hover .pd-card { transform: translateY(-14px); }
+}
+.col-pocket .pd-card:active { transform: translateY(-14px) scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .col-pocket .pd-card { transition: none; } }
+
 .col-silhouette { display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 100%; padding: var(--space-1); color: #7b8295; background: #0b0c10; border: 1px dashed #4a5060; border-radius: 6px; text-align: center; overflow: hidden; }
 .col-silhouette strong { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.1; }
 .col-silhouette span { max-width: 100%; font-size: var(--text-xs); line-height: 1.2; overflow-wrap: anywhere; }
-.col-pageno { margin: 0 auto; max-width: none; text-align: center; font-size: var(--text-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.col-pageno { position: relative; margin: 0 auto; max-width: none; text-align: center; font-size: var(--text-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 /* Card modal additions */
 .col-instant, .col-instant.is-open, .col-instant::backdrop { transition: none !important; }
 .col-owned { display: grid; gap: var(--space-2); padding: var(--space-3); background: var(--surface-2); border-radius: var(--radius-sm); }
@@ -73,9 +118,8 @@
 
 @media (max-width: 900px) {
   .col-search { flex-basis: 100%; }
-  .col-stage { grid-template-columns: 1fr 1fr; }
+  .col-stage { --cover: 12px; grid-template-columns: 1fr 1fr; }
   .col-book { grid-column: 1 / -1; grid-row: 1; }
   #prev { justify-self: end; }
   #next { justify-self: start; }
 }
-@media (prefers-reduced-motion: reduce) { .col-leaf { transition: none; } }
