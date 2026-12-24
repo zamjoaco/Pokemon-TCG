@@ -13,7 +13,7 @@ updated: 2026-12-23
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
-- Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es una carpeta paginada; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
+- Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es un álbum paginado sobre la mesa; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 - Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
@@ -28,7 +28,7 @@ updated: 2026-12-23
 
 ## En revisión
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
-- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código) y 019 (CI por rutas).
+- Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código), 019 (CI por rutas) y 020 (scroll en la grid de la colección).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 - ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
 

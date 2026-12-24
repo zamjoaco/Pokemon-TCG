@@ -79,11 +79,14 @@
   /* ---------- Binder: the matching cards, in number order, nine to a sheet side ---------- */
   var book = $('book');
   var pockets = {};
-  var faces = [];
-  var leaves = [];
-  var edges = [];
+  var faces = [];       // the resting pages on screen
+  var turning = null;   // the sheet in the air, if any
   var bookKey = null;
   var pageTotal = 1;
+  var STRIPS = 8;       // slices of the turning sheet, so it can bend
+  var STEPS = 24;       // keyframes per slice
+  var TURN_MS = 720;
+  var LAG = 0.4;        // how far the free edge trails the spine
 
   function pocketFor(card) {
     if (pockets[card.id]) return pockets[card.id];
@@ -101,86 +104,179 @@
     return node;
   }
 
+  // A page past either end of the list is a sheet of empty sleeves.
   function buildPage(index, side) {
     var page = el('div', 'col-page col-page--' + side);
-    var list = visible.slice(index * POCKETS, index * POCKETS + POCKETS);
+    var list = index < 0 ? [] : visible.slice(index * POCKETS, index * POCKETS + POCKETS);
     for (var i = 0; i < POCKETS; i++) {
       var pocket = el('div', 'col-pocket');
       if (list[i]) pocket.appendChild(pocketFor(list[i]));
       page.appendChild(pocket);
     }
     page.dataset.page = index;
-    faces.push(page);
     return page;
-  }
-
-  // Cover edges, rings and page stacks: decoration only, hidden from assistive tech.
-  function decor(className, children) {
-    var node = el('div', className);
-    node.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < (children || 0); i++) node.appendChild(el('span'));
-    return node;
   }
 
   function perSpread() { return singlePage.matches ? 1 : 2; }
   function spreadCount() { return Math.ceil(pageTotal / perSpread()); }
   function spreadOf(card) { return Math.floor(Math.floor(visible.indexOf(card) / POCKETS) / perSpread()); }
 
-  // Every leaf stays mounted, so a new click just retargets the running CSS transitions.
   function buildBook() {
-    var per = perSpread();
     pageTotal = Math.max(1, Math.ceil(visible.length / POCKETS)); // an empty search keeps one blank spread
-    var total = spreadCount();
-    spread = Math.min(spread, total - 1);
-    book.textContent = '';
-    book.classList.toggle('is-single', per === 1);
-    faces = [];
-    leaves = [];
-    edges = [decor('col-edge col-edge--left'), decor('col-edge col-edge--right')];
-    book.append(edges[0], edges[1], decor('col-rings', 3));
-
-    if (per === 2) book.append(buildPage(0, 'left'), buildPage(total * 2 - 1, 'right'));
-    else book.append(buildPage(total - 1, 'right'));
-
-    for (var i = 0; i < total - 1; i++) {
-      var leaf = el('div', 'col-leaf' + (i < spread ? ' is-turned' : ''));
-      leaf.style.setProperty('--front-z', (total - i) + 'px');
-      leaf.style.setProperty('--back-z', -(i + 1) + 'px');
-      if (per === 2) leaf.append(buildPage(2 * i + 1, 'right'), buildPage(2 * i + 2, 'left'));
-      else {
-        var back = el('div', 'col-page col-page--left');
-        back.setAttribute('aria-hidden', 'true');
-        leaf.append(buildPage(i, 'right'), back);
-      }
-      leaves.push(leaf);
-      book.appendChild(leaf);
-    }
+    spread = Math.min(spread, spreadCount() - 1);
+    book.classList.toggle('is-single', perSpread() === 1);
     syncSpread();
   }
 
-  function syncSpread() {
-    var per = perSpread();
-    var first = spread * per;
-    leaves.forEach(function (leaf, i) { leaf.classList.toggle('is-turned', i < spread); });
-    faces.forEach(function (face) {
-      var page = Number(face.dataset.page);
-      face.inert = page < first || page >= first + per;
-    });
-    // The stacks show how many sheets are left on each side.
-    edges[0].style.width = (per === 2 ? spread * 4 : 0) + 'px';
-    edges[1].style.width = (spreadCount() - 1 - spread) * 4 + 'px';
-    var last = Math.min(first + per, pageTotal);
+  function setPages(pages) {
+    book.textContent = '';
+    faces = pages;
+    pages.forEach(function (page) { book.appendChild(page); });
+  }
+
+  function labels() {
+    var first = spread * perSpread();
+    var last = Math.min(first + perSpread(), pageTotal);
     $('pageno').textContent = (last > first + 1 ? 'Pages ' + (first + 1) + '\u2013' + last : 'Page ' + (first + 1)) + ' of ' + pageTotal;
     $('prev').setAttribute('aria-disabled', String(spread === 0));
     $('next').setAttribute('aria-disabled', String(spread >= spreadCount() - 1));
+    // Sheets stacked under each side show only while there are any.
+    book.classList.toggle('has-before', spread > 0);
+    book.classList.toggle('has-after', spread < spreadCount() - 1);
+  }
+
+  // Shows the current spread at rest, dropping any sheet in the air.
+  function syncSpread() {
+    if (turning) {
+      turning.master.onfinish = null;
+      turning.animations.forEach(function (animation) { animation.cancel(); });
+      turning = null;
+    }
+    var first = spread * perSpread();
+    setPages(perSpread() === 2 ? [buildPage(first, 'left'), buildPage(first + 1, 'right')] : [buildPage(first, 'right')]);
+    labels();
+  }
+
+  /* ---------- Page turn: compositor keyframes, so it stays smooth and can run backwards ---------- */
+  // One face of one strip: a window onto a page, holding only the pockets that show through it.
+  function stripFace(page, offset, width, pageWidth, back) {
+    var face = el('div', 'col-face' + (back ? ' col-face--back' : ''));
+    var copy = page.cloneNode(false);
+    copy.style.width = pageWidth + 'px';
+    copy.style.left = -offset + 'px';
+    page.slots.forEach(function (slot) {
+      var shows = slot.left < offset + width + 12 && slot.right > offset - 12; // 12px: badges overhang
+      var pocket = slot.node.cloneNode(shows);
+      if (!shows) pocket.style.visibility = 'hidden';
+      copy.appendChild(pocket);
+    });
+    face.appendChild(copy);
+    return face;
+  }
+
+  // Remembers where each pocket sits, while the page is in the document.
+  function measure(page) {
+    book.appendChild(page);
+    page.slots = Array.prototype.map.call(page.children, function (node) {
+      return { node: node, left: node.offsetLeft, right: node.offsetLeft + node.offsetWidth };
+    });
+    var width = page.offsetWidth;
+    page.remove();
+    return width;
+  }
+
+  function easeInOut(t) { return (1 - Math.cos(Math.PI * t)) / 2; }
+
+  function startTurn(from, to) {
+    var per = perSpread();
+    var forward = to > from;
+    var near = Math.min(from, to) * per;  // first page of the earlier spread
+    var far = Math.max(from, to) * per;   // first page of the later one
+    book.textContent = '';
+    var front = buildPage(per === 2 ? near + 1 : near, 'right');
+    var back = buildPage(per === 2 ? far : -1, 'left');
+    var width = measure(front);
+    measure(back);
+    // Under the sheet: the page it uncovers and the one it is about to cover.
+    setPages(per === 2 ? [buildPage(near, 'left'), buildPage(far + 1, 'right')] : [buildPage(far, 'right')]);
+    faces.forEach(function (page) { page.inert = true; });
+
+    var sheet = el('div', 'col-sheet');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.inert = true;
+    var parent = sheet;
+    var step = width / STRIPS;
+    var strips = [];
+    for (var i = 0; i < STRIPS; i++) {
+      var strip = el('div', 'col-strip');
+      var w = step + (i < STRIPS - 1 ? 1 : 0); // a pixel of overlap hides the seams
+      strip.style.width = w + 'px';
+      strip.style.left = (i ? step : 0) + 'px';
+      var a = stripFace(front, i * step, w, width, false);
+      var b = stripFace(back, width - i * step - w, w, width, true);
+      // Two gradients per face blend the light from this slice into the next one.
+      [a, b].forEach(function (face) { face.append(el('i', 'col-shade col-shade--in'), el('i', 'col-shade col-shade--out')); });
+      strip.append(a, b);
+      parent.appendChild(strip);
+      strips.push(strip);
+      parent = strip;
+    }
+    book.appendChild(sheet);
+
+    var transforms = strips.map(function () { return []; });
+    var light = strips.map(function () { return { in: [], out: [] }; });
+    for (var k = 0; k <= STEPS; k++) {
+      var t = k / STEPS;
+      var previous = 0;
+      var shade = 0;
+      for (var s = 0; s < STRIPS; s++) {
+        var local = easeInOut(Math.max(0, Math.min(1, t * (1 + LAG) - LAG * s / (STRIPS - 1))));
+        var angle = -180 * (forward ? local : 1 - local);
+        transforms[s].push({ transform: (s ? '' : 'translateZ(2px) ') + 'rotateY(' + (angle - previous).toFixed(2) + 'deg)' });
+        var next = Math.sin(-angle * Math.PI / 180) * 0.42;
+        light[s].in.push({ opacity: s ? shade : next });
+        light[s].out.push({ opacity: next });
+        previous = angle;
+        shade = next;
+      }
+    }
+
+    var timing = { duration: TURN_MS, fill: 'both' };
+    var animations = [];
+    strips.forEach(function (strip, i) {
+      animations.push(strip.animate(transforms[i], timing));
+      Array.prototype.forEach.call(strip.querySelectorAll(':scope > .col-face'), function (face) {
+        var shades = face.querySelectorAll(':scope > .col-shade');
+        // The back face is mirrored, so its gradients trade places.
+        var mirrored = face.classList.contains('col-face--back');
+        animations.push(shades[0].animate(mirrored ? light[i].out : light[i].in, timing));
+        animations.push(shades[1].animate(mirrored ? light[i].in : light[i].out, timing));
+      });
+    });
+
+    turning = { from: from, to: to, animations: animations, master: animations[0] };
+    turning.master.onfinish = syncSpread;
   }
 
   function turn(step) {
     var next = Math.max(0, Math.min(spreadCount() - 1, spread + step));
     if (next === spread) return;
     var hadFocus = book.contains(document.activeElement);
+    var from = spread;
     spread = next;
-    syncSpread();
+    if (turning && next === turning.from) {
+      // Changed their mind mid-turn: the same sheet goes back from where it is.
+      turning.from = turning.to;
+      turning.to = next;
+      turning.animations.forEach(function (animation) { animation.reverse(); });
+      labels();
+    } else {
+      syncSpread();
+      if (!reducedMotion.matches) {
+        startTurn(from, next);
+        labels();
+      }
+    }
     if (hadFocus) book.focus({ preventScroll: true });
   }
 
@@ -192,6 +288,8 @@
     if (view === 'binder') buildBook();
     else bookKey = null; // rebuilt for the new layout when the binder is opened
   });
+  // The strips are cut to the page size, so a resize lands the sheet.
+  window.addEventListener('resize', function () { if (turning) syncSpread(); });
 
   /* ---------- Render ---------- */
   function render() {
