@@ -176,21 +176,27 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 
 ## Match board
 
-A fixed 1310x714 scene without the sidebar, scaled to the window, over an original arena backdrop (`design/prototype/img/arena.svg`).
+A fixed 1310x714 scene without the sidebar, scaled to the window, over an animated daytime arena (`design/prototype/img/arena.svg`: the crowd, flags and lights move). It keeps its own colors; labels and HP sit on dark chips instead. The art is pinned by its halfway line, so each side of the scene stays on its half in any window, and the trainers stand on its stone platforms. With reduced motion or card animations off it is a still (`arena-still.webp`).
 
-- **Sides:** the opponent's plate sits top left and yours bottom left. A plate shows prizes left and the cards in hand, in deck and discarded, each with its label.
-- **Opponent:** the Bench is public and labelled with their name; the hand is shown as card backs only. Clicking the trainer or the name opens a profile summary.
-- **Cards:** Energy icons overlap the top edge; HP, bar, Tool and conditions sit below with no box behind them.
-- **Special conditions:** Asleep, Confused and Paralyzed turn the card and exclude each other; Burned and Poisoned add to them, so a Pokémon can have three at once. Only the card turns. Each condition animates and is also written as a tag.
-- **Events:** a short notice for each one, plus the last two log lines under the opponent's plate.
-- **Turn:** one button at the top right holds turn, player and phase. It drops down the phases and the match log.
+- **Center first:** the two Active Pokémon face each other diagonally, mirrored through the center of the field: same size and same distance to the halfway line. For that, the opponent's HP and conditions go above the card and yours below. Nothing permanent covers them. Each one stands whole on its own half, HP and conditions included; only the Stadium sits on the halfway line. Benches sit to the side, away from the center: theirs up and left, yours down and right. Only the notices, the plate and the turn controls go over the stands.
+- **Sides:** the opponent's plate sits top left and yours bottom left. A plate says whose side it is, whose turn it is and how many Prizes that player still needs to win.
+- **Piles:** each player has a deck and a discard pile on their own half, by the halfway line and clear of the Bench, with the count and the label on the pile. The pile gets thinner as it runs out.
+- **Your hand:** half of each card shows at the bottom edge of the window. Pointing at it, or reaching it with the keyboard, unfolds all the cards; a tap does it on touch. It folds while you choose a target or drag, so it never covers the Bench you are aiming at.
+- **Free Bench spots:** a lit recess. Yours has a plus: pressing it unfolds the hand, dims the rest and brings forward the cards that can go there; the chosen one travels to its spot. The opponent's has no plus because there is nothing to press.
+- **Opponent:** the Bench is public and labelled with their name; the hand is a row of card backs on their side of the floor, with the count, apart from the trainer and off the stands. Clicking the trainer or the name opens a profile summary.
+- **Cards:** Energy icons overlap the top edge; HP, bar, Tool and conditions sit below on a small dark box, so they read over the bright floor. The opponent's Active is the reverse: Energy on the bottom edge, the rest above.
+- **Special conditions:** written as tags next to the HP, each with its own icon and color. The card stays upright and has no effect on top, so it can always be read. Asleep, Confused and Paralyzed exclude each other; Burned and Poisoned add to them, so a Pokémon can have three at once.
+- **Events:** damage jumps off the card that took it, with its cause when it is a condition; a short notice at the top says the rest. Nothing stays on the arena: the history is in the log.
+- **New turn:** a comic splash, blue for you and red for the opponent, for under two seconds. It never blocks the pointer.
+- **Turn:** one button at the top right holds turn, player and phase. It drops down the phases and the match log, grouped by turn, newest first, with an icon per kind of event and the damage in its own column.
+- **Once per turn:** above End turn, a line says whether you still have your Energy, Supporter and Retreat. A used one gets a check and is struck through. On the opponent's turn the button says "Their turn".
 - **Stadium:** the slot is visible only when a Stadium is in play or a dragged card can be dropped there.
 - **Card menu:** the actions of the card; viewing it is an eye icon.
 - **Settings:** a gear opens language, music and effects volume, card animations and surrender.
 
 ## Motion
 
-Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn and the special conditions are the authored movements. On a collection filter, only the cards that arrive or change place move: the grid glides and staggers them in, the binder drops them into their sleeves. Reduced motion removes travel and keeps fades.
+Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn, the unfolding hand and the comic turn splash are the authored movements. On the board nothing jumps: every card that changes place travels there, one event at a time with a short pause between them. A Trainer card is held up in the middle, discarded, and only then takes effect. On a collection filter, only the cards that arrive or change place move: the grid glides and staggers them in, the binder drops them into their sleeves. Reduced motion removes travel and keeps fades.
 
 ## Do's and Don'ts
 

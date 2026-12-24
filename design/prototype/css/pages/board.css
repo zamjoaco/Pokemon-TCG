@@ -1,22 +1,21 @@
 /* Match board: a fixed 1310x714 battle scene scaled to the window. */
 .bd-body { overflow: hidden; }
-.bd-viewport { position: fixed; inset: 0; background: var(--ground) url("../../img/arena.svg") center / cover no-repeat; }
-.bd-stage { position: absolute; left: 50%; top: 50%; width: 1310px; height: 714px; transform: translate(-50%, -50%) scale(var(--scale, 1)); }
+/* The arena is placed by fit(), so its halfway line always matches the scene. */
+.bd-viewport { --arena: url("../../img/arena.svg"); position: fixed; inset: 0; background: var(--ground) var(--arena) var(--arena-x) var(--arena-y) / var(--arena-w) auto no-repeat; }
+/* A background SVG ignores reduced motion, so it is swapped for a still */
+.bd-viewport.no-motion { --arena: url("../../img/arena-still.webp"); }
+@media (prefers-reduced-motion: reduce) { .bd-viewport { --arena: url("../../img/arena-still.webp"); } }
+.bd-stage, .bd-overlay { position: absolute; left: 50%; top: 50%; width: 1310px; height: 714px; transform: translate(-50%, -50%) scale(var(--scale, 1)); }
 .bd-stage > * { position: absolute; }
-
-/* Arena floor under each active card */
-.bd-platform { width: 330px; height: 92px; border-radius: 50%; background: radial-gradient(closest-side, #ffffff14 0 60%, #ffffff30 61% 63%, #00000059 64% 96%, transparent 98%); }
-.bd-platform--foe { left: 700px; top: 196px; }
-.bd-platform--me { left: 250px; top: 420px; }
 
 /* Trainers (stand-ins for the 3D models) */
 .bd-trainer { margin: 0; pointer-events: none; }
 .bd-trainer svg { display: block; width: 100%; height: auto; }
-.bd-trainer figcaption { text-align: center; font-size: 0.75rem; color: var(--ink-soft); }
-.bd-trainer--me { left: 40px; top: 262px; width: 180px; }
+.bd-trainer figcaption { text-align: center; font-size: 0.75rem; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.bd-trainer--me { left: var(--me-x); top: var(--me-y); width: 150px; }
 
 /* Trainer profile and settings */
-.bd-rival { left: 1090px; top: 62px; width: 150px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
+.bd-rival { left: var(--foe-x); top: var(--foe-y); width: 150px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
 .bd-rival .bd-trainer { position: static; width: 100%; }
 .bd-rival:hover svg, .bd-rival:focus-visible svg { filter: drop-shadow(0 0 10px var(--ember-hi)); }
 .bd-profile { display: grid; justify-items: center; gap: var(--space-4); }
@@ -30,74 +29,82 @@
 button.bd-plate__name { cursor: pointer; }
 .bd-plate__name .pd-badge { margin-left: auto; }
 .bd-prizes { display: flex; align-items: center; gap: 4px; }
-.bd-prizes small { margin-left: auto; font-size: 0.75rem; color: var(--ink-soft); }
+.bd-prizes small { margin-left: auto; font-size: 0.75rem; line-height: 1.25; text-align: right; color: var(--ink-soft); }
+.bd-prizes b { display: block; font: 800 0.9375rem var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
 .bd-prize { width: 18px; height: 25px; border-radius: 2px; background: linear-gradient(135deg, var(--ember) 0 50%, #7a2416 50%); }
 .bd-prize.is-taken { background: none; border: 1px dashed var(--line); }
+/* Used by the profile summary */
 .bd-counts { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; }
 .bd-counts div { display: grid; justify-items: center; }
 .bd-counts dt { font-size: 0.75rem; color: var(--ink-soft); }
 .bd-counts dd { margin: 0; font: 800 1.25rem var(--font-display); font-variant-numeric: tabular-nums; }
 
-/* Opponent's hand: backs only */
-.bd-foe-hand { left: 356px; top: 8px; display: flex; justify-content: center; width: 408px; }
-.bd-foe-hand i { width: 30px; height: 42px; margin-left: -6px; border: 2px solid #eef0f4; border-radius: 4px; background: radial-gradient(circle, #eef0f4 0 4px, transparent 5px), linear-gradient(135deg, var(--ember) 0 50%, #7a2416 50%); }
+/* Card backs: the opponent's hand and both decks */
+.bd-back { border: 2px solid #eef0f4; border-radius: 4px; background: radial-gradient(circle, #eef0f4 0 4px, transparent 5px), linear-gradient(135deg, var(--ember) 0 50%, #7a2416 50%); }
+/* The opponent's hand: face down on their side of the floor, between the Active and the trainer */
+.bd-foe-hand { left: 914px; top: 200px; width: 190px; height: 82px; pointer-events: none; }
+.bd-foe-hand i { position: absolute; left: 78px; top: 4px; width: 34px; height: 48px; transform: translate(calc(var(--k) * var(--step)), calc(var(--k) * var(--k) * 0.6px)) rotate(calc(var(--k) * 2deg)); box-shadow: -1px 1px 4px #0008; }
+.bd-foe-hand span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 0.75rem; line-height: 18px; text-align: center; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+
+/* Deck and discard pile of each player, by the halfway line. The label goes on the pile to leave air to the Bench. */
+.bd-piles { display: flex; gap: var(--space-4); margin: 0; }
+.bd-piles--foe { left: 128px; top: 264px; }
+.bd-piles--me { left: 1046px; top: 346px; }
+.bd-pile { position: relative; width: 50px; height: 70px; }
+.bd-pile dd { margin: 0; }
+.bd-pile i { position: absolute; inset: 0; transform: translate(calc(var(--n) * 2px), calc(var(--n) * -2px)); box-shadow: -1px 1px 2px #0009; }
+.bd-pile dt, .bd-pile b { position: absolute; z-index: 1; left: 3px; right: 3px; text-align: center; background: var(--surface); transform: translate(calc(var(--top) * 2px), calc(var(--top) * -2px)); }
+.bd-pile b { top: 14px; font: 800 1.375rem/26px var(--font-display); font-variant-numeric: tabular-nums; }
+.bd-pile dt { top: 40px; font: 600 0.75rem/16px var(--font-display); color: var(--ink-soft); }
+.bd-pile--discard i { background: #cfccc2; border: 2px solid #16141a; border-radius: 4px; }
+.bd-pile--discard i:nth-of-type(odd) { rotate: -3deg; }
+.bd-pile.is-none { border: 1px dashed var(--line); border-radius: 4px; }
+
 /* Pokemon in play */
 .bd-mon { display: grid; justify-items: center; gap: 4px; }
 .bd-mon__card { position: relative; border-radius: 8px; }
 .bd-mon__energy { position: absolute; z-index: 4; left: 0; right: 0; top: -15px; display: flex; justify-content: center; pointer-events: none; --type-size: 24px; filter: drop-shadow(0 2px 3px #000a); }
 .bd-mon__energy > * + * { margin-left: -5px; }
 .bd-bench .bd-mon__energy { --type-size: 19px; top: -13px; }
-.bd-mon__info { position: relative; z-index: 2; display: grid; gap: 3px; min-width: 104px; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.bd-mon__info { position: relative; z-index: 2; display: grid; gap: 3px; min-width: 104px; padding: 1px 6px 5px; background: #0b0d11d9; border-radius: 3px; }
 .bd-mon__hp { display: flex; justify-content: space-between; gap: var(--space-2); font: 800 0.9375rem var(--font-display); font-variant-numeric: tabular-nums; }
-.bd-bar { height: 4px; background: #000a; }
-.bd-bar i { display: block; height: 100%; background: var(--leaf); transition: width var(--dur-slow) var(--ease-out); }
+.bd-bar { position: relative; height: 4px; background: #000a; }
+.bd-bar i { position: absolute; inset: 0 auto 0 0; background: var(--leaf); transition: width var(--dur-slow) var(--ease-out); }
 .bd-bar.is-low i { background: var(--ember-hi); }
+.bd-bar i.bd-bar__lost { background: var(--ink); transition-delay: 220ms; }
 .bd-mon__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
 .bd-mon__tags:empty { display: none; }
 .bd-tag { padding: 0 6px; font-size: 0.75rem; font-weight: 700; background: var(--surface-2); border-radius: 2px; }
-.bd-tag--condition { color: var(--on-accent); background: var(--sun); text-shadow: none; }
-.bd-mon--active .bd-mon__info { width: 170px; }
-.bd-mon--foe-active { left: 780px; top: 26px; width: 170px; }
-.bd-mon--me-active { left: 330px; top: 252px; width: 170px; }
-
-/* Special conditions: Asleep, Confused and Paralyzed turn the card (RF-07d); every one also animates */
-.bd-mon__turn { position: relative; transition: transform var(--dur-pop) var(--ease-spring); }
-.bd-mon__card[data-rotation="asleep"] .bd-mon__turn { transform: rotate(-90deg); }
-.bd-mon__card[data-rotation="paralyzed"] .bd-mon__turn { transform: rotate(90deg); }
-.bd-mon__card[data-rotation="confused"] .bd-mon__turn { transform: rotate(180deg); }
-/* A card on its side starts lower, and so does its energy */
-.bd-mon__card[data-rotation="asleep"] .bd-mon__energy, .bd-mon__card[data-rotation="paralyzed"] .bd-mon__energy { top: 10px; }
-.bd-fx { position: absolute; inset: 0; z-index: 3; border-radius: 8px; pointer-events: none; }
-.bd-fx i { position: absolute; font: 800 1.5rem var(--font-display); font-style: normal; color: #fff; text-shadow: 0 1px 4px #000; }
-.bd-fx i:nth-child(1) { left: 16%; bottom: 20%; }
-.bd-fx i:nth-child(2) { left: 46%; bottom: 40%; animation-delay: -0.8s !important; }
-.bd-fx i:nth-child(3) { left: 70%; bottom: 26%; animation-delay: -1.6s !important; }
-.bd-fx--asleep { background: #1b2a6b80; }
-.bd-fx--asleep i { animation: bd-rise 2.4s ease-out infinite; }
-.bd-fx--burned { background: linear-gradient(0deg, #ff5a1fcc, #ff9a2a40 40%, transparent 65%); animation: bd-flicker 0.9s ease-in-out infinite alternate; }
-.bd-fx--burned i, .bd-fx--poisoned i { width: 10px; height: 10px; border-radius: 50%; animation: bd-rise 1.8s ease-out infinite; }
-.bd-fx--burned i { background: #ffd522; box-shadow: 0 0 10px 3px #ff6b3d; }
-.bd-fx--poisoned { background: #7b2fa055; }
-.bd-fx--poisoned i { background: #d79bff; margin-left: 14px; animation-delay: -0.4s; }
-.bd-fx--paralyzed { box-shadow: inset 0 0 18px 4px #ffd522; animation: bd-jolt 1.1s steps(2, jump-none) infinite; }
-.bd-fx--confused i { animation: bd-sway 1.6s ease-in-out infinite alternate; }
-@keyframes bd-rise { from { opacity: 0; transform: translateY(12px) scale(0.6); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(-48px) scale(1.15); } }
-@keyframes bd-flicker { from { opacity: 0.55; } to { opacity: 1; } }
-@keyframes bd-jolt { 0%, 70% { opacity: 0.25; transform: none; } 80% { opacity: 1; transform: translateX(3px); } 90% { opacity: 0.6; transform: translateX(-3px); } }
-@keyframes bd-sway { from { transform: translateX(-10px) rotate(-20deg); } to { transform: translateX(10px) rotate(20deg); } }
-.no-motion .bd-fx, .no-motion .bd-fx i { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .bd-fx, .bd-fx i { animation: none !important; } }
+.bd-tag--condition { display: inline-flex; align-items: center; gap: 3px; color: var(--on-accent); background: var(--type-color, var(--sun)); }
+.bd-tag .pd-icon { width: 13px; height: 13px; stroke-width: 2.5; }
+/* Grows with its tags: three conditions fit in one line */
+/* The fixed column keeps the card centered when the box is wider. */
+.bd-mon--active { grid-template-columns: 170px; }
+.bd-mon--active .bd-mon__info { width: max-content; min-width: 170px; max-width: 270px; }
+/* Mirrored through the center of the field (645, 340): same size, same 6px to the halfway line */
+.bd-mon--foe-active { left: 720px; bottom: 380px; width: 170px; }
+.bd-mon--me-active { left: 400px; top: 346px; width: 170px; }
+/* Theirs reads from the far side: HP and conditions above the card, Energy on the edge that faces yours */
+.bd-mon--foe-active .bd-mon__info, .bd-mon--foe-active .bd-mon__tags { order: -1; }
+.bd-mon--foe-active .bd-mon__energy { top: auto; bottom: -15px; }
 
 .bd-bench { display: flex; gap: var(--space-3); }
-.bd-bench__label { position: absolute; left: 0; top: -22px; font: 800 0.8125rem var(--font-display); text-transform: uppercase; color: var(--ink-soft); }
-.bd-bench--foe { left: 356px; top: 78px; }
-.bd-bench--me { left: 548px; top: 378px; }
+.bd-bench__label { position: absolute; left: 0; top: -22px; font: 800 0.8125rem var(--font-display); text-transform: uppercase; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.bd-bench--foe { left: 284px; top: 166px; }
+.bd-bench--me { left: 640px; top: 468px; }
 .bd-bench .bd-mon { width: 80px; align-content: start; }
 .bd-bench--foe .bd-mon { width: 72px; }
-.bd-bench .bd-mon__info { min-width: 0; width: 100%; }.bd-slot { display: grid; place-items: center; width: 80px; height: 112px; border: 1px dashed var(--line); border-radius: 6px; font-size: 0.75rem; color: var(--ink-soft); }
-.bd-bench--foe .bd-slot { width: 72px; height: 100px; }
+.bd-bench .bd-mon__info { min-width: 0; width: 100%; }
+.bd-slot { display: grid; place-items: center; width: 80px; height: 112px; padding: 0; border: 1px dashed var(--line); border-radius: 6px; font-size: 0.75rem; color: var(--ink-soft); }
+/* Free Bench spots: a lit recess on the floor. Only yours can be used, so only yours has the plus. */
+.bd-slot--bench { color: var(--ink); background: radial-gradient(closest-side, #e9e6de40, #e9e6de14), #0b0d1180; border: 2px solid #e9e6de59; box-shadow: inset 0 3px 12px #000a; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+button.bd-slot--bench { cursor: pointer; }
+.bd-slot--bench .pd-icon { width: 34px; height: 34px; stroke-width: 2.5; transition: transform var(--dur-base) var(--ease-out); }
+button.bd-slot--bench:hover, button.bd-slot--bench[aria-pressed="true"] { background-color: #b59a6259; border-color: var(--sun); }
+button.bd-slot--bench:hover .pd-icon { transform: scale(1.15); }
+.bd-bench--foe .bd-slot { width: 72px; height: 100px; background: radial-gradient(closest-side, #e9e6de1f, #e9e6de0a), #0b0d1166; border-color: #e9e6de2e; }
 
-.bd-stadium { left: 620px; top: 250px; display: grid; justify-items: center; gap: 4px; width: 72px; font-size: 0.75rem; color: var(--ink-soft); }
+.bd-stadium { left: 613px; top: 296px; display: grid; justify-items: center; gap: 4px; width: 72px; font-size: 0.75rem; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .bd-stadium .bd-slot { width: 64px; height: 89px; }
 .bd-stadium.is-empty { opacity: 0; }
 .bd-stadium.is-empty.is-target { opacity: 1; }
@@ -105,22 +112,42 @@ button.bd-plate__name { cursor: pointer; }
 /* Turn and settings */
 .bd-hud { right: 16px; top: 16px; z-index: 16; display: flex; gap: var(--space-2); }
 .bd-turn { font-variant-numeric: tabular-nums; }
+.bd-turn::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; translate: 0 -2px; rotate: 45deg; }
+.bd-turn[aria-expanded="true"]::after { translate: 0 2px; rotate: 225deg; }
 .bd-turn.is-foe { --btn-bg: var(--ember); --btn-fg: #fff; }
 .bd-phases { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .bd-phases li { padding: 2px 8px; font: 800 0.8125rem var(--font-display); text-transform: uppercase; color: var(--ink-soft); background: var(--surface-2); }
 .bd-phases li[aria-current] { color: #fff; background: var(--ember); }
 
-.bd-prompt { left: 430px; top: 512px; z-index: 5; display: flex; align-items: center; gap: var(--space-3); padding: 6px 8px 6px 16px; background: var(--sun); color: var(--on-accent); font-weight: 700; clip-path: var(--clip-cut); white-space: nowrap; }
-/* Hand */
-.bd-hand { left: 282px; right: 250px; bottom: 10px; display: flex; justify-content: center; }
-.bd-hand > * + * { margin-left: -10px; }
-.bd-hand.is-crowded > * + * { margin-left: -34px; }
-.bd-hand .pd-card:hover, .bd-hand .pd-card:focus-visible { z-index: 3; transform: translateY(-14px); }
+.bd-prompt { left: 640px; top: 418px; z-index: 5; display: flex; align-items: center; gap: var(--space-3); padding: 4px 8px 4px 16px; background: var(--sun); color: var(--on-accent); font-weight: 700; clip-path: var(--clip-cut); white-space: nowrap; }
+/* Hand: tucked under the bottom edge of the window; pointing at it unfolds every card */
+.bd-mon, .bd-hand { transition: opacity var(--dur-base) var(--ease-out); }
+.bd-hand { left: 274px; right: 226px; bottom: calc(-1 * var(--edge, 0px)); z-index: 10; height: 90px; pointer-events: none; }
+.bd-hand .pd-card { --card-w: 128px; position: absolute; left: calc(50% - 64px); top: 0; pointer-events: auto; transform: translate(calc(var(--k) * var(--step-closed)), calc(var(--k) * var(--k) * 1px)) rotate(calc(var(--k) * 1.2deg)); transition: transform var(--dur-pop) var(--ease-spring), filter var(--dur-base) var(--ease-out); }
+/* It stops short of the HP of the Active; with room under the scene it rises whole. */
+.bd-hand.is-open .pd-card { transform: translate(calc(var(--k) * var(--step-open)), calc(-74px - min(27px, var(--edge, 0px)))); transition-delay: calc(var(--i) * 14ms); }
+.bd-hand .pd-card__tilt { transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+/* The lift moves the inner face, so the button under the pointer stays still. */
+.bd-hand.is-open .pd-card:hover, .bd-hand.is-open .pd-card:focus-visible { z-index: 3; }
+.bd-hand.is-open .pd-card:hover .pd-card__tilt, .bd-hand.is-open .pd-card:focus-visible .pd-card__tilt { transform: translateY(-22px); }
+/* Picking for the Bench, in three beats: the hand unfolds, the rest dims, the cards that fit step forward */
+.bd-hand.is-picking .pd-card:not(.is-target) { filter: brightness(0.4); }
+.bd-hand.is-picking .pd-card.is-target { z-index: 2; }
+.bd-hand.is-picking .pd-card.is-target .pd-card__tilt { transform: translateY(-30px); box-shadow: 0 0 0 3px var(--sun), 0 0 30px 6px var(--sun); transition: transform var(--dur-slow) var(--ease-spring) 200ms, box-shadow var(--dur-slow) var(--ease-out) 200ms; }
+.bd-hand.is-picking .pd-card.is-target:hover .pd-card__tilt, .bd-hand.is-picking .pd-card.is-target:focus-visible .pd-card__tilt { transform: translateY(-38px); }
+.no-motion .bd-hand .pd-card, .no-motion .bd-hand .pd-card__tilt { transition: none; }
+@media (prefers-reduced-motion: reduce) { .bd-hand .pd-card, .bd-hand .pd-card__tilt { transition: none; } }
 
-.bd-end { left: 1094px; top: 628px; width: 200px; }
+.bd-end { left: 1094px; top: 628px; width: 200px; padding-inline: var(--space-3); white-space: nowrap; }
+/* What you can still do once this turn, right above the button that gives it up */
+.bd-once { left: 1094px; top: 594px; display: flex; justify-content: space-between; width: 200px; margin: 0; padding: 0 8px; font: 600 0.8125rem/26px var(--font-display); background: #0b0d11d9; border-radius: 2px; }
+.bd-once li { display: flex; align-items: center; gap: 4px; }
+.bd-once .pd-icon { width: 12px; height: 12px; color: var(--leaf); }
+.bd-once .is-used { color: var(--ink-soft); text-decoration: line-through; }
+.bd-once .is-used .pd-icon { color: var(--ink-soft); }
 
 /* Targets */
-.bd-stage.is-targeting .bd-mon, .bd-stage.is-targeting .bd-hand { opacity: 0.35; }
+.bd-stage.is-targeting .bd-mon, .bd-stage.is-targeting .bd-hand:not(.is-picking) { opacity: 0.35; }
 .bd-stage.is-targeting .bd-mon.is-target { opacity: 1; }
 .is-target .bd-mon__card, .bd-slot.is-target, .bd-stadium.is-target .bd-slot { outline: 3px solid var(--sun); outline-offset: 3px; }
 .bd-mon.is-ready .bd-mon__card { box-shadow: 0 0 0 3px var(--ember-hi), 0 0 22px var(--ember); }
@@ -139,16 +166,45 @@ button.bd-plate__name { cursor: pointer; }
 .bd-option[aria-disabled="true"] b, .bd-option[aria-disabled="true"] em { color: var(--ink-soft); }
 .bd-option[aria-disabled="true"] small { color: #ff9a85; }
 
-/* Match log dropdown, under the turn button */
-.bd-log { z-index: 15; top: 60px; right: 16px; display: flex; flex-direction: column; gap: var(--space-3); width: 340px; max-height: 420px; padding: var(--space-3); background: var(--surface); border-top: 3px solid var(--ember); box-shadow: var(--shadow-lg); }
-.bd-log__list { margin: 0; padding: 0; overflow: auto; list-style: none; }
-.bd-log__list li { display: grid; grid-template-columns: 34px 1fr; padding: 8px 0; border-top: 1px solid var(--line); font-size: 0.875rem; }
-.bd-log__list b { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+/* Match log dropdown, under the turn button: one block per turn, newest first */
+.bd-log { z-index: 15; top: 60px; right: 16px; display: flex; flex-direction: column; gap: var(--space-3); width: 340px; max-height: 480px; padding: var(--space-3); background: var(--surface); border-top: 3px solid var(--ember); box-shadow: var(--shadow-lg); }
+.bd-log .bd-phases li { flex: 1 1 auto; text-align: center; }
+.bd-log__turns { overflow: auto; }
+.bd-log h3 { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; margin: 0; padding: 4px 8px; font: 800 1rem var(--font-display); text-transform: uppercase; color: var(--ink); background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.bd-log h3 small { font: 400 0.75rem/1.6 var(--font-body); text-transform: none; color: var(--ink-soft); }
+.bd-log__list { margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.bd-log__list li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--space-2); padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 0.875rem; line-height: 1.35; }
+.bd-log__list .pd-icon { width: 18px; height: 18px; color: var(--ink-soft); }
+.bd-log__list em { font: 800 1.25rem var(--font-display); color: var(--ember-hi); font-variant-numeric: tabular-nums; }
+.bd-log__list .is-key { font-weight: 700; }
+.bd-log__list .is-key .pd-icon { color: var(--ember-hi); }
 
-/* Event notices and the last two log lines */
-.bd-notices { position: absolute; z-index: 12; left: 50%; top: 34%; display: grid; justify-items: center; gap: var(--space-2); transform: translateX(-50%); pointer-events: none; }
-.bd-notices p { margin: 0; padding: var(--space-2) var(--space-4); font: 800 1.125rem var(--font-display); white-space: nowrap; background: #0b0d11ee; border-left: 3px solid var(--ember-hi); box-shadow: var(--shadow-md); animation: bd-notice 2.6s var(--ease-out) both; }
+/* Over the scene and never in the way of the pointer: notices, damage and the turn splash */
+.bd-overlay { z-index: 12; pointer-events: none; }
+.bd-notices { position: absolute; left: 284px; right: 254px; top: 10px; display: grid; justify-items: center; gap: 4px; }
+.bd-notices p { margin: 0; padding: 2px var(--space-4); font: 800 1rem/26px var(--font-display); white-space: nowrap; background: #0b0d11ee; border-left: 3px solid var(--ember-hi); box-shadow: var(--shadow-md); animation: bd-notice 2.6s var(--ease-out) both; }
 @keyframes bd-notice { from { opacity: 0; transform: translateY(8px); } 8%, 85% { opacity: 1; transform: none; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .bd-notices p { animation: none; } }
-.bd-recent { left: 16px; top: 176px; display: grid; gap: 2px; width: 250px; padding: 0; text-align: left; font-size: 0.75rem; color: var(--ink-soft); text-shadow: 0 1px 3px #000; background: none; border: 0; cursor: pointer; }
-.bd-recent span:last-child { color: var(--ink); }
+
+/* A card on its way from one place to another */
+.bd-ghost { position: absolute; left: 0; top: 0; --card-w: 128px; width: 128px; height: 178.8px; will-change: transform; }
+
+/* Damage jumps off the card that took it */
+.bd-hit { position: absolute; display: grid; justify-items: center; font: italic 800 4rem/1 var(--font-display); color: #fff; -webkit-text-stroke: 10px #16120f; paint-order: stroke fill; animation: bd-hit 1.2s var(--ease-out) both; }
+.bd-hit small { font-size: 1.375rem; -webkit-text-stroke-width: 6px; text-transform: uppercase; }
+.bd-hit--foe { left: 838px; top: 180px; }
+.bd-hit--me { left: 528px; top: 370px; }
+@keyframes bd-hit { from { opacity: 0; transform: scale(0.5) rotate(-10deg); } 18% { opacity: 1; transform: scale(1.12) rotate(-6deg); } 30%, 75% { opacity: 1; transform: rotate(-6deg); } to { opacity: 0; transform: translateY(-26px) rotate(-6deg); } }
+
+/* A new turn: comic splash */
+.bd-splash { position: absolute; left: 285px; top: 110px; width: 740px; animation: bd-splash 1.7s var(--ease-out) both; }
+.bd-splash svg { display: block; width: 100%; overflow: visible; }
+.bd-splash text { font-family: var(--font-display); font-weight: 800; text-anchor: middle; paint-order: stroke fill; stroke-linejoin: round; }
+.bd-splash__word { animation: bd-slam 1.7s var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
+.bd-splash--me { --burst: #2f7fc4; }
+.bd-splash--foe { --burst: #c8402b; }
+@keyframes bd-splash { from { opacity: 0; transform: scale(0.4) rotate(-9deg); } 14% { opacity: 1; transform: scale(1.05) rotate(1deg); } 22%, 84% { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.06); } }
+@keyframes bd-slam { from, 6% { opacity: 0; transform: scale(1.9); } 20% { opacity: 1; transform: scale(0.96); } 27%, to { transform: none; } }
+@keyframes bd-fade { from, to { opacity: 0; } 12%, 85% { opacity: 1; } }
+.no-motion .bd-notices p, .no-motion .bd-hit, .no-motion .bd-splash { animation-name: bd-fade; }
+.no-motion .bd-splash__word { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bd-notices p, .bd-hit, .bd-splash { animation-name: bd-fade; } .bd-splash__word { animation: none; } }

@@ -1,0 +1,82 @@
+/* Arena layout of the match board: loads after board.css and only moves and sizes things to fit the arena art.
+   Scene landmarks (1310x714): wall 95 to 153, big circle 187 to 1119, halfway line 340, center circle at x 655,
+   stone platforms near x 130 (yours) and x 1187 (theirs). */
+
+/* While the art loads (1 MB), its first frame is already there */
+.bd-viewport { background-image: var(--arena), url("../../img/arena-still.webp"); }
+
+/* The controls use the room around the scene: up and out to the window edges, with a limit so they never drift away */
+.bd-stage, .bd-overlay { --rise: min(var(--edge, 0px), 110px); --out: min(var(--side, 0px), 200px); }
+
+/* Each player's plate goes with their trainer: theirs top right, yours bottom left. The tint says whose it is. */
+.bd-plate { --owner: #1d4a70; border: 0; background: linear-gradient(100deg, var(--owner), var(--surface) 62%); }
+.bd-plate--foe { --owner: #6b2618; left: auto; right: 16px; top: calc(12px - var(--rise)); } /* not out: it would cover the trainer */
+.bd-plate--me { left: calc(16px - var(--out)); bottom: calc(16px - var(--edge, 0px)); }
+/* Bordered like every other card back, so they stand out on the red tint too */
+.bd-prize:not(.is-taken) { border: 1px solid #eef0f4; }
+.bd-prize.is-taken { border-color: #e9e6de66; }
+.bd-plate .bd-prizes small { color: var(--ink); }
+.bd-hud { left: calc(16px - var(--out)); right: auto; top: calc(16px - var(--rise)); }
+.bd-log { left: calc(16px - var(--out)); right: auto; top: calc(60px - var(--rise)); }
+.bd-notices { top: calc(10px - var(--rise)); }
+.bd-notices p { border: 0; border-radius: 2px; }
+.bd-end { left: auto; right: calc(16px - var(--out)); top: auto; bottom: calc(16px - var(--edge, 0px)); }
+.bd-once { left: auto; right: calc(16px - var(--out)); top: auto; bottom: calc(84px - var(--edge, 0px)); }
+/* Between the center circle and your Bench, without covering its label */
+.bd-prompt { left: 704px; top: 380px; }
+
+/* Depth: you are closer than the opponent. The feet stay on the same spot of each platform. */
+.bd-trainer--me { left: calc(var(--me-x) - 8px); top: calc(var(--me-y) - 20px); width: 165px; }
+.bd-rival { left: calc(var(--foe-x) + 13px); top: calc(var(--foe-y) + 34px); width: 125px; }
+
+/* Opponent's side: Bench and hand up against the wall, clear of the crowd */
+.bd-bench--foe { left: 272px; top: 126px; }
+.bd-foe-hand { left: 928px; top: 126px; }
+
+/* Actives mirrored through the center circle, with the Stadium inside it */
+.bd-mon--foe-active { left: 730px; }
+.bd-mon--me-active { left: 410px; }
+.bd-stadium { left: 619px; }
+.bd-hit--foe { left: 848px; }
+.bd-hit--me { left: 538px; }
+
+/* Piles by the halfway line, each one next to the trainer who owns it and away from both Benches.
+   The chip names the owner, with the color of their plate. */
+.bd-piles--foe { left: 940px; top: 264px; }
+.bd-piles--me { left: 254px; top: 380px; }
+.bd-piles::before { content: attr(data-owner); position: absolute; left: 0; top: -29px; padding: 0 8px; font: 800 0.8125rem/20px var(--font-display); text-transform: uppercase; white-space: nowrap; background: #0b0d11d9; border-radius: 2px; }
+.bd-piles.bd-piles--me::before, .bd-bench--me .bd-bench__label { background: #1d4a70; }
+.bd-piles.bd-piles--foe::before, .bd-bench--foe .bd-bench__label { background: #6b2618; }
+
+/* Labels on a dark chip: the floor and the wall are bright */
+.bd-bench__label { left: 0; top: -39px; padding: 0 8px; line-height: 20px; text-shadow: none; border-radius: 2px; }
+.bd-foe-hand span { left: 50%; right: auto; padding: 0 8px; background: #0b0d11d9; border-radius: 2px; transform: translateX(-50%); }
+.bd-trainer figcaption { display: none; }
+
+/* Cards stand on the floor: a shadow under each one, none around it */
+.bd-mon__card { box-shadow: 0 14px 14px -6px #000a; }
+.bd-mon.is-ready .bd-mon__card { box-shadow: 0 0 0 4px var(--ember-hi), 0 16px 18px -4px #000c; }
+.bd-pile { filter: drop-shadow(0 6px 5px #0007); }
+
+/* Clear of the name of the card and of the label */
+.bd-bench .bd-mon__energy { top: -17px; }
+
+/* HP is what you look at the most: larger on the two Actives */
+.bd-mon--active .bd-mon__hp { font-size: 1.125rem; }
+.bd-mon--active .bd-bar { height: 7px; }
+.bd-bench .bd-bar { height: 5px; }
+
+/* Choosing a target: the rest goes dark but stays solid, so the floor does not show through the cards */
+.bd-mon, .bd-hand { transition: filter var(--dur-base) var(--ease-out); }
+.bd-stage.is-targeting .bd-mon, .bd-stage.is-targeting .bd-hand:not(.is-picking) { opacity: 1; filter: brightness(0.42) saturate(0.7); }
+.bd-stage.is-targeting .bd-mon.is-target { filter: none; }
+
+/* Brass gets lost on the floor: a light focus ring with a dark edge */
+.bd-stage :is(.pd-card, .bd-slot, .bd-plate__name, .bd-rival):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.bd-stage :is(.pd-card, .bd-slot):focus-visible { box-shadow: 0 0 0 7px var(--on-accent); border-radius: 6px; }
+
+/* Portrait: the scene shrinks to the width, so say how to see it better */
+.bd-rotate { display: none; position: absolute; left: 50%; top: 16px; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: var(--space-2) var(--space-4); text-align: center; background: var(--surface); border-radius: var(--radius-sm); translate: -50% 0; }
+@media (orientation: portrait) and (max-width: 900px) { .bd-rotate { display: block; } }
+
+.bd-stadium > span { padding: 0 8px; line-height: 20px; text-shadow: none; background: #0b0d11d9; border-radius: 2px; }
