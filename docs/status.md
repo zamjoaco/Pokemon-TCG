@@ -36,6 +36,7 @@ updated: 2026-12-24
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código), 019 (CI por rutas) y 020 (scroll en la grid de la colección).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
+- ADR-010 suma la sesión en el navegador (cookies, rotación, CSRF y WebSocket), en `propuesta`.
 - ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
 
 ## Próximos pasos
