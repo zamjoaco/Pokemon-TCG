@@ -29,7 +29,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-03 Catálogo e importación (v0.3)
 - TT-03-01 · Modelo de carta en Mongo y mapeo del JSON de pokemontcg.io (suma MongoDB al compose) · 3 · Must
-- HU-03-01 · Importación única de `xy1` (idempotente, reanudable) con imágenes a MinIO (suma MinIO al compose) · 8 · Must
+- HU-03-01 · Importación única de `xy1` (idempotente, reanudable) con imágenes a Garage S3 (suma Garage al compose, ADR-021) · 8 · Must
 - HU-03-02 · Búsqueda y filtros de cartas en menos de 500 ms · 5 · Must
 - TT-03-02 · Dump versionado del catálogo para reconstruir sin la API · 3 · Should
 - HU-03-03 · Clasificación de cartas por nivel de efecto (1, 2, 3) · 3 · Must

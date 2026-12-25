@@ -29,7 +29,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-03f | El motor usa solo el caché local de cartas | catalog, game | Test de arquitectura | En curso (`game` arma el catálogo del engine desde Mongo a través de la interfaz pública de `catalog` y rechaza las cartas que el engine no puede representar, probado en `CatalogCardsTests`, parte de TT-04-01; faltan la importación y los mazos) |
 | RF-03g | (Opcional) Chat entre jugadores | game | E2E | Pendiente |
 | RF-03h | (Opcional) Ranking / historial por jugador | game | Integración | Pendiente |
-| RF-04a | Set base `xy1` (146 cartas) | catalog | Test de importación | Pendiente |
+| RF-04a | Set base `xy1` (146 cartas) | catalog | Test de importación | Hecho (importación única, idempotente y reanudable con imágenes en Garage, probada en `CatalogImportTests` y con una corrida real de 146 cartas y 292 imágenes, HU-03-01) |
 | RF-04b | Deck Builder con búsqueda y filtros por set | decks, frontend | Integración + E2E | Pendiente |
 | RF-04c | Validación: 60 cartas, máx. 4 copias, 1 AS TÁCTICO, ≥1 Básico | decks | Unit | Pendiente |
 | RF-04d | CRUD de mazos por jugador | decks | Integración | Pendiente |
@@ -57,7 +57,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 |---|---|---|---|---|
 | RNF-01a | Acciones de juego < 200 ms promedio | game | Histograma Prometheus + test de carga | Pendiente |
 | RNF-01b | Búsqueda de cartas < 500 ms | catalog | Test de rendimiento | Pendiente |
-| RNF-01c | Imágenes en formatos eficientes | frontend, MinIO, nginx | Revisión | Pendiente |
+| RNF-01c | Imágenes en formatos eficientes | frontend, Garage (S3), nginx | Revisión | Pendiente |
 | RNF-02a | Convenciones Java 21, SOLID, SRP | todos | Review + checkstyle/PMD | Pendiente |
 | RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (frontera verificada con ArchUnit, TT-01-05; `RuleValidator`, `TurnManager`, `DamageCalculator` y `VictoryConditionChecker` con tests; falta `StatusEffectManager`) |
 | RNF-02c | Maven | build | CI | Hecho (multi-módulo con wrapper, CI por rutas: #90, #92) |
@@ -82,7 +82,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Estado |
 |---|---|---|
-| TEC-01 | Java 21+, Spring Boot (se usa 4.1.1, ver [ADR-001](decisions/001-stack-y-versiones.md)), Angular 21+, PostgreSQL, pokemontcg.io con caché local, WebSockets | En curso (Java 21, Boot 4.1.1 y PostgreSQL listos en el Sprint 0; Angular 22 con Node 26 en TT-01-06; MongoDB 8.0 para el catálogo en TT-03-01) |
+| TEC-01 | Java 21+, Spring Boot (se usa 4.1.1, ver [ADR-001](decisions/001-stack-y-versiones.md)), Angular 21+, PostgreSQL, pokemontcg.io con caché local, WebSockets | En curso (Java 21, Boot 4.1.1 y PostgreSQL listos en el Sprint 0; Angular 22 con Node 26 en TT-01-06; MongoDB 8.0 para el catálogo en TT-03-01; caché local de pokemontcg.io con la importación de HU-03-01) |
 | ENT-01 | Repositorio con README (instalación, ejecución, stack, diagrama de arquitectura) | Pendiente |
 | ENT-02 | Esquema SQL con migraciones versionadas y datos semilla | Pendiente |
 | ENT-03 | Documentación técnica: Swagger/OpenAPI, decisiones de diseño, manual de despliegue | Pendiente |
