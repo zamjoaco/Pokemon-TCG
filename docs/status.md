@@ -15,7 +15,7 @@ updated: 2026-12-24
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
 - Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es un álbum paginado sobre la mesa; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
-- Tablero del prototipo rehecho sobre una arena animada (`board.html`), con una distribución nueva ajustada a ese fondo.
+- Tablero del prototipo rehecho sobre una arena animada (`board.html`), con una distribución nueva ajustada a ese fondo. Las condiciones especiales pasan a ser etiquetas y la carta ya no gira ([ADR-022](decisions/022-condiciones-como-etiquetas.md), en propuesta).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 - Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
 

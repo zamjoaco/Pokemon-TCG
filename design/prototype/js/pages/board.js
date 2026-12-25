@@ -8,7 +8,7 @@
   var stage = document.getElementById('stage');
   var live = document.getElementById('live');
   var PREVIOUS = { 'Kakuna': 'Weedle', 'Beedrill': 'Kakuna', 'Braixen': 'Fennekin', 'Delphox': 'Braixen', 'Magcargo': 'Slugma', 'Frogadier': 'Froakie', 'Greninja': 'Frogadier', 'Raichu': 'Pikachu', 'Trevenant': 'Phantump' };
-  var LOG_ICONS = { draw: 'decks', energy: 'zap', attack: 'lobby', bench: 'plus', evolve: 'sprout', tool: 'gear', trainer: 'trainer', 'switch': 'users', ko: 'close', burned: 'flame', poisoned: 'droplet', paralyzed: 'zap', asleep: 'moon', end: 'check' };
+  var LOG_ICONS = { draw: 'decks', energy: 'zap', attack: 'lobby', bench: 'plus', evolve: 'sprout', tool: 'gear', trainer: 'trainer', 'switch': 'users', ko: 'close', burned: 'flame', poisoned: 'droplet', paralyzed: 'zap', asleep: 'moon', confused: 'help', end: 'check' };
   // Color of each condition tag; the word and the icon say the same.
   var CONDITION_TYPES = { burned: 'fire', poisoned: 'psychic', paralyzed: 'lightning', asleep: 'metal', confused: 'fairy' };
   var PHASES = ['Draw', 'Main', 'Attack', 'Between turns'];

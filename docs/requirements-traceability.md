@@ -44,7 +44,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | Pendiente |
 | RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
-| RF-07d | HP, daño, energías, Herramienta, condiciones (rotación/marcadores), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
+| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
 | RF-07e | Panel de acciones según fase y flags | frontend | E2E | Pendiente |
 | RF-07f | Log de acciones visible | frontend | E2E | Pendiente |
 | RF-07g | Notificaciones visuales | frontend | E2E | Pendiente |

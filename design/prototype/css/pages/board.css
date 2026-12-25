@@ -124,9 +124,12 @@ button.bd-slot--bench:hover .pd-icon { transform: scale(1.15); }
 /* Hand: tucked under the bottom edge of the window; pointing at it unfolds every card */
 .bd-mon, .bd-hand { transition: opacity var(--dur-base) var(--ease-out); }
 .bd-hand { left: 274px; right: 226px; bottom: calc(-1 * var(--edge, 0px)); z-index: 10; height: 90px; pointer-events: none; }
-.bd-hand .pd-card { --card-w: 128px; position: absolute; left: calc(50% - 64px); top: 0; pointer-events: auto; transform: translate(calc(var(--k) * var(--step-closed)), calc(var(--k) * var(--k) * 1px)) rotate(calc(var(--k) * 1.2deg)); transition: transform var(--dur-pop) var(--ease-spring), filter var(--dur-base) var(--ease-out); }
+.bd-hand .pd-card { --card-w: 128px; position: absolute; left: calc(50% - 64px); top: 0; pointer-events: auto; translate: calc(var(--k) * var(--step-closed)) calc(var(--k) * var(--k) * 1px); rotate: calc(var(--k) * 1.2deg); transition: translate var(--dur-pop) var(--ease-spring), rotate var(--dur-pop) var(--ease-spring), transform var(--dur-press) var(--ease-out), filter var(--dur-base) var(--ease-out); }
+/* The spread uses translate and rotate, not transform, so the shared press scale on :active composes with it. */
 /* It stops short of the HP of the Active; with room under the scene it rises whole. */
-.bd-hand.is-open .pd-card { transform: translate(calc(var(--k) * var(--step-open)), calc(-74px - min(27px, var(--edge, 0px)))); transition-delay: calc(var(--i) * 14ms); }
+.bd-hand.is-open .pd-card { translate: calc(var(--k) * var(--step-open)) calc(-74px - min(27px, var(--edge, 0px))); rotate: 0deg; transition-delay: calc(var(--i) * 14ms), calc(var(--i) * 14ms), 0s, 0s; }
+/* An open card stops above the window edge; its hit area reaches down to it, so the pointer in that strip does not fold the hand. */
+.bd-hand.is-open .pd-card::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 40px; }
 .bd-hand .pd-card__tilt { transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
 /* The lift moves the inner face, so the button under the pointer stays still. */
 .bd-hand.is-open .pd-card:hover, .bd-hand.is-open .pd-card:focus-visible { z-index: 3; }
@@ -187,7 +190,8 @@ button.bd-slot--bench:hover .pd-icon { transform: scale(1.15); }
 @keyframes bd-notice { from { opacity: 0; transform: translateY(8px); } 8%, 85% { opacity: 1; transform: none; } to { opacity: 0; } }
 
 /* A card on its way from one place to another */
-.bd-ghost { position: absolute; left: 0; top: 0; --card-w: 128px; width: 128px; height: 178.8px; will-change: transform; }
+.bd-ghost { position: absolute; left: 0; top: 0; --card-w: 128px; width: 128px; height: 178.8px; will-change: transform; transition: none; }
+/* No transition: it would win over the script animation in travel() and make the card jump mid-flight. */
 
 /* Damage jumps off the card that took it */
 .bd-hit { position: absolute; display: grid; justify-items: center; font: italic 800 4rem/1 var(--font-display); color: #fff; -webkit-text-stroke: 10px #16120f; paint-order: stroke fill; animation: bd-hit 1.2s var(--ease-out) both; }
