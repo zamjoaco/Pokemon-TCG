@@ -26,13 +26,13 @@ Reparto sugerido: una persona hace el spike y el POM (5); la otra, compose y CI 
 Riesgo: el spike puede mostrar incompatibilidades. Plan: documentarlas en un ADR y elegir alternativa o versión.
 
 ### Servicios de datos: se agregan cuando se usan
-MongoDB, Redis y MinIO no los usa nadie hasta v0.3. Cada uno entra al `docker-compose` dentro de la primera tarea que lo necesita, con su healthcheck, volumen nombrado y variables en `.env.example`:
+MongoDB, Redis y el almacenamiento S3 (Garage, antes MinIO) no los usa nadie hasta v0.3. Cada uno entra al `docker-compose` dentro de la primera tarea que lo necesita, con su healthcheck, volumen nombrado y variables en `.env.example`:
 
 | Servicio | Entra con |
 |---|---|
 | MongoDB | TT-03-01 Modelo de carta en Mongo |
 | Redis | HU-02-02 Sesiones en Redis |
-| MinIO | HU-03-01 Importación de `xy1` con imágenes |
+| Garage (S3, ADR-021) | HU-03-01 Importación de `xy1` con imágenes |
 
 ## Sprint 1 — Diseño del engine y fronteras verificadas (8 puntos)
 **Objetivo:** el diseño del engine está aprobado y el CI impide que el engine dependa de Spring.
@@ -104,10 +104,10 @@ HU-05-01 vale 8 y una persona hace unos 5 por sprint: en el refinamiento se divi
 ### Carril B — datos y pantalla (30 puntos)
 | Ítem | Puntos | Notas |
 |---|---|---|
-| HU-03-01 Importación única de `xy1` | 8 | Datos a MongoDB e imágenes a MinIO; suma MinIO al compose |
+| HU-03-01 Importación única de `xy1` | 8 | Datos a MongoDB e imágenes a Garage (S3); suma Garage al compose |
 | HU-07-03a WebSocket con STOMP y vista privada | 8 | Sin autenticación; incluye lo necesario de HU-07-04 |
 | HU-08-01a Lobby: crear y unirse | 3 | |
-| HU-08-02a Tablero básico | 8 | Acciones con clics, sin drag and drop; usa los tokens de `DESIGN.md` |
+| HU-08-02a Tablero básico | 8 | Acciones con clics, sin drag and drop; usa los tokens de `DESIGN.md`; incluye `GET /api/cards?ids=` y `/api/cards/{id}/image` |
 | HU-12-02a E2E de una partida | 3 | Sin creación de mazo |
 
 **Orden:** TT-07-02 y los datos de HU-03-01 primero; después los dos carriles en paralelo; al final, la integración y HU-12-02a.
