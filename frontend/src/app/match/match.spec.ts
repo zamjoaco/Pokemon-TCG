@@ -105,19 +105,19 @@ describe('Match', () => {
 
     const page = await open();
     expect(page.textContent).toContain('Reconnecting…');
-    expect(page.textContent).toContain('K7M2QX');
     await tick(2000);
 
     expect(page.textContent).not.toContain('Reconnecting…');
+    expect(page.textContent).toContain('K7M2QX');
     expect(session.clear).not.toHaveBeenCalled();
   });
 
-  it('accepts an answer slower than the poll interval', async () => {
+  it('accepts an answer slower than the poll interval but within the timeout', async () => {
     const slow = new Subject<MatchState>();
     api.matchState.mockReturnValue(slow);
 
     const page = await open();
-    await tick(5000);
+    await tick(3000);
     slow.next('STARTED');
     await tick(0);
 
@@ -160,5 +160,27 @@ describe('Match', () => {
 
     expect(page.textContent).toContain('Copy failed');
     expect(getSelection()?.toString()).toBe('K7M2QX');
+  });
+
+  it('shows a loading state, not the waiting screen, before the first answer', async () => {
+    api.matchState.mockReturnValue(new Subject<MatchState>());
+
+    const page = await open();
+
+    expect(page.textContent).toContain('Loading the match…');
+    expect(page.textContent).not.toContain('Waiting for your opponent…');
+    expect(page.querySelector('.match__code')).toBeNull();
+  });
+
+  it('retries a poll that hangs instead of stalling', async () => {
+    api.matchState.mockReturnValueOnce(new Subject<MatchState>()).mockReturnValue(of('STARTED'));
+
+    const page = await open();
+    await tick(5000);
+    expect(page.textContent).toContain('Reconnecting…');
+    await tick(2000);
+
+    expect(api.matchState).toHaveBeenCalledTimes(2);
+    expect(page.textContent).toContain('Match ready. The board comes next.');
   });
 });

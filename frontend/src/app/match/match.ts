@@ -18,6 +18,7 @@ import {
   of,
   switchMap,
   takeWhile,
+  timeout,
   timer,
 } from 'rxjs';
 import { PlayerSession } from '../rooms/player-session';
@@ -25,6 +26,8 @@ import { RoomApi } from '../rooms/room-api';
 import { Admission, MatchState, RoomError } from '../rooms/room.models';
 
 const POLL_MS = 2000;
+/** A request that hangs longer than this counts as a failed poll, so the next tick can retry. */
+const POLL_TIMEOUT_MS = 5000;
 const COPY_FEEDBACK_MS = 2000;
 
 type PollResult = MatchState | 'REJECTED' | 'UNREACHABLE';
@@ -49,7 +52,8 @@ export class Match {
 
   /** What the page may show. The key stays out of it. */
   protected readonly room = signal<Pick<Admission, 'code' | 'playerId'> | null>(null);
-  protected readonly state = signal<MatchState | 'REJECTED'>('WAITING');
+  /** LOADING until the first answer, so a started match never flashes the waiting screen. */
+  protected readonly state = signal<MatchState | 'REJECTED' | 'LOADING'>('LOADING');
   protected readonly reconnecting = signal(false);
   protected readonly copyResult = signal<'' | 'Copied' | 'Copy failed'>('');
 
@@ -81,7 +85,7 @@ export class Match {
 
   /** Polls until the match starts or the server rejects the key. */
   private follow(matchId: string): Observable<PollResult> {
-    this.state.set('WAITING');
+    this.state.set('LOADING');
     this.reconnecting.set(false);
     const admission = this.session.find(matchId);
     this.room.set(admission && { code: admission.code, playerId: admission.playerId });
@@ -103,17 +107,16 @@ export class Match {
   }
 
   private poll({ matchId, key }: Admission): Observable<PollResult> {
-    return this.api
-      .matchState(matchId, key)
-      .pipe(
-        catchError((error: unknown) =>
-          of<PollResult>(
-            error instanceof RoomError && error.failure === 'INVALID_KEY'
-              ? 'REJECTED'
-              : 'UNREACHABLE',
-          ),
+    return this.api.matchState(matchId, key).pipe(
+      timeout(POLL_TIMEOUT_MS),
+      catchError((error: unknown) =>
+        of<PollResult>(
+          error instanceof RoomError && error.failure === 'INVALID_KEY'
+            ? 'REJECTED'
+            : 'UNREACHABLE',
         ),
-      );
+      ),
+    );
   }
 
   private show(result: PollResult): void {

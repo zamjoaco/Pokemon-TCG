@@ -4,18 +4,26 @@ import { PlayerSession } from './player-session';
 
 @Injectable()
 export class SessionStoragePlayerSession extends PlayerSession {
+  /** Fallback for this page load when the browser blocks or fills `sessionStorage`. */
+  private readonly memory = new Map<string, Admission>();
+
   private key(matchId: string): string {
     return `pd.admission.${matchId}`;
   }
 
   override save(admission: Admission): void {
-    sessionStorage.setItem(this.key(admission.matchId), JSON.stringify(admission));
+    this.memory.set(admission.matchId, admission);
+    try {
+      sessionStorage.setItem(this.key(admission.matchId), JSON.stringify(admission));
+    } catch {
+      // Kept in memory only: the match still works until the tab reloads.
+    }
   }
 
   override find(matchId: string): Admission | null {
     try {
       const raw = sessionStorage.getItem(this.key(matchId));
-      if (!raw) return null;
+      if (!raw) return this.memory.get(matchId) ?? null;
       const value: unknown = JSON.parse(raw);
       if (typeof value !== 'object' || value === null) return null;
       const candidate = value as Partial<Admission>;
@@ -26,11 +34,16 @@ export class SessionStoragePlayerSession extends PlayerSession {
         ? (candidate as Admission)
         : null;
     } catch {
-      return null;
+      return this.memory.get(matchId) ?? null;
     }
   }
 
   override clear(matchId: string): void {
-    sessionStorage.removeItem(this.key(matchId));
+    this.memory.delete(matchId);
+    try {
+      sessionStorage.removeItem(this.key(matchId));
+    } catch {
+      // Nothing stored there.
+    }
   }
 }

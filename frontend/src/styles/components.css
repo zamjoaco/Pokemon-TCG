@@ -1,8 +1,10 @@
-/* PokÈDuelist buttons and form controls. */
+/* Pok√©Duelist buttons and form controls. */
 .pd-btn {
   --btn-bg: var(--surface-2);
   --btn-fg: var(--ink);
   --cut: 8px;
+  /* Declared here, not on :root, so each size's --cut is the one used. */
+  --clip-cut: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
   display: inline-flex;
   align-items: center;
   justify-content: center;

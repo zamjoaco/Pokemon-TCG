@@ -71,7 +71,8 @@ export class Lobby {
       video.pause?.();
       return;
     }
-    video.play?.()?.catch(() => undefined);
+    // Autoplay can be refused: show the play button then, without saving it as the player's choice.
+    video.play?.()?.catch(() => this.backdropPaused.set(true));
   }
 
   protected createRoom(): void {

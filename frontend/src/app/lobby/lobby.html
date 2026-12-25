@@ -15,7 +15,6 @@
       type="button"
       class="banner__pause"
       [attr.aria-label]="backdropPaused() ? 'Play background' : 'Pause background'"
-      [attr.aria-pressed]="backdropPaused()"
       (click)="toggleBackdrop()"
     >
       @if (backdropPaused()) {
@@ -67,7 +66,7 @@
         autocomplete="off"
         autocapitalize="characters"
         spellcheck="false"
-        maxlength="8"
+        maxlength="32"
         aria-describedby="join-error"
         [attr.aria-invalid]="joinError() ? 'true' : null"
         [readOnly]="joining()"

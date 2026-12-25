@@ -23,4 +23,14 @@ describe('SessionStoragePlayerSession', () => {
     sessionStorage.setItem('pd.admission.m1', '{');
     expect(session.find('m1')).toBeNull();
   });
+  it('keeps the admission in memory when storage refuses it', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(() => session.save(admission)).not.toThrow();
+    expect(session.find('m1')).toEqual(admission);
+    session.clear('m1');
+    expect(session.find('m1')).toBeNull();
+    vi.restoreAllMocks();
+  });
 });

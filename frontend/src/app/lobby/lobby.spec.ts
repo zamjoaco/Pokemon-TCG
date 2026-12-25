@@ -65,12 +65,25 @@ describe('Lobby', () => {
     expect(localStorage.getItem('pd.lobbyBackdropPaused')).toBe('true');
     const toggle = page.querySelector('.banner__pause')!;
     expect(toggle.getAttribute('aria-label')).toBe('Play background');
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
 
     vi.mocked(HTMLMediaElement.prototype.play).mockClear();
     const again = TestBed.createComponent(Lobby);
     await again.whenStable();
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  });
+
+  it('offers play, without saving it, when the browser refuses autoplay', async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValue(
+      new DOMException('', 'NotAllowedError'),
+    );
+    const refused = TestBed.createComponent(Lobby);
+    await refused.whenStable();
+    refused.detectChanges();
+
+    const toggle = (refused.nativeElement as HTMLElement).querySelector('.banner__pause')!;
+    expect(toggle.getAttribute('aria-label')).toBe('Play background');
+    expect(toggle.hasAttribute('aria-pressed')).toBe(false);
+    expect(localStorage.getItem('pd.lobbyBackdropPaused')).toBeNull();
   });
 
   function button(text: string): HTMLButtonElement {

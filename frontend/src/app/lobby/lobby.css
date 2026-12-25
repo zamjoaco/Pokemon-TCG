@@ -147,7 +147,8 @@
 @keyframes join-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    /* The tokens set this to 0px under reduced motion, so only the fade is left there. */
+    transform: translateY(var(--enter-distance));
   }
 }
 
@@ -188,13 +189,5 @@
 @media (max-width: 480px) {
   .banner__bar {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @keyframes join-in {
-    from {
-      opacity: 0;
-    }
   }
 }

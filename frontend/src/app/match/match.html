@@ -12,6 +12,9 @@
     <!-- One live region for every state, so each change is announced. -->
     <div class="match__status" aria-live="polite">
       @switch (state()) {
+        @case ('LOADING') {
+          <p>Loading the match…</p>
+        }
         @case ('WAITING') {
           <p>Waiting for your opponent…</p>
         }
