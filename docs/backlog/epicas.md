@@ -29,7 +29,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-03 Catálogo e importación (v0.3)
 - TT-03-01 · Modelo de carta en Mongo y mapeo del JSON de pokemontcg.io (suma MongoDB al compose) · 3 · Must
-- HU-03-01 · Importación única de `xy1` (idempotente, reanudable) con imágenes a MinIO (suma MinIO al compose) · 8 · Must
+- HU-03-01 · Importación única de `xy1` (idempotente, reanudable) con imágenes a Garage S3 (suma Garage al compose, ADR-021) · 8 · Must
 - HU-03-02 · Búsqueda y filtros de cartas en menos de 500 ms · 5 · Must
 - TT-03-02 · Dump versionado del catálogo para reconstruir sin la API · 3 · Should
 - HU-03-03 · Clasificación de cartas por nivel de efecto (1, 2, 3) · 3 · Must
@@ -81,7 +81,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 ## EP-08 Tablero y UI (v0.4)
 - TT-08-01 · Rediseño visual y sistema de diseño (el anterior fue rechazado) · 8 · Must
 - HU-08-01 · Lobby: crear y unirse a partidas · 5 · Must
-- HU-08-02 · Tablero por zonas con datos en vivo (HP, daño, energías, condiciones, Premios) · 13 · Must
+- HU-08-02 · Tablero por zonas con datos en vivo (HP, daño, energías, condiciones, Premios); la parte HU-08-02a incluye `GET /api/cards?ids=` y `/api/cards/{id}/image` · 13 · Must
 - HU-08-03 · Drag & drop de cartas con selección de objetivo · 13 · Must
 - HU-08-04 · Panel de acciones con motivos de bloqueo · 5 · Must
 - HU-08-05 · Log de acciones y notificaciones · 5 · Must

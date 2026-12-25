@@ -22,7 +22,7 @@ Versión digital del Juego de Cartas Coleccionables Pokémon para dos jugadores,
 
 ## Stack
 
-Java 21 · Spring Boot 4.1.1 · Spring Cloud Gateway · Angular 21+ · PostgreSQL · MongoDB · Redis · MinIO · WebSocket/STOMP · Docker · nginx · Prometheus · Grafana · Three.js
+Java 21 · Spring Boot 4.1.1 · Spring Cloud Gateway · Angular 21+ · PostgreSQL · MongoDB · Redis · Garage (S3) · WebSocket/STOMP · Docker · nginx · Prometheus · Grafana · Three.js
 
 ## Cómo se trabaja
 
