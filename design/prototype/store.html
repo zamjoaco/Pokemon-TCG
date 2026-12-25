@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store · PokéDuelist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/store.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head st-head">
+      <h1 class="pd-page-title">Store</h1>
+      <div class="pd-tablist" role="tablist" aria-label="Store sections">
+        <button type="button" class="pd-tab" role="tab" id="t-packs" aria-controls="p-packs" aria-selected="true">Packs</button>
+        <button type="button" class="pd-tab" role="tab" id="t-cards" aria-controls="p-cards">Cards</button>
+        <button type="button" class="pd-tab" role="tab" id="t-backs" aria-controls="p-backs">Card backs</button>
+        <button type="button" class="pd-tab" role="tab" id="t-mine" aria-controls="p-mine">My packs <span class="pd-badge" id="mine-count"></span></button>
+      </div>
+      <div class="pd-head__end st-headend">
+        <p class="st-balance" id="balance"></p>
+        <button type="button" class="st-reset" id="reset" title="Restore the demo coins and packs">Reset demo</button>
+      </div>
+    </div>
+
+    <section class="pd-tabpanel st-counter" role="tabpanel" id="p-packs" aria-labelledby="t-packs">
+      <div class="st-pick">
+        <h2>Arena packs</h2>
+        <ul class="st-tiers" id="tiers"></ul>
+        <h2 class="st-typehead">Type packs <span id="type-price"></span></h2>
+        <div class="st-typegrid" id="types" role="group" aria-label="Type packs"></div>
+      </div>
+      <div class="st-stage">
+        <button type="button" class="st-round st-pause" id="pause"></button>
+        <div class="st-zone" id="zone">
+          <div class="st-carousel">
+            <button type="button" class="st-round st-prev" id="prev" aria-label="Previous pack"></button>
+            <div class="st-track" id="track" aria-hidden="true"></div>
+            <button type="button" class="st-round st-next" id="next" aria-label="Next pack"></button>
+          </div>
+          <h2 id="pack-name"></h2>
+          <p class="pd-muted" id="pack-pitch"></p>
+          <div id="qty"></div>
+          <div class="st-actions">
+            <button type="button" class="pd-btn pd-btn--primary" id="keep"></button>
+            <button type="button" class="pd-btn" id="open">Buy and open</button>
+          </div>
+          <p class="shop-reason" id="reason"></p>
+        </div>
+      </div>
+      <div class="st-odds" id="odds"></div>
+    </section>
+
+    <section class="pd-tabpanel st-cards" role="tabpanel" id="p-cards" aria-labelledby="t-cards" hidden>
+      <div class="st-feature" id="feature"></div>
+      <div>
+        <div class="st-filters" role="search" aria-label="Filter cards">
+          <div class="shop-types" id="f-types" role="group" aria-label="Types"></div>
+          <div id="f-kind"></div>
+          <div class="st-search">
+            <label class="pd-sr-only" for="f-name">Search by name</label>
+            <input class="pd-input" id="f-name" type="search" placeholder="Search by name" autocomplete="off" maxlength="60">
+          </div>
+        </div>
+        <ul class="st-grid" id="cards"></ul>
+        <p class="pd-muted" id="cards-none" hidden>No card matches those filters. Clear one to see more.</p>
+        <div id="pager" style="margin-top: var(--space-3)"></div>
+      </div>
+    </section>
+
+    <section class="pd-tabpanel st-backs" role="tabpanel" id="p-backs" aria-labelledby="t-backs" hidden>
+      <div class="st-stage" id="back-stage"></div>
+      <ul class="st-backlist" id="backs"></ul>
+    </section>
+
+    <section class="pd-tabpanel st-mine" role="tabpanel" id="p-mine" aria-labelledby="t-mine" hidden>
+      <div class="st-table">
+        <div class="st-table__head">
+          <h2>On the table</h2>
+          <button type="button" class="shop-link" id="pick-all">Add all</button>
+          <button type="button" class="shop-link" id="pick-none">Clear table</button>
+        </div>
+        <div class="st-pile" id="pile" aria-hidden="true"></div>
+        <p class="st-table__empty" id="pile-empty"></p>
+        <span class="st-table__more" id="pile-more"></span>
+      </div>
+      <div class="st-tune">
+        <h3 id="pick-name"></h3>
+        <div class="st-tune__amount" id="pick-amount">
+          <button type="button" class="shop-step__btn" id="pick-less" aria-label="One less">&minus;</button>
+          <input type="range" class="st-range" id="pick-range" min="0" step="1">
+          <button type="button" class="shop-step__btn" id="pick-more" aria-label="One more">+</button>
+          <output id="pick-out"></output>
+        </div>
+        <div class="st-tune__empty" id="pick-empty">
+          <span>You have none stored.</span>
+          <button type="button" class="pd-btn pd-btn--sm" id="pick-buy"></button>
+        </div>
+        <button type="button" class="shop-link" id="pick-odds">Odds</button>
+      </div>
+      <div class="st-dock" id="dock" role="group" aria-label="Your packs by kind"></div>      <div class="st-mega" id="mega">
+        <div>
+          <output id="mega-count" aria-live="polite"></output>
+          <p class="pd-muted" id="mega-note"></p>
+        </div>
+        <p class="shop-inside__label">Cards you can expect, by rarity</p>
+        <ul class="shop-rarities" id="mega-list"></ul>
+        <p class="shop-inside__missing" id="mega-rest"></p>
+        <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="mega-open"></button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/store-common.js"></script>
+  <script src="js/pages/store.js"></script>
+</body>
+</html>

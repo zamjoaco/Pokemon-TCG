@@ -19,6 +19,7 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 | `js/card.js` | Card, modal, icons, avatars |
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
 | `board.html`, `js/pages/board.js`, `css/pages/board.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
+| `store.html`, `js/pages/store.js`, `js/pages/store-common.js`, `css/pages/store.css` | Store: packs, single cards, card backs, stored packs and the mega opening. `store-common.js` holds the catalog, odds, purchases and opening; draws run in the browser only for the demo |
 | `img/arena.svg` | Board backdrop, original artwork |
 | `media/lobby-*.mp4`, `media/lobby-*-poster.jpg`, `js/pages/lobby-video.js` | Lobby video backdrops for Quick, Ranked and Friend (H.264, no audio; Ranked uncompressed to keep its detail), their first frames, and the script that loads and plays only the selected one and handles the pause button |
 | `_foundation-demo.html` | Every component on one page |
@@ -26,7 +27,7 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 ## Page template
 
 Screen pages live next to the demo and are named `lobby.html`, `collection.html`, `decks.html`,
-`profile.html` (the sidebar links to these names). `board.html` is reached from the lobby. Do not edit the shared files from a screen task;
+`store.html`, `profile.html` (the sidebar links to these names). `board.html` is reached from the lobby. Do not edit the shared files from a screen task;
 put page-only styles in the page.
 
 ```html
@@ -65,7 +66,7 @@ call `PD.initTabs()` there if it uses tabs.
 | `PD.icon(name) -> SVGElement` | Type names, `trainer`, `lobby`, `collection`, `decks`, `profile`, `store`, `coin`, `search`, `close`, `lock`, `check`, `plus`, `minus`, `circle`, `diamond`, `eye`, `gear` |
 | `PD.typeIcon(type, size?) -> HTMLElement` | Round labelled type badge; `size` in px |
 | `PD.avatar(key, size?) -> HTMLElement` | `ember`, `ripple`, `sprout`, `volt`, `dusk` |
-| `PD.mountShell({active}) -> HTMLElement` | `active`: `lobby`, `collection`, `decks`, `profile` |
+| `PD.mountShell({active}) -> HTMLElement` | `active`: `lobby`, `collection`, `decks`, `store`, `profile` |
 | `PD.renderPager(host, {page, pages, onChange})` | `page` is 0-based; renders nothing for a single page |
 | `PD.go(url)` | Scripted navigation with the page transition. Plain `.html` links already get it |
 | `PD.toast(message, kind?) -> {close()}` | `info` (default), `success`, `warning`, `error` |
@@ -73,6 +74,7 @@ call `PD.initTabs()` there if it uses tabs.
 | `PD.setProgress(element, value, max?)` | `element` is a `.pd-progress`; `max` defaults to 100 |
 | `PD.store.get(key, fallback?)`, `PD.store.set(key, value)`, `PD.store.remove(key)` | JSON values, keys prefixed `pd:`, memory fallback |
 | `PD.getDecks() -> Deck[]`, `PD.saveDeck(deck) -> Deck`, `PD.deleteDeck(id)` | Use these instead of `PD.data.decks`, so saved decks show up on every page |
+| `PD.syncCollection()` | Adds cards bought or pulled in the store to `PD.data.collection`; runs on load and after each purchase |
 | `PD.getProfile() -> Profile`, `PD.setProfile(patch) -> Profile` | `setProfile` refreshes the sidebar |
 | `PD.validateDeck(cardIds) -> {valid, total, errors[]}` | 60 cards, max 4 copies by name except basic Energy, at least one Basic Pokémon |
 

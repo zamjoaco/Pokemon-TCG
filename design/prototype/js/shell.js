@@ -2,7 +2,7 @@
  * App shell and shared helpers. Classic script; load after mock-data.js and card.js.
  *
  * PD.mountShell({ active? }) -> HTMLElement   injects the sidebar into <body data-shell>,
- *   active: 'lobby' | 'collection' | 'decks' | 'profile'. Also wires tabs and page transitions.
+ *   active: 'lobby' | 'collection' | 'decks' | 'store' | 'profile'. Also wires tabs and page transitions.
  * PD.go(url)                  navigate with the leave transition (use for scripted navigation)
  * PD.toast(message, kind?) -> { close() }     kind: 'info' | 'success' | 'warning' | 'error'
  * PD.initTabs(root?)          wires every [role="tablist"] under root; call again after rendering tabs.
@@ -39,6 +39,16 @@
       try { window.localStorage.removeItem(PREFIX + key); } catch (e) { /* storage blocked */ }
     }
   };
+
+  /* Cards bought or pulled in the store count as owned on every page. */
+  var seeded = Object.assign({}, PD.data.collection);
+  PD.syncCollection = function () {
+    var extra = (PD.store.get('shop', null) || {}).extra || {};
+    Object.keys(Object.assign({}, PD.data.collection, extra)).forEach(function (id) {
+      PD.data.collection[id] = (seeded[id] || 0) + (extra[id] || 0);
+    });
+  };
+  PD.syncCollection();
 
   PD.getDecks = function () {
     return PD.store.get('decks', null) || JSON.parse(JSON.stringify(PD.data.decks));
@@ -204,7 +214,8 @@
   var NAV = [
     { key: 'lobby', label: 'Lobby', href: 'lobby.html' },
     { key: 'collection', label: 'Collection', href: 'collection.html' },
-    { key: 'decks', label: 'Decks', href: 'decks.html' }
+    { key: 'decks', label: 'Decks', href: 'decks.html' },
+    { key: 'store', label: 'Store', href: 'store.html' }
   ];
 
   function renderPlayer() {
@@ -351,19 +362,6 @@
       wrap.appendChild(navItem(item, active));
       nav.appendChild(wrap);
     });
-
-    var tip = el('span', 'pd-tip');
-    var store = el('button', 'pd-nav__link');
-    store.type = 'button';
-    store.setAttribute('aria-disabled', 'true');
-    store.setAttribute('aria-describedby', 'pd-store-tip');
-    store.append(PD.icon('store'), el('span', null, 'Store'));
-    store.addEventListener('click', function () { PD.toast('The store is not open yet.', 'info'); });
-    var bubble = el('span', 'pd-tooltip', 'Coming soon');
-    bubble.id = 'pd-store-tip';
-    bubble.setAttribute('role', 'tooltip');
-    tip.append(store, bubble);
-    nav.appendChild(tip);
 
     var player = el('div', 'pd-player');
     player.dataset.active = active || '';

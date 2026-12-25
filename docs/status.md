@@ -1,6 +1,6 @@
 ---
 tags: [pokeduelist, estado]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Estado actual
@@ -13,6 +13,7 @@ updated: 2026-12-24
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
+- Tienda del prototipo (`design/prototype/store.html`): sobres básico, intermedio, pro y por tipo con probabilidades por rareza, cartas sueltas, reversos y sobres guardados con apertura múltiple. Lo comprado cuenta como propio en la colección y los mazos. Precios y probabilidades son de ejemplo.
 - Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es un álbum paginado sobre la mesa; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
@@ -42,7 +43,7 @@ updated: 2026-12-24
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
 2. Desarrollar el frontend Angular en `frontend/` tomando como base `design/prototype/` y `DESIGN.md`. El prototipo es referencia visual, no código para copiar; sus datos y reglas son de demostración.
-3. Llevar la dirección visual a lo que falta: tienda, apertura de sobres, panel admin y el constructor de mazos.
+3. Llevar la dirección visual a lo que falta: panel admin y el constructor de mazos.
 4. En el frontend real quedan por conectar idioma (EX-09) y volumen: en el prototipo solo se guardan.
 5. Sprint 3 (ver [plan de sprints](backlog/sprints.md)): HU-05-01 parte 2 (carril A) y TT-03-01 (carril B).
 6. Marcar el check `CI` como obligatorio en `develop` y `main` (lo configura quien administra el repo).

@@ -174,6 +174,17 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **No card found:** a printed card as the notice, with the search and one Clear filters action. It sits over empty card slots in the grid and over the open, empty binder.
 - **Modal:** dark, with an ember top edge. For details and short forms.
 
+## Store
+
+One tab per job: Packs, Cards, Card backs and My packs. The balance sits in the heading line, because the folded rail hides it.
+
+- **Packs:** a pick list, the pack on a counter and its contents. Each tier shows its price and EX chance. The three tiers rotate on their own (4.5s); hovering or focusing holds them, choosing anything or the pause button stops them, and they stay still under reduced motion and on touch screens. Arrows move through tiers or type packs.
+- **Contents and odds:** by rarity only, never per card: the eleven slots drawn as small cards, then the three best rarities, best first, the lower ones counted with anything better. Rarities the pack lacks go in one line.
+- **Cards:** one featured card with its buy action beside a priced grid.
+- **Card backs:** a fan preview; one back for all decks or one per deck.
+- **Buying:** purchases of 600 coins or more ask for confirmation. What is bought or pulled counts as owned on every page.
+- **My packs:** an opening table. The packs that will be opened are piled on it (up to 48 drawn, the rest counted), a dock shows the thirteen kinds with how many of each are on the table, and one slider sets the amount of the selected kind. Beside it, the cards to expect by rarity and one mega open action. The result is saved before anything animates.
+
 ## Match board
 
 A fixed 1310x714 scene without the sidebar, scaled to the window, over an original arena backdrop (`design/prototype/img/arena.svg`).
@@ -210,7 +221,8 @@ Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The bin
 ## Not decided yet
 
 - Real card art (placeholders until the XY1 import).
-- The store, pack opening and admin panels in this direction.
+- The admin panels in this direction.
+- Store prices and pack odds: the prototype uses placeholders.
 - The trainers on the board (flat stand-ins for the customizable 3D models).
 - Google sign-in on the login screen: the button is visual only until it is decided (issue #93).
 - Ranked matches: optional in the base spec (RF-03h) and planned for v1.x; the lobby already shows the mode.

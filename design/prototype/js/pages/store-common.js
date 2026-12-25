@@ -1,7 +1,7 @@
 /*
- * Store mockup, shared by the three layout options: pack catalog, odds, original pack
- * and card back art, purchase flow and pack opening. Synthetic data. In the real app
- * prices, draws and balances belong to the server; here Math.random stands in for it.
+ * Store mockup logic: pack catalog, odds, original pack and card back art, purchases
+ * and pack opening. Synthetic data. In the real app prices, draws and balances belong
+ * to the server; here Math.random stands in for it.
  */
 (function (PD) {
   'use strict';
@@ -85,27 +85,27 @@
     return out;
   }
 
-  /* -> { slots: [{n, weights}], cards: [{card, p}], atLeast: {rarity: p} }, all per pack. */
+  /* -> { slots: [{n, weights}], atLeast: {rarity: p}, expected: {rarity: cards} }, all per pack. */
   shop.odds = function (packId) {
     var pack = PACKS[packId], pool = poolFor(pack);
     var slots = pack.slots.map(function (s) { return { n: s.n, weights: usableWeights(s.weights, pool) }; });
-    function chance(perDraw) {
-      var none = 1;
-      slots.forEach(function (s) { none *= Math.pow(1 - perDraw(s.weights), s.n); });
-      return 1 - none;
-    }
-    var cards = [], atLeast = {};
-    RARITIES.slice().reverse().forEach(function (r) {
-      if (!pool[r]) return;
-      atLeast[r] = chance(function (w) { return w[r] || 0; });
-      pool[r].forEach(function (card) {
-        var p = chance(function (w) { return (w[r] || 0) / pool[r].length; });
-        if (p > 0) cards.push({ card: card, p: p });
+    var atLeast = {}, expected = {}, orBetter = {}, orBetterExpected = {};
+    RARITIES.forEach(function (r, rank) {
+      var none = 1, cards = 0, noneUp = 1, cardsUp = 0;
+      slots.forEach(function (s) {
+        none *= Math.pow(1 - (s.weights[r] || 0), s.n);
+        cards += s.n * (s.weights[r] || 0);
+        var up = RARITIES.slice(rank).reduce(function (sum, x) { return sum + (s.weights[x] || 0); }, 0);
+        noneUp *= Math.pow(Math.max(0, 1 - up), s.n);
+        cardsUp += s.n * up;
       });
+      atLeast[r] = 1 - none;
+      expected[r] = cards;
+      orBetter[r] = 1 - noneUp;
+      orBetterExpected[r] = cardsUp;
     });
-    return { slots: slots, cards: cards, atLeast: atLeast };
+    return { slots: slots, atLeast: atLeast, expected: expected, orBetter: orBetter, orBetterExpected: orBetterExpected };
   };
-
   shop.percent = function (p) {
     if (p >= 0.9995) return '100%';
     var v = p * 100;
@@ -132,11 +132,12 @@
   }
   function save(state) {
     PD.store.set('shop', state);
+    PD.syncCollection();
     document.dispatchEvent(new CustomEvent('shop:change'));
   }
   shop.state = load;
   shop.coins = function () { return PD.getProfile().coins; };
-  shop.owned = function (cardId) { return (PD.data.collection[cardId] || 0) + (load().extra[cardId] || 0); };
+  shop.owned = function (cardId) { return PD.data.collection[cardId] || 0; };
   shop.stashCount = function () {
     var stash = load().stash;
     return Object.keys(stash).reduce(function (sum, id) { return sum + stash[id]; }, 0);
@@ -144,6 +145,7 @@
   function spend(amount) { PD.setProfile({ coins: shop.coins() - amount }); }
   shop.reset = function () {
     PD.store.remove('shop');
+    PD.syncCollection();
     PD.setProfile({ coins: PD.data.profile.coins });
     document.dispatchEvent(new CustomEvent('shop:change'));
   };
@@ -152,38 +154,56 @@
   shop.shortMessage = short;
 
   /* ---------- Buying ---------- */
+  // Coins do not come back, so big purchases ask first.
+  var CONFIRM_FROM = 600;
+  function confirmSpend(cost, what, action) {
+    if (cost < CONFIRM_FROM) { action(); return; }
+    var accepted = false;
+    PD.openModal({
+      title: 'Confirm purchase',
+      body: what + ' for ' + fmt(cost) + ' coins. You will have ' + fmt(shop.coins() - cost) + ' left.',
+      actions: [
+        { label: 'Cancel', onClick: function (close) { close(); } },
+        { label: 'Buy for ' + fmt(cost) + ' coins', variant: 'primary', onClick: function (close) { accepted = true; close(); } }
+      ],
+      // Runs after the dialog closes and focus is back on the button that opened it.
+      onClose: function () { if (accepted) action(); }
+    });
+  }
+
   shop.buyPacks = function (packId, qty, openNow) {
     var pack = PACKS[packId], cost = pack.price * qty;
-    if (cost > shop.coins()) { PD.toast(short(cost), 'error'); return false; }
-    spend(cost);
-    var state = load();
-    state.stash[packId] = (state.stash[packId] || 0) + qty;
-    save(state);
-    if (openNow) {
-      var selection = {};
-      selection[packId] = qty;
-      shop.openStash(selection);
-    } else {
-      PD.toast(plural(qty, pack.name) + ' stored. Open them whenever you want.', 'success');
-    }
-    return true;
+    if (cost > shop.coins()) { PD.toast(short(cost), 'error'); return; }
+    confirmSpend(cost, plural(qty, pack.name), function () {
+      spend(cost);
+      var state = load();
+      state.stash[packId] = (state.stash[packId] || 0) + qty;
+      save(state);
+      if (openNow) {
+        var selection = {};
+        selection[packId] = qty;
+        shop.openStash(selection);
+      } else {
+        PD.toast(plural(qty, pack.name) + ' stored. Open them whenever you want.', 'success');
+      }
+    });
   };
-
   shop.singlePrice = function (card) {
     return card.supertype === 'Energy' && card.subtype === 'Basic' ? null : SINGLE_PRICE[card.rarity];
   };
 
-  shop.buyCard = function (card) {
+  shop.buyCard = function (card, done) {
     var cost = shop.singlePrice(card);
-    if (cost > shop.coins()) { PD.toast(short(cost), 'error'); return false; }
-    spend(cost);
-    var state = load();
-    state.extra[card.id] = (state.extra[card.id] || 0) + 1;
-    save(state);
-    PD.toast(card.name + ' added to your collection. You own ' + shop.owned(card.id) + '.', 'success');
-    return true;
+    if (cost > shop.coins()) { PD.toast(short(cost), 'error'); return; }
+    confirmSpend(cost, card.name, function () {
+      spend(cost);
+      var state = load();
+      state.extra[card.id] = (state.extra[card.id] || 0) + 1;
+      save(state);
+      PD.toast(card.name + ' added to your collection. You own ' + shop.owned(card.id) + '.', 'success');
+      if (done) done();
+    });
   };
-
   /* Card detail with the buy action. */
   shop.cardDialog = function (card) {
     var price = shop.singlePrice(card);
@@ -202,8 +222,10 @@
       }
       buy.addEventListener('click', function () {
         if (buy.getAttribute('aria-disabled') === 'true') return;
-        buy.setAttribute('aria-disabled', 'true'); // one purchase per click
-        if (shop.buyCard(card)) modal.close();
+        shop.buyCard(card, function () {
+          buy.setAttribute('aria-disabled', 'true'); // one purchase per click
+          modal.close();
+        });
       });
       bar.appendChild(buy);
     }
@@ -215,41 +237,6 @@
     tag.append(PD.icon('coin'), el('span', null, fmt(amount)));
     tag.setAttribute('aria-label', fmt(amount) + ' coins');
     return tag;
-  };
-
-  /* Quantity, total and the two ways to buy. */
-  shop.packDialog = function (packId) {
-    var pack = PACKS[packId], qty = 1;
-    var body = el('div', 'shop-dialog');
-    var art = shop.packArt(packId);
-    var side = el('div', 'shop-dialog__side');
-    var total = el('p', 'shop-total');
-    var reason = el('p', 'shop-reason');
-    reason.setAttribute('aria-live', 'polite');
-    var oddsButton = button('shop-link', 'Contents and odds');
-    oddsButton.addEventListener('click', function () { shop.oddsDialog(packId); });
-    var quantity = shop.segmented('Quantity', [[1, '1'], [5, '5'], [10, '10']], qty, function (value) { qty = value; update(); });
-    side.append(el('p', 'pd-muted', PACK_SIZE + ' cards. ' + pack.pitch), oddsButton, quantity, total, reason);
-    body.append(art, side);
-
-    function act(openNow) {
-      return function (close) {
-        if (pack.price * qty > shop.coins()) return;
-        close();
-        shop.buyPacks(packId, qty, openNow);
-      };
-    }
-    var modal = PD.openModal({ title: pack.name, body: body, actions: [
-      { label: 'Buy and store', variant: 'secondary', onClick: act(false) },
-      { label: 'Buy and open', variant: 'primary', onClick: act(true) }
-    ] });
-    function update() {
-      var cost = pack.price * qty, poor = cost > shop.coins();
-      total.replaceChildren(el('span', null, 'Total'), shop.priceTag(cost));
-      reason.textContent = poor ? short(cost) : '';
-      modal.el.querySelectorAll('.pd-modal__actions button').forEach(function (b) { b.setAttribute('aria-disabled', String(poor)); });
-    }
-    update();
   };
 
   /* ---------- Small controls ---------- */
@@ -269,86 +256,73 @@
     return group;
   };
 
-  shop.stepper = function (label, value, max, onChange) {
-    var group = el('div', 'shop-step');
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', label);
-    var minus = button('shop-step__btn'), out = el('output', 'shop-step__value'), plus = button('shop-step__btn');
-    minus.appendChild(PD.icon('minus'));
-    plus.appendChild(PD.icon('plus'));
-    minus.setAttribute('aria-label', 'One less: ' + label);
-    plus.setAttribute('aria-label', 'One more: ' + label);
-    function set(next, silent) {
-      value = Math.max(0, Math.min(max, next));
-      out.textContent = value;
-      minus.disabled = value === 0;
-      plus.disabled = value === max;
-      if (!silent) onChange(value);
+  /* ---------- What a pack holds, by rarity only ---------- */
+  function slotName(weights) {
+    var keys = Object.keys(weights);
+    if (keys.length > 1 && keys[0] === 'Rare') return 'Rare or better';
+    return keys.map(function (r) { return LABEL[r]; }).join(' or ');
+  }
+  function perPack(expected, chance) {
+    if (expected >= 1) {
+      var n = +expected.toFixed(1);
+      return n + ' per pack' + (n % 1 ? ' on average' : '');
     }
-    minus.addEventListener('click', function () { set(value - 1); });
-    plus.addEventListener('click', function () { set(value + 1); });
-    group.append(minus, out, plus);
-    set(value, true);
-    return group;
+    return chance > 0.6 ? 'In most packs' : 'About 1 pack in ' + Math.round(1 / chance);
+  }
+
+  shop.contents = function (packId) {
+    var odds = shop.odds(packId);
+    var box = el('div', 'shop-inside');
+
+    // The 11 cards as slots, each painted with the rarities it can turn into.
+    var strip = el('div', 'shop-strip');
+    strip.setAttribute('aria-hidden', 'true');
+    odds.slots.forEach(function (s) {
+      for (var i = 0; i < s.n; i++) {
+        var mini = el('span', 'shop-mini');
+        Object.keys(s.weights).forEach(function (r) {
+          var part = el('span');
+          part.dataset.rarity = LABEL[r];
+          part.style.flexGrow = s.weights[r];
+          mini.appendChild(part);
+        });
+        strip.appendChild(mini);
+      }
+    });
+    var words = odds.slots.map(function (s) { return s.n + ' ' + slotName(s.weights); });
+
+    // The three best rarities in the pack, best first; the lower two include anything better.
+    var rows = RARITIES.filter(function (r) { return odds.atLeast[r] > 0; }).reverse().slice(0, 3).map(function (r, i) {
+      var upward = i > 0 && r !== 'Common';
+      var chance = upward ? odds.orBetter[r] : odds.atLeast[r];
+      var count = upward ? odds.orBetterExpected[r] : odds.expected[r];
+      return shop.rarityRow(r, LABEL[r] + (upward ? ' or better' : ''), shop.percent(chance), chance, perPack(count, chance));
+    });
+    var list = el('ul', 'shop-rarities');
+    list.append.apply(list, rows);
+
+    box.append(strip, el('p', 'shop-strip__text', words.join(' \u00b7 ')),
+      el('p', 'shop-inside__label', 'Chance of at least one in a pack'), list);
+    var missing = RARITIES.filter(function (r) { return !odds.atLeast[r]; }).map(function (r) { return LABEL[r]; });
+    if (missing.length) box.appendChild(el('p', 'shop-inside__missing', 'Not in this pack: ' + missing.join(', ')));
+    return box;
   };
 
-  /* ---------- Odds ---------- */
-  function slotList(odds) {
-    var list = el('ul', 'shop-slots');
-    odds.slots.forEach(function (s) {
-      var keys = Object.keys(s.weights);
-      var row = el('li', 'shop-slot');
-      var bar = el('span', 'shop-bar');
-      bar.setAttribute('aria-hidden', 'true');
-      var words = keys.map(function (r) {
-        var part = el('span');
-        part.dataset.rarity = LABEL[r];
-        part.style.flexGrow = s.weights[r];
-        bar.appendChild(part);
-        return keys.length === 1 ? LABEL[r] : LABEL[r] + ' ' + shop.percent(s.weights[r]);
-      });
-      row.append(el('strong', null, s.n + '\u00d7'), bar, el('span', 'shop-slot__text', words.join(' \u00b7 ')));
-      list.appendChild(row);
-    });
-    return list;
-  }
-  shop.slotList = function (packId) { return slotList(shop.odds(packId)); };
-
-  shop.chances = function (packId) {
-    var odds = shop.odds(packId);
-    var row = el('dl', 'shop-chances');
-    ['Rare Holo EX', 'Rare Holo', 'Rare'].forEach(function (r) {
-      if (odds.atLeast[r] === undefined) return;
-      var cell = el('div');
-      cell.append(el('dt', null, 'At least one ' + LABEL[r]), el('dd', null, shop.percent(odds.atLeast[r])));
-      row.appendChild(cell);
-    });
+  /* One rarity: its name, a big figure, a chance bar and a short note. */
+  shop.rarityRow = function (rarity, label, figure, chance, note) {
+    var row = el('li', chance ? '' : 'is-none');
+    row.dataset.rarity = LABEL[rarity];
+    var bar = el('span', 'shop-meter');
+    bar.setAttribute('aria-hidden', 'true');
+    var fill = el('span');
+    fill.style.width = (chance * 100) + '%';
+    bar.appendChild(fill);
+    row.append(el('span', 'shop-rarity', label), el('strong', null, figure), bar, el('small', null, note));
     return row;
   };
-
-  shop.cardOddsList = function (entries) {
-    var list = el('ul', 'shop-odds');
-    entries.forEach(function (entry) {
-      var item = el('li');
-      var open = button('shop-odds__row');
-      var rarity = el('span', 'shop-rarity', LABEL[entry.card.rarity]);
-      rarity.dataset.rarity = LABEL[entry.card.rarity];
-      open.append(PD.typeIcon(entry.card.types[0] || 'trainer', 20), el('span', 'shop-odds__name', entry.card.name), rarity, el('strong', null, shop.percent(entry.p)));
-      open.addEventListener('click', function () { PD.openCardModal(entry.card); });
-      item.appendChild(open);
-      list.appendChild(item);
-    });
-    return list;
-  };
-
   shop.oddsDialog = function (packId) {
-    var odds = shop.odds(packId);
-    var body = el('div', 'pd-stack');
-    body.append(el('h3', null, PACK_SIZE + ' cards per pack'), slotList(odds), shop.chances(packId),
-      el('h3', null, 'Chance of each card in one pack'), shop.cardOddsList(odds.cards));
-    PD.openModal({ title: PACKS[packId].name + ' odds', body: body, className: 'shop-modal--odds' });
+    PD.openModal({ title: PACKS[packId].name + ' odds', body: shop.contents(packId), className: 'shop-modal--odds' });
   };
-
   /* ---------- Original pack art ---------- */
   var uid = 0;
   function svg(viewBox, markup) {
@@ -453,14 +427,17 @@
     if (state.backs.indexOf(id) !== -1) return 'owned';
     return shop.back(id).price === null ? 'locked' : 'buy';
   };
-  shop.buyBack = function (id) {
+  shop.buyBack = function (id, done) {
     var back = shop.back(id);
     if (back.price > shop.coins()) { PD.toast(short(back.price), 'error'); return; }
-    spend(back.price);
-    var state = load();
-    state.backs.push(id);
-    save(state);
-    PD.toast(back.name + ' card back is yours.', 'success');
+    confirmSpend(back.price, back.name + ' card back', function () {
+      spend(back.price);
+      var state = load();
+      state.backs.push(id);
+      save(state);
+      PD.toast(back.name + ' card back is yours.', 'success');
+      if (done) done();
+    });
   };
   shop.equipBack = function (id, deckId) {
     var state = load();
@@ -483,7 +460,7 @@
     var seen = {}, pulls = [];
     ids.forEach(function (id) {
       draw(id).forEach(function (card) {
-        var isNew = !seen[card.id] && (PD.data.collection[card.id] || 0) + (state.extra[card.id] || 0) === 0;
+        var isNew = !seen[card.id] && !shop.owned(card.id);
         seen[card.id] = true;
         state.extra[card.id] = (state.extra[card.id] || 0) + 1;
         pulls.push({ card: card, isNew: isNew });
@@ -663,49 +640,4 @@
     tear.focus({ preventScroll: true });
   }
 
-  /* ---------- Chrome for the mockups ---------- */
-  var BAG_ICON = '<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>';
-
-  /* The shared shell still shows Store as "coming soon"; swap it for this option's pages. */
-  shop.mountNav = function (option, page) {
-    PD.mountShell({ active: page });
-    var nav = document.querySelector('.pd-nav');
-    function item(key, label, href, icon) {
-      var wrap = el('span'), link = el('a', 'pd-nav__link');
-      link.href = href;
-      if (key === page) link.setAttribute('aria-current', 'page');
-      link.append(icon, el('span', null, label));
-      wrap.appendChild(link);
-      return wrap;
-    }
-    nav.querySelector('.pd-tip').replaceWith(item('store', 'Store', 'store-' + option + '.html', PD.icon('store')));
-    if (option === 'b') {
-      var bag = PD.icon('store');
-      bag.innerHTML = BAG_ICON;
-      nav.appendChild(item('bag', 'Bag', 'store-b-bag.html', bag));
-    }
-  };
-
-  /* Balance plus the switch between options. The switch is not part of the design. */
-  shop.headEnd = function (host, option) {
-    var balance = el('p', 'shop-balance');
-    var mock = el('nav', 'shop-mock');
-    mock.setAttribute('aria-label', 'Mockup options');
-    mock.appendChild(el('span', null, 'Mockup'));
-    ['a', 'b', 'c'].forEach(function (key) {
-      var link = el('a', null, key.toUpperCase());
-      link.href = 'store-' + key + '.html';
-      if (key === option) link.setAttribute('aria-current', 'true');
-      mock.appendChild(link);
-    });
-    var reset = button(null, 'Reset');
-    reset.title = 'Restore the demo coins and packs';
-    reset.addEventListener('click', shop.reset);
-    mock.appendChild(reset);
-    function paint() { balance.replaceChildren(el('span', 'pd-muted', 'Balance'), shop.priceTag(shop.coins())); }
-    document.addEventListener('shop:change', paint);
-    paint();
-    host.classList.add('shop-headend', 'pd-head__end');
-    host.append(balance, mock);
-  };
 })(window.PD = window.PD || {});
