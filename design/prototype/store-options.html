@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store options · PokéDuelist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    main { max-width: 900px; margin: 0 auto; padding: var(--space-7) var(--space-5); }
+    h1 { margin-bottom: var(--space-5); text-transform: uppercase; }
+    table { width: 100%; }
+    th, td { padding: var(--space-4) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    thead th { font-family: var(--font-display); font-size: var(--text-sm); text-transform: uppercase; color: var(--ink-soft); }
+    tbody th { white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Store: pick a layout</h1>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Option</th><th scope="col">Stored packs</th><th scope="col">Card backs</th><th scope="col">Pack odds</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a class="pd-btn" href="store-a.html">A · Tabs</a></th><td>"My packs" tab inside the Store.</td><td>Store tab: buy and equip in one place.</td><td>Window on request.</td></tr>
+          <tr><th scope="row"><a class="pd-btn" href="store-b.html">B · Store + Bag</a></th><td>New "Bag" section in the sidebar.</td><td>Bought in the Store, equipped in the Bag.</td><td>Unfold under each pack.</td></tr>
+          <tr><th scope="row"><a class="pd-btn" href="store-c.html">C · Counter</a></th><td>Tray fixed at the bottom of the Store.</td><td>Store section, one back per deck.</td><td>Always beside the pack.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

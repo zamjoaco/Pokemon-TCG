@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bag (option B) · PokéDuelist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/store.css">
+  <style>
+    .bag { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: var(--space-6); }
+    .bag h2 { margin-bottom: var(--space-4); font-size: var(--text-lg); text-transform: uppercase; }
+    .bag-piles { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-6); list-style: none; --pack-w: 118px; }
+    .bag-piles li { display: grid; justify-items: center; gap: var(--space-2); }
+    .bag-stack { position: relative; display: grid; padding: 0; background: transparent; border: 0; }
+    .bag-stack .shop-pack { grid-area: 1 / 1; transform: translate(calc(var(--i) * 6px), calc(var(--i) * -5px)); transition: transform var(--dur-base) var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) {
+      .bag-stack:hover .shop-pack { transform: translate(calc(var(--i) * 14px), calc(var(--i) * -8px)) rotate(calc(var(--i) * 3deg)); }
+    }
+    .bag-stack .pd-badge { position: absolute; right: -10px; bottom: 6px; font-size: var(--text-md); }
+    .bag-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+    .bag-total strong { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .bag-backs { border-left: 1px solid var(--line); padding-left: var(--space-5); --back-w: 92px; }
+    .bag-backs ul { display: grid; list-style: none; margin-bottom: var(--space-3); }
+    .bag-backs label { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer; --back-w: 30px; }
+    .bag-backs input { width: 18px; height: 18px; accent-color: var(--ember-hi); }
+    .bag-backs label span:last-child { margin-left: auto; font-size: var(--text-sm); color: var(--ink-soft); }
+    .bag-backs a { font-size: var(--text-sm); font-weight: 600; }
+
+    @media (max-width: 1000px) {
+      .bag { grid-template-columns: 1fr; }
+      .bag-backs { border-left: 0; padding-left: 0; }
+    }
+  </style>
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head">
+      <h1 class="pd-page-title">Bag</h1>
+      <div id="head-end"></div>
+    </div>
+    <div class="bag">
+      <section aria-labelledby="h-packs">
+        <h2 id="h-packs">Unopened packs</h2>
+        <div id="piles"></div>
+        <div class="bag-total" id="total"></div>
+      </section>
+      <section class="bag-backs" aria-labelledby="h-backs">
+        <h2 id="h-backs">Card backs</h2>
+        <div id="preview"></div>
+        <fieldset style="border: 0">
+          <legend class="pd-sr-only">Card back in use</legend>
+          <ul id="backs"></ul>
+        </fieldset>
+        <a href="store-b.html#backs">Get more in the Store</a>
+      </section>
+    </div>
+  </main>
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/store-common.js"></script>
+  <script src="js/pages/store-b.js"></script>
+</body>
+</html>

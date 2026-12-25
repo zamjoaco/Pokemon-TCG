@@ -1,0 +1,113 @@
+/* Store mockup, shared pieces. Each option adds its own layout in its HTML file. */
+[data-rarity="Common"] { --rarity: #8a8d88; }
+[data-rarity="Uncommon"] { --rarity: var(--leaf); }
+[data-rarity="Rare"] { --rarity: var(--type-water); }
+[data-rarity="Holo"] { --rarity: var(--sun); }
+[data-rarity="EX"] { --rarity: var(--ember-hi); }
+
+/* ---------- Head ---------- */
+.shop-headend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.shop-balance { display: flex; align-items: center; gap: var(--space-2); }
+.shop-price { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; font-weight: 800; color: var(--sun); }
+.pd-btn .shop-price { color: inherit; }
+.shop-mock { display: flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px; border: 1px dashed var(--line); border-radius: var(--radius-sm); font-size: var(--text-xs); color: var(--ink-soft); }
+.shop-mock > span { margin-right: var(--space-1); }
+.shop-mock a, .shop-mock button { display: grid; place-items: center; min-width: 28px; min-height: 28px; padding: 0 6px; font-weight: 700; text-decoration: none; background: transparent; border: 0; border-radius: var(--radius-sm); }
+.shop-mock a[aria-current] { color: var(--on-accent); background: var(--ink); }
+
+/* ---------- Controls ---------- */
+.shop-seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.shop-seg__btn { min-height: 38px; min-width: 44px; padding: 0 var(--space-4); font-family: var(--font-display); font-size: var(--text-md); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); background: transparent; border: 0; transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.shop-seg__btn[aria-pressed="true"] { color: #fff; background: var(--ember); }
+.shop-seg__btn:active { transform: scale(0.97); }
+.shop-step { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.shop-step__btn { display: grid; place-items: center; width: 40px; height: 40px; background: var(--surface-2); border: 0; transition: transform var(--dur-fast) var(--ease-out); }
+.shop-step__btn:active:not(:disabled) { transform: scale(0.94); }
+.shop-step__btn:disabled { color: #70736f; background: transparent; }
+.shop-step__value { min-width: 44px; text-align: center; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.shop-link { min-height: 36px; padding: 0; font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; background: transparent; border: 0; justify-self: start; }
+.shop-reason { font-size: var(--text-sm); font-weight: 600; color: var(--ember-hi); }
+.shop-reason:empty { display: none; }
+
+/* Type filter buttons: pressed ones gain a ring, so color is not the only cue. */
+.shop-types { display: flex; flex-wrap: wrap; gap: 6px; }
+.shop-types button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; background: transparent; border: 0; border-radius: 50%; transition: transform var(--dur-fast) var(--ease-out); }
+.shop-types button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.shop-types button:active { transform: scale(0.92); }
+
+/* ---------- Pack and card back ---------- */
+.shop-pack { display: block; width: var(--pack-w, 120px); aspect-ratio: 100 / 156; flex: none; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.5)); }
+.shop-pack svg { width: 100%; height: 100%; }
+.shop-back { display: block; width: var(--back-w, 110px); aspect-ratio: 63 / 88; flex: none; overflow: hidden; border-radius: calc(var(--back-w, 110px) * 0.06); box-shadow: var(--shadow-md); }
+.shop-back svg { width: 100%; height: 100%; }
+.shop-fan { position: relative; display: grid; place-items: center; height: calc(var(--back-w, 110px) * 1.8); }
+.shop-fan .shop-back { grid-area: 1 / 1; transform: translateX(calc(var(--i) * var(--back-w, 110px) * 0.42)) translateY(calc(var(--i) * var(--i) * 6px)) rotate(calc(var(--i) * 7deg)); }
+
+/* ---------- Dialogs ---------- */
+.shop-dialog { display: flex; gap: var(--space-5); align-items: flex-start; --pack-w: 130px; }
+.shop-dialog__side { display: grid; gap: var(--space-3); justify-items: start; flex: 1; }
+.shop-total { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-lg); }
+.shop-buyline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.shop-modal--odds { width: min(560px, calc(100vw - 32px)); }
+
+/* ---------- Odds ---------- */
+.shop-slots { display: grid; gap: var(--space-2); list-style: none; }
+.shop-slot { display: grid; grid-template-columns: 30px 90px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.shop-slot strong { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.shop-slot__text { font-size: var(--text-sm); line-height: 1.35; }
+.shop-bar { display: flex; gap: 2px; height: 8px; }
+.shop-bar span { min-width: 4px; flex-basis: 0; background: var(--rarity); }
+.shop-chances { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); }
+.shop-chances dt { font-size: var(--text-xs); color: var(--ink-soft); }
+.shop-chances dd { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.shop-odds { list-style: none; }
+.shop-odds li + li { border-top: 1px solid var(--line); }
+.shop-odds__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 52px; align-items: center; gap: var(--space-3); width: 100%; min-height: 40px; text-align: left; background: transparent; border: 0; }
+.shop-odds__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shop-odds__row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.shop-rarity { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--ink-soft); }
+.shop-rarity::before { content: ""; width: 8px; height: 8px; background: var(--rarity); rotate: 45deg; }
+@media (hover: hover) and (pointer: fine) { .shop-odds__row:hover { background: var(--surface-2); } }
+
+/* ---------- Opening ---------- */
+.shop-open { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); color: var(--ink); background: radial-gradient(70% 55% at 50% 0%, rgb(158 47 31 / 0.28), transparent 70%), var(--ground); border: 0; overflow: hidden; }
+.shop-open::backdrop { background: #000; }
+.shop-open__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
+.shop-open__head h2 { font-size: var(--text-2xl); text-transform: uppercase; line-height: 1; }
+.shop-open__actions { display: flex; gap: var(--space-3); margin-left: auto; }
+.shop-open__stage { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; }
+
+.shop-sealed { margin: auto; display: grid; justify-items: center; gap: var(--space-6); }
+.shop-pile { display: grid; --pack-w: 190px; }
+.shop-pile .shop-pack { grid-area: 1 / 1; transform: translateX(calc(var(--i) * 46px)) rotate(calc(var(--i) * 4deg)); transition: transform 420ms var(--ease-out), opacity 420ms var(--ease-out); }
+.shop-sealed.is-torn .shop-pack { opacity: 0; transform: translateX(calc(var(--i) * 120px)) translateY(40px) rotate(calc(var(--i) * 10deg)) scale(1.08); }
+.shop-sealed.is-torn .pd-btn { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+
+.shop-deal { --deal-w: clamp(96px, min(13vw, 25dvh), 168px); margin: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5) var(--space-4); max-width: calc(var(--deal-w) * 6 + var(--space-4) * 5); }
+.shop-deal .shop-flip { transition: opacity var(--dur-pop) var(--ease-out), translate var(--dur-pop) var(--ease-out); transition-delay: calc(var(--i) * 35ms); }
+@starting-style { .shop-deal .shop-flip { opacity: 0; translate: 0 24px; } }
+
+.shop-flip { position: relative; display: block; flex: none; width: var(--fw); aspect-ratio: 63 / 88; padding: 0; background: transparent; border: 0; perspective: 900px; }
+.shop-flip__inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 420ms var(--ease-out); }
+.shop-flip.is-up .shop-flip__inner { transform: rotateY(180deg); }
+.shop-flip.is-instant .shop-flip__inner { transition: none; }
+.shop-flip__back, .shop-flip__front { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.shop-flip__back { --back-w: var(--fw); }
+.shop-flip__back .shop-back { width: 100%; }
+.shop-flip__front { transform: rotateY(180deg); border-radius: calc(var(--fw) * 0.06); }
+.shop-flip__tags { position: absolute; left: 0; right: 0; bottom: -10px; display: flex; justify-content: center; gap: 4px; }
+/* Holo and EX keep a gold or ember edge once face up; the badge says which. */
+.shop-flip.is-up[data-rarity="Holo"] .shop-flip__front, .shop-flip.is-up[data-rarity="EX"] .shop-flip__front { box-shadow: 0 0 0 3px var(--rarity), 0 14px 28px rgb(0 0 0 / 0.55); }
+.shop-flip:active { scale: 0.97; }
+
+.shop-summary { display: flex; flex-direction: column; gap: var(--space-4); padding: 4px 4px var(--space-6); }
+.shop-summary__best, .shop-summary__rest { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-flip__inner { transition: none; }
+  .shop-flip__back, .shop-flip__front { transition: opacity var(--dur-base) ease; }
+  .shop-flip.is-up .shop-flip__back { opacity: 0; }
+  .shop-pile .shop-pack { transition: opacity var(--dur-base) ease; }
+  .shop-sealed.is-torn .shop-pack { transform: translateX(calc(var(--i) * 46px)) rotate(calc(var(--i) * 4deg)); }
+  .shop-deal .shop-flip { transition: opacity var(--dur-base) ease; transition-delay: 0ms; }
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store C · PokéDuelist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/store.css">
+  <style>
+    :root { --dock-h: 108px; }
+    body[data-shell] .pd-main { padding-bottom: calc(var(--dock-h) + var(--space-3)); }
+    body[data-shell] .pd-toasts { bottom: calc(var(--dock-h) + var(--space-3)); }
+    .pd-head { margin-bottom: var(--space-4); }
+
+    .sc-counter { display: grid; grid-template-columns: 220px minmax(0, 1fr) 330px; gap: var(--space-5); height: calc(100dvh - var(--dock-h) - 108px); min-height: 470px; }
+    .sc-pick { display: flex; flex-direction: column; gap: var(--space-2); }
+    .sc-pick h2, .sc-odds h2 { font-size: var(--text-md); text-transform: uppercase; color: var(--ink-soft); }
+    .sc-tiers { display: grid; gap: 2px; list-style: none; margin-bottom: var(--space-4); }
+    .sc-tiers button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 var(--space-3); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 800; text-transform: uppercase; text-align: left; background: transparent; border: 0; clip-path: var(--clip-cut); transition: background-color var(--dur-fast) var(--ease-out); }
+    .sc-tiers button[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--ink); }
+    .sc-typegrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-2); justify-items: center; }
+    .sc-typegrid button { width: 38px; height: 38px; }
+
+    .sc-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); background: radial-gradient(50% 40% at 50% 34%, rgb(255 255 255 / 0.07), transparent 70%), var(--surface); clip-path: var(--clip-cut); --cut: 26px; }
+    .sc-tilt { perspective: 900px; --pack-w: clamp(130px, 24dvh, 200px); }
+    .sc-tilt .shop-pack { transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+    .sc-tilt.is-tilting .shop-pack { transition: transform 100ms var(--ease-out); }
+    @starting-style { .sc-tilt .shop-pack { opacity: 0; transform: translateY(16px) scale(0.96); } }
+    .sc-stage h2 { font-size: var(--text-2xl); text-transform: uppercase; line-height: 1; }
+    .sc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+    .sc-odds { display: flex; flex-direction: column; gap: var(--space-3); min-height: 0; }
+    .sc-odds .shop-slot { grid-template-columns: 28px 70px minmax(0, 1fr); }
+    .sc-chase { min-height: 0; overflow: auto; }
+
+    .sc-cards { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+    .sc-feature { display: grid; justify-items: center; gap: var(--space-3); }
+    .sc-feature .pd-card { --card-w: min(270px, 34dvh); }
+    .sc-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+    .sc-filters .pd-input { width: 190px; min-height: 40px; margin-left: auto; }
+    .sc-grid { display: flex; flex-wrap: wrap; gap: 10px var(--space-3); list-style: none; }
+    .sc-grid .pd-card { --card-w: 90px; }
+    .sc-grid button[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    .sc-backs { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: var(--space-6); height: calc(100dvh - var(--dock-h) - 108px); min-height: 470px; }
+    .sc-backs .sc-stage { --back-w: clamp(110px, 21dvh, 170px); }
+    .sc-backlist { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); align-content: center; list-style: none; --back-w: 70px; }
+    .sc-backlist li { display: grid; justify-items: center; align-content: start; gap: 2px; font-size: var(--text-xs); color: var(--ink-soft); text-align: center; }
+    .sc-backlist button { padding: 3px; background: transparent; border: 2px solid transparent; border-radius: 8px; transition: transform var(--dur-fast) var(--ease-out); }
+    .sc-backlist button[aria-pressed="true"] { border-color: var(--ink); }
+    .sc-backlist button:active { transform: scale(0.95); }
+    .sc-use { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
+    .sc-use .pd-select { width: auto; min-height: 44px; }
+
+    .sc-dock { position: fixed; inset: auto 0 0 var(--side-w); z-index: 20; display: flex; align-items: center; gap: var(--space-5); height: var(--dock-h); padding: 0 var(--space-6); background: var(--sky-deep); border-top: 1px solid var(--line); }
+    .sc-dock h2 { font-size: var(--text-lg); text-transform: uppercase; line-height: 1.1; }
+    .sc-dock__label { flex: none; font-size: var(--text-sm); color: var(--ink-soft); }
+    .sc-tray { display: flex; flex: 1; gap: var(--space-5); min-width: 0; overflow-x: auto; padding: var(--space-2); list-style: none; --pack-w: 48px; }
+    .sc-tray button { position: relative; flex: none; padding: 0; background: transparent; border: 0; transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+    .sc-tray button[aria-pressed="false"] { opacity: 0.35; }
+    .sc-tray button[aria-pressed="true"] { transform: translateY(-4px); }
+    .sc-tray button:active { transform: scale(0.95); }
+    .sc-tray .pd-badge { position: absolute; right: -12px; bottom: 0; }
+    /* A pack that just arrived drops into the tray. */
+    .sc-tray li.is-new button { animation: sc-drop 320ms var(--ease-out); }
+    @keyframes sc-drop { from { opacity: 0; translate: 0 -28px; } }
+
+    @media (max-width: 1050px) {
+      .sc-counter, .sc-cards, .sc-backs { grid-template-columns: 1fr; height: auto; }
+      .sc-stage { padding: var(--space-5) var(--space-3); }
+    }
+    @media (max-width: 700px) {
+      .sc-dock { inset: auto 0 56px 0; padding: 0 var(--space-3); gap: var(--space-3); }
+      .sc-dock__label { display: none; }
+      body[data-shell] .pd-main { padding-bottom: calc(var(--dock-h) + 80px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sc-tray li.is-new button { animation: none; }
+    }
+  </style>
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head">
+      <h1 class="pd-page-title">Store</h1>
+      <div id="view"></div>
+      <div id="head-end"></div>
+    </div>
+
+    <section class="sc-counter" id="v-packs" aria-label="Packs">
+      <div class="sc-pick">
+        <h2>Arena packs</h2>
+        <ul class="sc-tiers" id="tiers"></ul>
+        <h2>Type packs</h2>
+        <div class="shop-types sc-typegrid" id="types" role="group" aria-label="Type packs"></div>
+      </div>
+      <div class="sc-stage" id="stage"></div>
+      <div class="sc-odds" id="odds"></div>
+    </section>
+
+    <section class="sc-cards" id="v-cards" aria-label="Single cards" hidden>
+      <div class="sc-feature" id="feature"></div>
+      <div>
+        <div class="sc-filters" role="search" aria-label="Filter cards">
+          <div class="shop-types" id="f-types" role="group" aria-label="Types"></div>
+          <div id="f-kind"></div>
+          <label class="pd-sr-only" for="f-name">Search by name</label>
+          <input class="pd-input" id="f-name" type="search" placeholder="Search by name" autocomplete="off" maxlength="60">
+        </div>
+        <ul class="sc-grid" id="cards"></ul>
+        <p class="pd-muted" id="cards-none" hidden>No card matches those filters. Clear one to see more.</p>
+        <div id="pager" style="margin-top: var(--space-3)"></div>
+      </div>
+    </section>
+
+    <section class="sc-backs" id="v-backs" aria-label="Card backs" hidden>
+      <div class="sc-stage" id="back-stage"></div>
+      <ul class="sc-backlist" id="backs"></ul>
+    </section>
+  </main>
+
+  <aside class="sc-dock" aria-labelledby="h-dock">
+    <div>
+      <h2 id="h-dock">Your packs</h2>
+      <p class="sc-dock__label" id="dock-label" aria-live="polite"></p>
+    </div>
+    <ul class="sc-tray" id="tray"></ul>
+    <button type="button" class="pd-btn pd-btn--lg" id="mega"></button>
+  </aside>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/store-common.js"></script>
+  <script src="js/pages/store-c.js"></script>
+</body>
+</html>
