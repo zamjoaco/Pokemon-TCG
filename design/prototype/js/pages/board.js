@@ -267,9 +267,20 @@
     }
     render();
     setTimeout(function () {
-      if (me.active.damage >= me.active.card.hp) return knockedOut(myTurn);
-      myTurn();
+      if (me.active.damage >= me.active.card.hp) return knockedOut(afterFoe);
+      afterFoe();
     }, 900);
+  }
+
+  // The checkup also runs after the opponent's turn.
+  function afterFoe() {
+    game.phase = 3;
+    checkup(me.active);
+    checkup(foe.active);
+    if (knockOutFoe()) return;
+    render();
+    if (me.active.damage >= me.active.card.hp) return knockedOut(myTurn);
+    myTurn();
   }
 
   function knockedOut(then) {
