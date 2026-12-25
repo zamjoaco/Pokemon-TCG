@@ -9,6 +9,7 @@ import com.pokeduelist.engine.model.PlayerId;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,7 +43,8 @@ class Rooms implements PlayerKeys {
     }
 
     /** Seats the second player and starts the match. If it cannot start, the room keeps waiting. */
-    Admission join(String code) {
+    Admission join(String typedCode) {
+        String code = typedCode.strip().toUpperCase(Locale.ROOT);
         Room room = rooms.get(code);
         if (room == null) {
             throw new GameException(GameErrorCode.ROOM_NOT_FOUND, Map.of("code", code));

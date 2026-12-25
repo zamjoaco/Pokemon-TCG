@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.pokeduelist.app.game.GameException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -26,6 +27,16 @@ class RoomsTests {
         assertThat(first.code()).matches("[A-HJKMNP-Z2-9]{6}").isNotEqualTo(second.code());
         assertThat(first.key()).matches("[A-Za-z0-9_-]{24}").isNotEqualTo(second.key());
         assertThat(first.toString()).doesNotContain(first.key());
+    }
+
+    @Test
+    void joiningIgnoresCaseAndSurroundingSpaces() {
+        String code = rooms.create().code();
+
+        assertThat(rooms.join(" " + code.toLowerCase(Locale.ROOT) + " ").code()).isEqualTo(code);
+        assertThatThrownBy(() -> rooms.join(" abc100 "))
+                .isInstanceOfSatisfying(GameException.class,
+                        e -> assertThat(e.error().details()).containsEntry("code", "ABC100"));
     }
 
     @Test

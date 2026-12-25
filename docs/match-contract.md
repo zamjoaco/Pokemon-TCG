@@ -53,7 +53,7 @@ La clave secreta viaja en el header `X-Player-Key`. **Nunca en la URL** (quedar�
 
 ### Unirse
 
-`POST /api/rooms/K7M2QX/join`, sin body. Respuesta `200`:
+`POST /api/rooms/K7M2QX/join`, sin body. El código no distingue mayúsculas de minúsculas y se ignoran los espacios de los extremos; las respuestas lo devuelven en mayúsculas. Respuesta `200`:
 
 ```json
 { "code": "K7M2QX", "matchId": "m-7f3a", "playerId": "p2", "key": "Hn5dPq7-R2aYv9CzM1tGx3Ub" }
