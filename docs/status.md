@@ -20,7 +20,7 @@ updated: 2026-12-24
 - Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
 
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
-- Definido que cada carta tendrá 5 niveles de acabado por fusión de repetidas. El diseño visual queda para más adelante; hay una maqueta de referencia (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
+- Definidos los 5 niveles de acabado de las cartas de Pokémon por fusión de repetidas: Bronce, Plata, Oro, Diamante y Ascendido. El diseño visual ya se eligió sobre una maqueta (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
 - **Sprint 0** (PRs #90, #91 y #92, issues #3 a #6):
   - Build Maven multi-módulo (`engine`, `app`, `gateway`) sobre Spring Boot 4.1.1, con el wrapper verificado por checksum. Versiones compatibles en [ADR-017](decisions/017-versiones-verificadas-boot-4-1.md).
   - `infra/docker-compose.yml` con PostgreSQL para desarrollo local (puerto solo en `127.0.0.1`).
