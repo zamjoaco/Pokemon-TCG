@@ -1,12 +1,13 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, Signal, inject, signal } from '@angular/core';
-import { IMessage, IPublishParams, RxStomp, RxStompConfig } from '@stomp/rx-stomp';
+import { IFrame, IMessage, IPublishParams, RxStomp, RxStompConfig } from '@stomp/rx-stomp';
 import { interval, Observable, Subject, Subscription } from 'rxjs';
 import { Command, ErrorMessage, MatchSocketMessage, MatchUpdate } from './match.models';
 import { MatchSocket } from './match-socket';
 
 export interface StompClient {
   readonly connected$: Observable<unknown>;
+  readonly stompErrors$: Observable<IFrame>;
   configure(config: RxStompConfig): void;
   activate(): void;
   deactivate(): Promise<void>;
@@ -41,6 +42,7 @@ export class StompMatchSocket extends MatchSocket {
   private client: StompClient | null = null;
   private activeMatchId: string | null = null;
   private activeKey: string | null = null;
+  private invalidKeyReported = false;
 
   override readonly update: Signal<MatchUpdate | null> = this.currentUpdate.asReadonly();
   override readonly messages$: Observable<MatchSocketMessage> = this.messageSubject.asObservable();
@@ -49,6 +51,7 @@ export class StompMatchSocket extends MatchSocket {
     this.disconnect();
     this.activeMatchId = matchId;
     this.activeKey = key;
+    this.invalidKeyReported = false;
     this.currentUpdate.set(null);
 
     const client = this.factory.create();
@@ -69,6 +72,9 @@ export class StompMatchSocket extends MatchSocket {
     );
     this.subscriptions.add(
       client.connected$.subscribe(() => this.loadSnapshot()),
+    );
+    this.subscriptions.add(
+      client.stompErrors$.subscribe((frame) => this.receiveStompError(frame)),
     );
     client.activate();
   }
@@ -141,6 +147,13 @@ export class StompMatchSocket extends MatchSocket {
     } catch {
       // Ignore malformed frames; only contract messages enter the public streams.
     }
+  }
+
+  private receiveStompError(frame: IFrame): void {
+    if (frame.headers['message'] !== 'INVALID_KEY' || this.invalidKeyReported) return;
+    this.invalidKeyReported = true;
+    void this.client?.deactivate();
+    this.messageSubject.next({ type: 'ERROR', code: 'INVALID_KEY', details: {} });
   }
 
   private acceptUpdate(update: MatchUpdate): void {

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { IMessage, IPublishParams, RxStompConfig } from '@stomp/rx-stomp';
+import { IFrame, IMessage, IPublishParams, RxStompConfig } from '@stomp/rx-stomp';
 import { Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +13,7 @@ import {
 
 class FakeStompClient implements StompClient {
   readonly connected$ = new Subject<unknown>();
+  readonly stompErrors$ = new Subject<IFrame>();
   readonly matchFrames = new Subject<IMessage>();
   readonly errorFrames = new Subject<IMessage>();
   config?: RxStompConfig;
@@ -135,6 +136,17 @@ describe('StompMatchSocket', () => {
     expect(factory.client.config?.connectHeaders).toEqual({ playerKey: 'secret' });
     expect(factory.client.config?.brokerURL).toMatch(/^wss?:\/\/[^/]+\/ws$/);
     expect(factory.client.activated).toBe(true);
+  });
+
+  it('deactivates on INVALID_KEY and emits one normalized error', () => {
+    const received: unknown[] = [];
+    socket.messages$.subscribe((message) => received.push(message));
+    socket.connect('m1', 'secret');
+    const invalidKeyFrame = { headers: { message: 'INVALID_KEY' } } as unknown as IFrame;
+    factory.client.stompErrors$.next(invalidKeyFrame);
+    factory.client.stompErrors$.next(invalidKeyFrame);
+    expect(factory.client.deactivated).toBe(true);
+    expect(received).toEqual([{ type: 'ERROR', code: 'INVALID_KEY', details: {} }]);
   });
 
   it('reloads the authenticated snapshot after every connection', () => {
