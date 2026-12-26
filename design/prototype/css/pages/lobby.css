@@ -56,6 +56,16 @@
   .battle[data-mode="ranked"] .battle__scene--ranked { background-image: url("../../media/lobby-ranked-poster.jpg"); }
   .battle[data-mode="friendly"] .battle__scene--friendly { background-image: url("../../media/lobby-friendly-poster.jpg"); }
 }
+/* Performance mode: the same stills, and the stadium art stops moving too. */
+:root[data-performance] .battle { background-image: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 65%, rgb(14 15 16 / 0.75)), url("../../img/stadium-arena.svg#still"); }
+:root[data-performance] .battle__scene { scale: none !important; }
+:root[data-performance] .battle__video,
+:root[data-performance] .battle__pause { display: none; }
+:root[data-performance] .battle[data-mode="casual"] .battle__scene--casual { background-image: url("../../media/lobby-casual-poster.jpg"); }
+:root[data-performance] .battle[data-mode="ranked"] .battle__scene--ranked { background-image: url("../../media/lobby-ranked-poster.jpg"); }
+:root[data-performance] .battle[data-mode="friendly"] .battle__scene--friendly { background-image: url("../../media/lobby-friendly-poster.jpg"); }
+:root[data-performance] .radar::before { opacity: 1; }
+:root[data-performance] .ticker__text { opacity: 1; transform: none; }
 .battle h2 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 0.95; text-align: center; text-transform: uppercase; text-shadow: 0 2px 16px rgb(0 0 0 / 0.8); }
 
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-2); width: min(780px, 100%); }
@@ -76,12 +86,12 @@
 @starting-style { .fan__slot { opacity: 0; translate: 0 24px; } }
 /* The fan opens when the main action is about to be used, by pointer or keyboard. */
 @media (prefers-reduced-motion: no-preference) {
-  .battle:has(.battle__actions :focus-visible) .fan__slot:nth-child(1) { --angle: -13deg; }
-  .battle:has(.battle__actions :focus-visible) .fan__slot:nth-child(3) { --angle: 13deg; }
+  :root:not([data-performance]) .battle:has(.battle__actions :focus-visible) .fan__slot:nth-child(1) { --angle: -13deg; }
+  :root:not([data-performance]) .battle:has(.battle__actions :focus-visible) .fan__slot:nth-child(3) { --angle: 13deg; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(1) { --angle: -13deg; }
-  .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(3) { --angle: 13deg; }
+  :root:not([data-performance]) .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(1) { --angle: -13deg; }
+  :root:not([data-performance]) .battle:has(.battle__actions .pd-btn:hover) .fan__slot:nth-child(3) { --angle: 13deg; }
 }
 @container (max-width: 640px) { .bar { grid-template-columns: minmax(0, 1fr); } }
 

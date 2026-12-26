@@ -3,7 +3,7 @@
   'use strict';
   var shop = PD.shop, el = shop.el, button = shop.button;
   var $ = function (id) { return document.getElementById(id); };
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = PD.reducedMotion;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   // Without hover nothing holds the rotation, and the buy button would change under the finger.
   var touch = window.matchMedia('(hover: none), (pointer: coarse)');

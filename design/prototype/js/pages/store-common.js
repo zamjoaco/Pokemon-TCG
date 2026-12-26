@@ -502,7 +502,7 @@
     };
     node.addEventListener('click', function (event) {
       // event.detail is 0 for keyboard activation, which should not wait for an animation.
-      if (node.reveal(event.detail === 0)) node.dispatchEvent(new CustomEvent('shop:reveal', { bubbles: true }));
+      if (node.reveal(event.detail === 0 || PD.settings().performance)) node.dispatchEvent(new CustomEvent('shop:reveal', { bubbles: true }));
       else PD.openCardModal(pull.card);
     });
     return node;
@@ -549,7 +549,7 @@
     actions.appendChild(done);
 
     tear.addEventListener('click', function (event) {
-      var instant = event.detail === 0;
+      var instant = event.detail === 0 || PD.settings().performance;
       sealed.classList.add('is-torn');
       tear.disabled = true;
       timers.push(setTimeout(function () { (mega ? showSummary : showPack)(instant); }, instant ? 0 : 420));
@@ -583,7 +583,7 @@
       stage.replaceChildren(row);
       var all = button('pd-btn pd-btn--sm pd-btn--primary', 'Reveal all');
       all.dataset.all = 'true';
-      all.addEventListener('click', function (event) { cascade(flips, event.detail === 0); });
+      all.addEventListener('click', function (event) { cascade(flips, event.detail === 0 || PD.settings().performance); });
       actions.prepend(all);
       var left = load().stash[ids[0]] || 0;
       if (left) {

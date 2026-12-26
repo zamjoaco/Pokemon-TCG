@@ -14,7 +14,7 @@
 
   var root = document.getElementById('dk-root');
   var live = document.getElementById('dk-live');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = PD.reducedMotion;
   var builder = null;      // state of the open builder, null on the list
   var drag = null;         // { id, from: 'collection' | 'deck' } while dragging
   var openDeck = null;     // id of the expanded row on the list
@@ -49,7 +49,7 @@
 
   // One running animation per element and channel, so a new one always replaces the old.
   function play(node, frames, options) {
-    if (!node || !node.animate) return;
+    if (!node || !node.animate || PD.settings().performance) return;
     if (node.dkAnim) node.dkAnim.cancel();
     if (reduced.matches) frames = [{ opacity: 0.4 }, { opacity: 1 }];
     node.dkAnim = node.animate(frames, options);

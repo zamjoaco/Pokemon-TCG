@@ -205,11 +205,13 @@ A fixed 1310x714 scene without the sidebar, scaled to the window, over an animat
 - **Once per turn:** above End turn, a line says whether you still have your Energy, Supporter and Retreat. A used one gets a check and is struck through. On the opponent's turn the button says "Their turn".
 - **Stadium:** the slot is visible only when a Stadium is in play or a dragged card can be dropped there.
 - **Card menu:** the actions of the card; viewing it is an eye icon.
-- **Settings:** a gear opens language, music and effects volume, card animations and surrender.
+- **Settings:** a gear opens the same settings as the sidebar, plus surrender.
 
 ## Motion
 
 Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn, the unfolding hand and the comic turn splash are the authored movements. On the board nothing jumps: every card that changes place travels there, one event at a time with a short pause between them. A Trainer card is held up in the middle, discarded, and only then takes effect. On a collection filter, only the cards that arrive or change place move: the grid glides and staggers them in, the binder drops them into their sleeves. Reduced motion removes travel and keeps fades.
+
+**Settings** are grouped as General (language, with the same rich picker as the lobby), Sound (music and effects volume) and Animations. **Performance mode**, in Animations, removes every animation, fades included, and every moving backdrop, which show their still; it includes the card animations, so that option reads as off while it is on. What is timed on the board (notices, damage, the turn splash) holds still for the same time, and the pauses between events stay.
 
 ## Do's and Don'ts
 

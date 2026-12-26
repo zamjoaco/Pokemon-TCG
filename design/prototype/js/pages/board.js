@@ -259,7 +259,7 @@
    * Nothing jumps from one place to another. A copy of the card (lift) travels over the scene and the state
    * changes when it arrives. With reduced motion there is no travel, but the pauses stay. */
   function wait(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
-  function moves() { return PD.settings().animations && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function moves() { return PD.settings().animations && !PD.reducedMotion.matches; }
 
   // Downloaded only if it is going to be seen.
   function playArena() {
@@ -866,7 +866,7 @@
   /* ---------- Settings ---------- */
   function openSettings() {
     var body = el('div', 'pd-stack');
-    PD.settingsFields(body, function (next) { stage.parentNode.classList.toggle('no-motion', !next.animations); playArena(); });
+    PD.settingsFields(body, function (next) { stage.parentNode.classList.toggle('no-motion', !next.animations || next.performance); playArena(); });
     var actions = [{ label: 'Back to the duel', variant: 'primary' }];
     if (!game.over) actions.unshift({ label: 'Surrender', variant: 'danger', onClick: function (close) {
       close();
@@ -1133,9 +1133,9 @@
   window.addEventListener('resize', function () { menu = null; fit(); render(); });
 
   fit();
-  stage.parentNode.classList.toggle('no-motion', !PD.settings().animations);
+  stage.parentNode.classList.toggle('no-motion', !PD.settings().animations || PD.settings().performance);
   playArena();
-  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', playArena);
+  PD.reducedMotion.addEventListener('change', playArena);
   render();
   splash();
 })(window.PD = window.PD || {});

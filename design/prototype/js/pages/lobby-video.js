@@ -5,7 +5,7 @@
   var battle = document.querySelector('.battle');
   var toggle = document.getElementById('backdrop-toggle');
   var videos = Array.prototype.slice.call(document.querySelectorAll('.battle__video'));
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduceMotion = PD.reducedMotion;
   if (!battle || !videos.length) return;
 
   var paused = PD.store.get('lobbyBackdropPaused', false);

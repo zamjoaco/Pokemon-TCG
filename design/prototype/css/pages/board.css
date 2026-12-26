@@ -213,3 +213,8 @@ button.bd-slot--bench:hover .pd-icon { transform: scale(1.15); }
 .no-motion .bd-notices p, .no-motion .bd-hit, .no-motion .bd-splash { animation-name: bd-fade; }
 .no-motion .bd-splash__word { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bd-notices p, .bd-hit, .bd-splash { animation-name: bd-fade; } .bd-splash__word { animation: none; } }
+/* Performance mode: these messages are timed by their animation, so they hold still for the same time. */
+@keyframes bd-hold { from, to { opacity: 1; } }
+:root[data-performance] .bd-notices p { animation: bd-hold 2.6s !important; }
+:root[data-performance] .bd-hit { animation: bd-hold 1.2s !important; }
+:root[data-performance] .bd-splash { animation: bd-hold 1.7s !important; }

@@ -196,11 +196,9 @@
   };
 
   /* ---------- Page transitions ---------- */
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
   PD.go = function (url) {
     var main = document.querySelector('.pd-main');
-    if (!main || reducedMotion.matches) { window.location.href = url; return; }
+    if (!main || PD.reducedMotion.matches) { window.location.href = url; return; }
     main.classList.remove('pd-enter');
     main.classList.add('pd-leave');
     setTimeout(function () { window.location.href = url; }, 120);
@@ -268,43 +266,110 @@
   }
 
   /* ---------- Settings ---------- */
-  // ponytail: the mock only stores these; language and volume get wired in the real frontend.
+  // ponytail: the mock only stores language and volume; they get wired in the real frontend.
   PD.settings = function () {
-    return Object.assign({ language: 'en', music: 60, effects: 80, animations: true }, PD.store.get('settings', {}));
+    return Object.assign({ language: 'en', music: 60, effects: 80, animations: true, performance: false }, PD.store.get('settings', {}));
   };
 
-  /* Appends the settings fields to body; onChange receives the saved settings. */
+  /* ---------- Motion ---------- */
+  var osReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // What scripts ask before moving anything: the system preference or performance mode.
+  PD.reducedMotion = {
+    get matches() { return osReducedMotion.matches || document.documentElement.hasAttribute('data-performance'); },
+    addEventListener: function (type, listener) {
+      osReducedMotion.addEventListener(type, listener);
+      window.addEventListener('pd:motion', listener);
+    }
+  };
+
+  // Performance mode is an attribute on the root, so the stylesheets can switch everything off.
+  function applyPerformance() {
+    document.documentElement.toggleAttribute('data-performance', PD.settings().performance);
+    window.dispatchEvent(new Event('pd:motion'));
+  }
+  applyPerformance();
+  // A page restored from the back/forward cache may be older than the setting.
+  window.addEventListener('pageshow', applyPerformance);
+
+  var settingIds = 0;
+
+  /* Appends the settings fields to body, grouped; onChange receives the saved settings. */
   PD.settingsFields = function (body, onChange) {
     var current = PD.settings();
-    function field(label, control, key, prop) {
+    function group(title) {
+      var box = el('fieldset', 'pd-settings__group');
+      box.appendChild(el('legend', null, title));
+      body.appendChild(box);
+      return box;
+    }
+    function field(box, label, control, key, prop, note) {
       var row = el('label', 'pd-setting');
+      var text = el('span', 'pd-setting__text');
+      var name = el('span', null, label);
+      name.id = 'pd-setting-' + (++settingIds);
+      control.setAttribute('aria-labelledby', name.id);
+      text.appendChild(name);
+      var hint = null;
+      if (note) {
+        hint = el('small', null, note);
+        hint.id = name.id + '-note';
+        control.setAttribute('aria-describedby', hint.id);
+        text.appendChild(hint);
+        row.classList.add('pd-setting--check');
+      }
       control[prop] = current[key];
       control.addEventListener('change', function () {
         var next = PD.settings();
         next[key] = control[prop];
         PD.store.set('settings', next);
+        applyPerformance();
+        paintCardMotion();
         if (onChange) onChange(next);
       });
-      row.append(el('span', null, label), control);
-      body.appendChild(row);
+      row.append(text, control);
+      box.appendChild(row);
+      return { control: control, note: hint };
     }
-    var language = el('select', 'pd-select');
+    function checkbox() {
+      var box = el('input');
+      box.type = 'checkbox';
+      return box;
+    }
+
+    // The same rich picker as the lobby's mode and deck.
+    var language = el('select', 'pd-select pick');
+    var face = el('button');
+    face.type = 'button';
+    face.appendChild(document.createElement('selectedcontent'));
+    language.appendChild(face);
     [['es', 'Espa\u00f1ol'], ['en', 'English']].forEach(function (pair) {
-      var option = el('option', null, pair[1]);
-      option.value = pair[0];
+      var option = PD.pickOption(pair[0], pair[1], el('span', 'pick__icon', pair[0].toUpperCase()));
+      option.selected = pair[0] === current.language;
       language.appendChild(option);
     });
-    field('Language', language, 'language', 'value');
+    field(group('General'), 'Language', language, 'language', 'value');
+
+    var sound = group('Sound');
     [['Music volume', 'music'], ['Effects volume', 'effects']].forEach(function (pair) {
       var range = el('input');
       range.type = 'range';
       range.min = 0;
       range.max = 100;
-      field(pair[0], range, pair[1], 'value');
+      field(sound, pair[0], range, pair[1], 'value');
     });
-    var motion = el('input');
-    motion.type = 'checkbox';
-    field('Card animations', motion, 'animations', 'checked');
+
+    var motion = group('Animations');
+    field(motion, 'Performance mode', checkbox(), 'performance', 'checked', 'Turns off every animation and moving background.');
+    var cards = field(motion, 'Card animations', checkbox(), 'animations', 'checked', ' ');
+    // Performance mode already includes the cards: show the option as off without losing the choice.
+    function paintCardMotion() {
+      var saved = PD.settings();
+      cards.control.disabled = saved.performance;
+      cards.control.checked = saved.animations && !saved.performance;
+      cards.note.textContent = saved.performance ? 'Off while performance mode is on.' : 'Cards travel across the match board.';
+    }
+    paintCardMotion();
   };
 
   function logOut() { PD.go('index.html'); }
