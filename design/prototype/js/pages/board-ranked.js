@@ -15,6 +15,7 @@
   var wanted = 0; // the last stage asked for
   var latest = null; // and its layer: one that loads slower and arrives later is ignored
   var clips = {}; // videos loaded ahead, by stage
+  var covered = false; // a stage hides the arena under it, so that video stays paused
 
   // Whichever is further along: the turns, or the Prizes of the player who is winning.
   function stageFor(turn, prizesTaken) {
@@ -46,28 +47,44 @@
     return clips[stage];
   }
 
+  // A video that cannot play (blocked autoplay, a file that fails to load) leaves the still of how the stage ends.
+  function fallBack(node, stage) {
+    node.querySelectorAll('video').forEach(function (video) { video.pause(); video.remove(); });
+    node.classList.add('is-still');
+    return load('img/arena-ranked-' + stage + '-still.webp');
+  }
+
+  // Resolves once the video plays, or once the still is there instead.
+  function start(video, node, stage) {
+    return new Promise(function (done) {
+      function fail() { if (node.classList.contains('is-still')) return; fallBack(node, stage).then(done); }
+      if (video.error) { fail(); return; }
+      video.addEventListener('playing', done, { once: true });
+      video.addEventListener('error', fail, { once: true });
+      video.play().catch(fail);
+    });
+  }
+
   // The art opens with its own change: it starts as the previous stage ended and breaks down from there.
-  // It is two files: the change, and the loop that follows it.
-  function videoLayer(node, stage) {
+  // It is two files: the change, and the loop that follows it. A layer rebuilt for the same stage starts at the loop.
+  function videoLayer(node, stage, again) {
     var change = clipsOf(stage).change;
     var loop = clipsOf(stage).loop;
     delete clips[stage]; // each layer plays its own
     loop.loop = true;
+    if (again) { node.append(loop); return start(loop, node, stage); }
     node.append(loop, change);
     change.addEventListener('ended', function () {
       loop.addEventListener('playing', function () { change.remove(); }, { once: true });
-      loop.play();
+      start(loop, node, stage);
     });
-    return new Promise(function (done) {
-      change.addEventListener('playing', done, { once: true });
-      change.addEventListener('error', done, { once: true });
-      change.play().catch(done);
-    });
+    return start(change, node, stage);
   }
 
   // Back to stage 0: the arena under the layers. Only the preview bar does this.
   function clear(backdrop) {
     latest = null;
+    covered = false;
     if (!still()) backdrop.play();
     viewport.querySelectorAll('.bd-arena').forEach(function (node) {
       node.classList.add('is-entering');
@@ -75,8 +92,8 @@
     });
   }
 
-  async function show(stage) {
-    if (stage === wanted) return;
+  async function show(stage, again) {
+    if (stage === wanted && !again) return;
     wanted = stage;
     var backdrop = viewport.querySelector('.bd-backdrop');
     if (!stage) { clear(backdrop); return; }
@@ -86,14 +103,15 @@
     latest = top;
     viewport.querySelector('.bd-stage').before(top);
     if (still()) await load('img/arena-ranked-' + stage + '-still.webp');
-    else await videoLayer(top, stage);
+    else await videoLayer(top, stage, again);
     if (top !== latest) { top.remove(); return; }
     void top.offsetWidth; // commit the hidden state so the fade runs
     top.classList.remove('is-entering');
     top.addEventListener('transitionend', function () {
       if (top !== latest) return; // the newer one removes it
       viewport.querySelectorAll('.bd-arena').forEach(function (node) { if (node !== top) node.remove(); });
-      backdrop.pause(); // covered
+      covered = true;
+      backdrop.pause();
       if (stage < LAST && !still()) clipsOf(stage + 1); // one ahead, never all of them
     }, { once: true });
   }
@@ -110,8 +128,26 @@
     update();
   });
 
-  // Prototype only
+  // The motion setting changed: the layer of the current stage was built for the other one.
+  function rebuild() {
+    if (!wanted) return;
+    // The old layers keep the still until the new one covers them, so the intact arena never shows in between.
+    viewport.querySelectorAll('.bd-arena').forEach(function (node) { node.classList.add('is-still'); });
+    show(wanted, true);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    var backdrop = viewport.querySelector('.bd-backdrop');
+    // board.js plays it again when the setting changes; under a stage it is not seen.
+    backdrop.addEventListener('play', function () { if (covered) backdrop.pause(); });
+    var motion = still();
+    function changed() { if (still() !== motion) { motion = still(); rebuild(); } }
+    new MutationObserver(changed).observe(viewport, { attributes: true, attributeFilter: ['class'] });
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', changed);
+
+    // Prototype only. Outside .bd-overlay, which stays hidden from screen readers (#live announces each event).
+    var tools = document.createElement('div');
+    tools.className = 'bd-tools';
     var bar = document.createElement('div');
     bar.className = 'bd-preview';
     bar.setAttribute('role', 'group');
@@ -125,8 +161,8 @@
       forced = button.value === 'auto' ? null : Number(button.value);
       update();
     });
-    document.querySelector('.bd-overlay').append(bar);
-    document.querySelector('.bd-overlay').removeAttribute('aria-hidden');
+    tools.append(bar);
+    viewport.append(tools);
     if (!still()) clipsOf(1);
     update();
   });
