@@ -1,0 +1,143 @@
+/* PokéDuelist prototype: design tokens. Load first. */
+@font-face { font-family: "Saira Condensed"; font-weight: 600; font-display: swap; src: url("/fonts/saira-condensed-600-latin.woff2") format("woff2"); }
+@font-face { font-family: "Saira Condensed"; font-weight: 800; font-display: swap; src: url("/fonts/saira-condensed-800-latin.woff2") format("woff2"); }
+@font-face { font-family: "Saira"; font-weight: 400 700; font-display: swap; src: url("/fonts/saira-latin.woff2") format("woff2"); }
+:root {
+  color-scheme: dark;
+
+  /* Ground and surfaces: war-room slate */
+  --ground: #0e0f10;
+  --surface: #151719;
+  --surface-2: #212427;
+  --line: #373b3e;
+  --ink: #e9e6de;          /* primary text */
+  --ink-soft: #9fa19c;
+  --paper: var(--surface-2);
+  --cream: var(--surface);
+  --cream-deep: #262a2d;
+  --sky: var(--ground);
+  --sky-deep: #0a0b0c;
+  --sky-light: var(--surface-2);
+  --on-accent: #16120f;    /* text on gold, leaf and type colors */
+
+  /* Actions and states */
+  --ember: #9e2f1f;        /* primary action, white text */
+  --ember-hi: #e0705a;     /* ember on dark ground: rules, focus, text */
+  --sun: #b59a62;          /* brass: rewards, XP, ownership counts */
+  --sun-light: #2e2818;
+  --berry: #8e2436;        /* destructive, white text */
+  --leaf: #6fae86;
+  --flame: #ff7a2f;
+
+  /* Pokemon type colors (pair each with its -ink for icons and text) */
+  --type-grass: #63c84f;      --type-grass-ink: var(--on-accent);
+  --type-fire: #ff6b3d;       --type-fire-ink: var(--on-accent);
+  --type-water: #49a6f7;      --type-water-ink: var(--on-accent);
+  --type-lightning: #ffd522;  --type-lightning-ink: var(--on-accent);
+  --type-psychic: #b56be0;    --type-psychic-ink: var(--on-accent);
+  --type-fighting: #d9894a;   --type-fighting-ink: var(--on-accent);
+  --type-darkness: #48557d;   --type-darkness-ink: #ffffff;
+  --type-metal: #a9bccd;      --type-metal-ink: var(--on-accent);
+  --type-fairy: #ff94c8;      --type-fairy-ink: var(--on-accent);
+  --type-dragon: #c3a12c;     --type-dragon-ink: var(--on-accent);
+  --type-colorless: #e2ded2;  --type-colorless-ink: var(--on-accent);
+  --type-trainer: #8fd3d0;    --type-trainer-ink: var(--on-accent);
+
+  /* Type */
+  --font-display: "Saira Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Saira", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: clamp(2.25rem, 3.4vw, 3rem);
+
+  /* Shape: near-square, with one cut corner on actions */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --cut: 10px;
+  --clip-cut: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --outline-thin: 1px;
+  --outline: 2px;
+  --outline-thick: 3px;
+
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 6px 18px rgb(0 0 0 / 0.42);
+  --shadow-lg: 0 14px 36px rgb(0 0 0 / 0.5);
+  --shadow-soft: 0 14px 28px rgb(0 0 0 / 0.45);
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --appbar-h: 0px;
+  --side-w: 224px;
+  --content-max: 1280px;
+
+  /* Stacking */
+  --z-background: -1;
+  --z-raised: 2;
+  --z-appbar: 40;
+  --z-tooltip: 60;
+  --z-overlay: 80;
+  --z-toast: 90;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-pop: 320ms;
+  --dur-slow: 450ms;
+  --dur-exit: 160ms;
+  --lift: -2px;
+  --press: 1px;
+  --enter-distance: 14px;
+  --enter-scale: 0.94;
+}
+
+/* Reduced motion: keep short fades, drop travel, bounce and ambient movement. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-spring: var(--ease-out);
+    --dur-pop: 160ms;
+    --dur-slow: 160ms;
+    --lift: 0px;
+    --press: 1px;
+    --enter-distance: 0px;
+    --enter-scale: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Any element with data-type exposes --type-color and --type-ink. */
+[data-type="grass"]     { --type-color: var(--type-grass);     --type-ink: var(--type-grass-ink); }
+[data-type="fire"]      { --type-color: var(--type-fire);      --type-ink: var(--type-fire-ink); }
+[data-type="water"]     { --type-color: var(--type-water);     --type-ink: var(--type-water-ink); }
+[data-type="lightning"] { --type-color: var(--type-lightning); --type-ink: var(--type-lightning-ink); }
+[data-type="psychic"]   { --type-color: var(--type-psychic);   --type-ink: var(--type-psychic-ink); }
+[data-type="fighting"]  { --type-color: var(--type-fighting);  --type-ink: var(--type-fighting-ink); }
+[data-type="darkness"]  { --type-color: var(--type-darkness);  --type-ink: var(--type-darkness-ink); }
+[data-type="metal"]     { --type-color: var(--type-metal);     --type-ink: var(--type-metal-ink); }
+[data-type="fairy"]     { --type-color: var(--type-fairy);     --type-ink: var(--type-fairy-ink); }
+[data-type="dragon"]    { --type-color: var(--type-dragon);    --type-ink: var(--type-dragon-ink); }
+[data-type="colorless"] { --type-color: var(--type-colorless); --type-ink: var(--type-colorless-ink); }
+[data-type="trainer"]   { --type-color: var(--type-trainer);   --type-ink: var(--type-trainer-ink); }

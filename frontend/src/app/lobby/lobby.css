@@ -1,0 +1,193 @@
+.lobby {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6);
+}
+
+/* The banner: title on top, actions at the bottom, the friendly-match video behind them. */
+.banner {
+  --banner-cut: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: clamp(360px, calc(100dvh - 48px), 780px);
+  padding: var(--space-6) var(--space-5);
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  background: var(--surface) url('/media/lobby-friendly-poster.jpg') center / cover;
+  clip-path: polygon(
+    var(--banner-cut) 0,
+    100% 0,
+    100% calc(100% - var(--banner-cut)),
+    calc(100% - var(--banner-cut)) 100%,
+    0 100%,
+    0 var(--banner-cut)
+  );
+}
+
+/* The looping video sits under a shade that keeps the title and the buttons readable. */
+.banner__video {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(14 15 16 / 0.6), rgb(14 15 16 / 0) 30% 65%, rgb(14 15 16 / 0.75));
+}
+
+.banner__pause {
+  position: absolute;
+  top: var(--space-3);
+  right: calc(var(--space-3) + 12px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ink-soft);
+  background: rgb(14 15 16 / 0.55);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) ease;
+}
+
+.banner__pause:hover {
+  color: var(--ink);
+}
+
+.banner__pause:active {
+  transform: scale(0.95);
+}
+
+/* Reduced motion: no video, only its first frame (the banner background). */
+@media (prefers-reduced-motion: reduce) {
+  .banner__video,
+  .banner__pause {
+    display: none;
+  }
+}
+
+.banner h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 0.8);
+}
+
+.banner__text {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+}
+
+.banner__bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(560px, 100%);
+  margin-top: auto;
+}
+
+.banner__bar .pd-btn {
+  padding-inline: var(--space-3);
+}
+
+/* White reads better than gold on the ember fill. */
+.banner__bar .pd-btn--primary:focus-visible {
+  outline-color: #fff;
+}
+
+.banner__error {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: var(--space-1) var(--space-3);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+
+/* The alert region stays in the page so that screen readers announce its text. */
+.banner__error:empty {
+  padding: 0;
+}
+
+.join {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--space-5);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--ember-hi);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+}
+
+.join::backdrop {
+  background: rgb(4 5 8 / 0.78);
+}
+
+.join[open] {
+  animation: join-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes join-in {
+  from {
+    opacity: 0;
+    /* The tokens set this to 0px under reduced motion, so only the fade is left there. */
+    transform: translateY(var(--enter-distance));
+  }
+}
+
+.join h2 {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  text-transform: uppercase;
+}
+
+.join__code {
+  margin-top: var(--space-2);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+}
+
+/* Keeps its line when empty, so an error does not move the buttons. */
+.join__error {
+  min-height: 1.5em;
+  margin-top: var(--space-2);
+}
+
+.join__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 700px) {
+  .lobby {
+    padding: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .banner__bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
