@@ -107,7 +107,7 @@ HU-05-01 vale 8 y una persona hace unos 5 por sprint: en el refinamiento se divi
 | HU-03-01 Importación única de `xy1` | 8 | Datos a MongoDB e imágenes a Garage (S3); suma Garage al compose |
 | HU-07-03a WebSocket con STOMP y vista privada | 8 | Sin autenticación; incluye lo necesario de HU-07-04 |
 | HU-08-01a Lobby: crear y unirse | 3 | |
-| HU-08-02a Tablero básico | 8 | Acciones con clics, sin drag and drop; usa los tokens de `DESIGN.md` |
+| HU-08-02a Tablero básico | 8 | Acciones con clics, sin drag and drop; usa los tokens de `DESIGN.md`; incluye `GET /api/cards?ids=` y `/api/cards/{id}/image` |
 | HU-12-02a E2E de una partida | 3 | Sin creación de mazo |
 
 **Orden:** TT-07-02 y los datos de HU-03-01 primero; después los dos carriles en paralelo; al final, la integración y HU-12-02a.

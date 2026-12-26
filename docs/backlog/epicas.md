@@ -81,7 +81,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 ## EP-08 Tablero y UI (v0.4)
 - TT-08-01 · Rediseño visual y sistema de diseño (el anterior fue rechazado) · 8 · Must
 - HU-08-01 · Lobby: crear y unirse a partidas · 5 · Must
-- HU-08-02 · Tablero por zonas con datos en vivo (HP, daño, energías, condiciones, Premios) · 13 · Must
+- HU-08-02 · Tablero por zonas con datos en vivo (HP, daño, energías, condiciones, Premios); la parte HU-08-02a incluye `GET /api/cards?ids=` y `/api/cards/{id}/image` · 13 · Must
 - HU-08-03 · Drag & drop de cartas con selección de objetivo · 13 · Must
 - HU-08-04 · Panel de acciones con motivos de bloqueo · 5 · Must
 - HU-08-05 · Log de acciones y notificaciones · 5 · Must

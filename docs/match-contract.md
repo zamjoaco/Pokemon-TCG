@@ -41,6 +41,7 @@ La clave secreta viaja en el header `X-Player-Key`. **Nunca en la URL** (quedar�
 | `POST /api/rooms/{code}/join` | — | Unirse con el código |
 | `GET /api/matches/{matchId}` | `X-Player-Key` | Vista actual (carga inicial y recarga de página) |
 | `GET /api/cards?ids=xy1-1,xy1-133` | — | Datos públicos de cartas del catálogo |
+| `GET /api/cards/{id}/image?size=small\|large` | — | Imagen de una carta |
 
 ### Crear sala
 
@@ -52,13 +53,15 @@ La clave secreta viaja en el header `X-Player-Key`. **Nunca en la URL** (quedar�
 
 ### Unirse
 
-`POST /api/rooms/K7M2QX/join`, sin body. Respuesta `200`:
+`POST /api/rooms/K7M2QX/join`, sin body. El código no distingue mayúsculas de minúsculas y se ignoran los espacios de los extremos; las respuestas lo devuelven en mayúsculas. Respuesta `200`:
 
 ```json
 { "code": "K7M2QX", "matchId": "m-7f3a", "playerId": "p2", "key": "Hn5dPq7-R2aYv9CzM1tGx3Ub" }
 ```
 
-Al unirse el segundo jugador, el engine ejecuta `start` y el servidor envía el primer `MATCH_UPDATE` a cada uno. Como STOMP no reenvía mensajes anteriores, el cliente **primero se suscribe y después pide `GET /api/matches/{matchId}`**; `view.version` dice cuál es más nuevo.
+Al unirse el segundo jugador, el engine ejecuta `start` y el servidor envía el primer `MATCH_UPDATE` a cada uno. Como STOMP no reenvía mensajes anteriores, el cliente **primero se suscribe y después pide `GET /api/matches/{matchId}`**; si llegan el mensaje y la respuesta, vale la regla de versión de la sección 5.
+
+Mientras no entra el segundo jugador, ese `GET` responde `409 MATCH_NOT_STARTED`. Es el estado normal de espera, no un fallo: el cliente ya está suscrito y espera el primer `MATCH_UPDATE`.
 
 ### Errores del servidor (`ERROR`)
 
@@ -111,6 +114,8 @@ La vista solo trae `instanceId` y `cardId`; para dibujarlas el cliente pide los 
 ]
 ```
 
+`imageUrl` es la ruta sin query: el cliente le agrega `size`. `GET /api/cards/{id}/image?size=small|large` usa `small` por defecto (~245×342, para el tablero); `large` (~734×1024) es para el zoom. `app` transmite la imagen desde Garage con `Cache-Control: public, max-age=31536000, immutable`.
+
 ## 3. STOMP
 
 Lo implementa HU-07-03a. Sin autenticación de usuarios: solo la clave.
@@ -124,6 +129,10 @@ Lo implementa HU-07-03a. Sin autenticación de usuarios: solo la clave.
 | Recibir rechazos | `/user/queue/errors` (`REJECTED` y `ERROR`) |
 
 El servidor deriva el jugador de la clave y **rechaza suscripciones fuera de `/user/queue/**`**. Así cada jugador solo recibe lo suyo.
+
+En `/app/matches/{matchId}/commands` el servidor comprueba que `matchId` sea la partida de la clave; si no, responde un `ERROR` con código `INVALID_KEY` en `/user/queue/errors` y no aplica el comando.
+
+`/ws` pasa por el gateway, igual que `/api`. El gateway está fuera del alcance del Sprint 4 (ver [plan de sprints](backlog/sprints.md)): en el MVP los clientes hablan directo con `app`, y `/ws` se tiene que incluir cuando se agreguen las rutas del gateway.
 
 ## 4. Comandos
 
@@ -174,6 +183,8 @@ El robo del turno no es un comando: lo hace el engine.
 ## 5. `MATCH_UPDATE`: vista, acciones y eventos
 
 Después de cada cambio, cada jugador recibe **un solo mensaje** con su vista (`PlayerView`), sus acciones (`legalActions`) y los eventos que puede ver (`GameEvent.visibleTo`). `GET /api/matches/{matchId}` devuelve lo mismo con `events: []`.
+
+**Regla de versión:** el cliente ignora un `MATCH_UPDATE` cuyo `view.version` no sea mayor que el que ya tiene. Cubre también la entrega fuera de orden y la carrera entre suscribirse y pedir el `GET`.
 
 Ejemplo para `p1`, en su turno, justo después de unir una Energía:
 
@@ -304,7 +315,7 @@ Para el otro jugador:
 
 ## 6. Rechazos (`REJECTED`)
 
-Un comando rechazado no cambia el estado, no emite eventos y solo lo recibe quien lo envió. `command` es el comando rechazado; el cliente traduce `code` (es/en) y completa con `details`.
+Un comando rechazado no cambia el estado, no emite eventos y solo lo recibe quien lo envió. `command` es el comando tal como se envió (mismo `type` y mismos valores), así el cliente puede usarlo para asociar el rechazo con el botón que lo envió. Los mensajes `ERROR` no traen `command`. El cliente traduce `code` (es/en) y completa con `details`.
 
 ```json
 {
@@ -413,4 +424,4 @@ Los Premios tomados van a la mano. Después de un knockout, el turno del atacant
 | Reglas de los comandos nuevos, `legalActions` y eventos | Carril A: HU-05-01 parte 2, HU-05-02, 03a, 06a, 09, 10a |
 | Sala, claves, `GET /api/matches` | Carril A: HU-07-01a, TT-07-01 |
 | STOMP y serialización de los mensajes | Carril B: HU-07-03a |
-| `GET /api/cards` e imágenes | Carril B: HU-03-01 |
+| `GET /api/cards?ids=` y `/api/cards/{id}/image` | Carril B: HU-08-02a |

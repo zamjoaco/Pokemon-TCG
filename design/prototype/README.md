@@ -18,8 +18,9 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 | `js/mock-data.js` | `PD.data` and `PD.validateDeck` |
 | `js/card.js` | Card, modal, icons, avatars |
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
-| `board.html`, `js/pages/board.js`, `css/pages/board.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
-| `img/arena.svg` | Board backdrop, original artwork |
+| `board.html`, `js/pages/board.js`, `css/pages/board.css`, `css/pages/board-arena.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
+| `media/arena-loop.mp4`, `img/arena-still.webp` | Animated board backdrop (16 s loop, H.264, no audio) and its still for loading and reduced motion |
+| `img/arena.svg` | Source art of that video. No page loads it: animating it live keeps the browser's main thread busy |
 | `media/lobby-*.mp4`, `media/lobby-*-poster.jpg`, `js/pages/lobby-video.js` | Lobby video backdrops for Quick, Ranked and Friend (H.264, no audio; Ranked uncompressed to keep its detail), their first frames, and the script that loads and plays only the selected one and handles the pause button |
 | `_foundation-demo.html` | Every component on one page |
 
