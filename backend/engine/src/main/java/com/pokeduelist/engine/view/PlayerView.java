@@ -48,6 +48,7 @@ public record PlayerView(
         }
     }
 
+    /** @param faceDownCount Pokemon placed face down and not revealed yet; 0 once the first turn starts */
     public record Opponent(
             PlayerId id,
             int handCount,
@@ -55,7 +56,8 @@ public record PlayerView(
             int prizeCount,
             List<CardInstance> discard,
             Optional<PokemonInPlay> active,
-            List<PokemonInPlay> bench) {
+            List<PokemonInPlay> bench,
+            int faceDownCount) {
 
         public Opponent {
             discard = List.copyOf(discard);

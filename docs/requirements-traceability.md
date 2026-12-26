@@ -13,16 +13,16 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Módulo | Verificación | Estado |
 |---|---|---|---|---|
-| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | En curso (barajado con semilla y 7 cartas en `start`, TT-05-02; mulligan y robos extra, probado en `MulliganTest`, HU-05-01; faltan colocación, Premios y moneda) |
-| RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | Pendiente |
-| RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | Pendiente |
-| RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Pendiente |
+| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | Hecho en engine (mulligan y robos extra en `MulliganTest`; colocación, Premios y moneda en `OpeningTest`, HU-05-01); falta `game` |
+| RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | En curso (robo, primer turno sin robar, `EndTurn` y derrota por mazo vacío en `TurnTest`, HU-05-02; Básicos a la Banca y 1 Energía por turno en `MainPhaseTest`, HU-05-03a) |
+| RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | En curso (cadena de pasos con energía y daño, debilidad y resistencia en `AttackTest`, HU-05-06a; faltan los pasos de efectos) |
+| RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Hecho en engine (descarte, 1 o 2 Premios y reemplazo con `PROMOTE_ACTIVE` en `KnockoutTest`, HU-05-09) |
 | RF-01e | Condiciones especiales, incompatibilidades y orden entre turnos | engine (StatusEffectManager) | Unit >90% | Pendiente (la parálisis sigue la regla oficial: [decisión 1](engine-design.md#13-decisiones-para-el-po)) |
-| RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | Pendiente |
+| RF-01f | Victoria, derrota por mazo vacío, muerte súbita | engine (VictoryConditionChecker) | Integración (victoria) | En curso (victoria por Premios o sin Pokémon en `VictoryTest`, mazo vacío en `TurnTest`, partidas completas en `FullMatchTest`, HU-05-10a; falta la muerte súbita, hoy es empate) |
 | RF-02 | Tipos de carta: Pokémon, EX, Energías, Entrenadores (Objeto, AS TÁCTICO, Partidario, Estadio, Herramienta) | engine, catalog | Unit por tipo | En curso (el catálogo modela y mapea todos los tipos de `xy1`, probado en `PokemonTcgCardMapperTests`, TT-03-01; falta el engine) |
 | RF-02op | (Opcional) Megaevolución | engine | Unit | Pendiente |
-| RF-03a | Ciclo de partida: creación, matchmaking, turnos, fin | game | Integración | Pendiente |
-| RF-03b | Estados WAITING/SETUP/ACTIVE/FINISHED y fases del turno | engine, game | Unit (State) | En curso (estados y fases modelados en el engine, TT-05-02; faltan las transiciones y `WAITING` en `game`) |
+| RF-03a | Ciclo de partida: creación, matchmaking, turnos, fin | game | Integración | En curso (sala por código y partidas en memoria, probado en `RoomApiTests` y `RoomsTests`, HU-07-01a; sin matchmaking ni persistencia) |
+| RF-03b | Estados WAITING/SETUP/ACTIVE/FINISHED y fases del turno | engine, game | Unit (State) | En curso (estados y fases modelados en el engine, TT-05-02; `WAITING` es la sala de `game` hasta que entra el segundo jugador, HU-07-01a; faltan las transiciones) |
 | RF-03c | Backend única fuente de verdad | game, frontend | Revisión + E2E | Pendiente |
 | RF-03d | Log completo de eventos | game | Integración | Pendiente |
 | RF-03e | Persistencia automática tras cada acción | game | Integración (reconstrucción) | Pendiente |
@@ -37,14 +37,14 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-05a | Estado persistido mínimo (tablero, manos, mazos con orden, descartes, Premios, daño, condiciones, flags) | game | Integración | Pendiente |
 | RF-05b | Reconstrucción completa sin pérdida | game | Integración | Pendiente |
 | RF-05c | Log inmutable con turno, jugador, acción y resultado | game | Integración | Pendiente |
-| RF-06a | WebSocket bidireccional | game | Integración | Pendiente |
+| RF-06a | WebSocket bidireccional | game | Integración | En curso (mensajes y destinos STOMP definidos en [match-contract](match-contract.md), TT-07-02; falta implementarlo) |
 | RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | Pendiente |
 | RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
 | RF-06d | Reconexión robusta | game | Integración | Pendiente |
-| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (lobby y espera en el frontend, HU-08-01a; falta el E2E contra `app`, HU-12-02a) |
+| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; lobby y espera en el frontend, HU-08-01a; falta el E2E contra `app`, HU-12-02a) |
 | RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
-| RF-07d | HP, daño, energías, Herramienta, condiciones (rotación/marcadores), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
+| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
 | RF-07e | Panel de acciones según fase y flags | frontend | E2E | Pendiente |
 | RF-07f | Log de acciones visible | frontend | E2E | Pendiente |
 | RF-07g | Notificaciones visuales | frontend | E2E | Pendiente |
@@ -59,20 +59,20 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-01b | Búsqueda de cartas < 500 ms | catalog | Test de rendimiento | Pendiente |
 | RNF-01c | Imágenes en formatos eficientes | frontend, Garage (S3), nginx | Revisión | Pendiente |
 | RNF-02a | Convenciones Java 21, SOLID, SRP | todos | Review + checkstyle/PMD | Pendiente |
-| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (frontera verificada con ArchUnit, TT-01-05; faltan los componentes y la cobertura) |
+| RNF-02b | Engine aislado con 5 componentes testeables | engine | ArchUnit + cobertura | En curso (frontera verificada con ArchUnit, TT-01-05; `RuleValidator`, `TurnManager`, `DamageCalculator` y `VictoryConditionChecker` con tests; falta `StatusEffectManager`) |
 | RNF-02c | Maven | build | CI | Hecho (multi-módulo con wrapper, CI por rutas: #90, #92) |
 | RNF-02d | Angular 21+ estricto con guía de estilo | frontend | Lint + build | Hecho (Angular 22 con TypeScript estricto, angular-eslint, Vitest y build en el CI, TT-01-06) |
 | RNF-02e | Escritorio y tablet; Chrome, Firefox, Safari, Edge | frontend | E2E multi-browser | Pendiente |
 | RNF-03a | JUnit + Mockito | todos | CI | Pendiente |
 | RNF-03b | JaCoCo ≥ 80% global | build | Gate de CI | Pendiente |
-| RNF-03c | >90% en RuleValidator, DamageCalculator, StatusEffectManager | engine | Gate de CI | Pendiente |
+| RNF-03c | >90% en RuleValidator, DamageCalculator, StatusEffectManager | engine | Gate de CI | En curso (`RuleValidator` y `DamageCalculator` por encima del 90 % según JaCoCo; falta `StatusEffectManager` y el gate en CI) |
 | RNF-03d | Integración: partida completa, mulligan, evolución, knockout, victoria | game | Testcontainers | Pendiente |
 | RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | Pendiente |
 | RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | En curso (Facade `GameEngine`, TT-05-02) |
-| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; falta el adaptador de `game`, TT-07-01) |
+| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; el adaptador de `game` usa solo la API pública del engine, probado en `MatchesTests`, TT-07-01; falta el transporte) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
-| RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | Pendiente |
-| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` solo deja al rival la cantidad robada, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; las opciones de una elección solo las ve quien elige, probado en `MulliganTest`, HU-05-01; falta el envío en `game`) |
+| RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | En curso (cada comando pasa por el engine y un rechazo no cambia el estado, probado en `MatchesTests`; la lectura estricta de comandos en `GameJsonTests`, TT-07-01; faltan las reglas y STOMP) |
+| RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` solo deja al rival la cantidad robada, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; las opciones de una elección solo las ve quien elige, probado en `MulliganTest`, HU-05-01; `game` publica y devuelve a cada jugador solo lo suyo, autenticado por su clave, probado en `MatchesTests` y `RoomApiTests`, TT-07-01 y HU-07-01a; falta el envío por STOMP) |
 | RNF-05d | Mazo y Premios ocultos | game | Test de PlayerView | En curso (`PlayerView` solo envía cantidades, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
 | RNF-05e | Validación de entradas y manejo de errores | todos | Unit + integración | Pendiente |
 | RNF-05f | (Opcional) JWT | auth, gateway | Integración | Pendiente |
