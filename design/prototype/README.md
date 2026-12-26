@@ -18,9 +18,10 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 | `js/mock-data.js` | `PD.data` and `PD.validateDeck` |
 | `js/card.js` | Card, modal, icons, avatars |
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
-| `board.html`, `js/pages/board.js`, `css/pages/board.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
+| `board.html`, `js/pages/board.js`, `css/pages/board.css`, `css/pages/board-arena.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
 | `store.html`, `js/pages/store.js`, `js/pages/store-common.js`, `css/pages/store.css` | Store: packs, single cards, card backs, stored packs and the mega opening. `store-common.js` holds the catalog, odds, purchases and opening; draws run in the browser only for the demo |
-| `img/arena.svg` | Board backdrop, original artwork |
+| `media/arena-loop.mp4`, `img/arena-still.webp` | Animated board backdrop (16 s loop, H.264, no audio) and its still for loading and reduced motion |
+| `img/arena.svg` | Source art of that video. No page loads it: animating it live keeps the browser's main thread busy |
 | `media/lobby-*.mp4`, `media/lobby-*-poster.jpg`, `js/pages/lobby-video.js` | Lobby video backdrops for Quick, Ranked and Friend (H.264, no audio; Ranked uncompressed to keep its detail), their first frames, and the script that loads and plays only the selected one and handles the pause button |
 | `_foundation-demo.html` | Every component on one page |
 
