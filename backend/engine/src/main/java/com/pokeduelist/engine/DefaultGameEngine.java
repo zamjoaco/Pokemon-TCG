@@ -99,6 +99,11 @@ public final class DefaultGameEngine implements GameEngine {
         return switch (command) {
             case Command.ResolveChoice resolve -> resolveChoice(state, by, resolve);
             case Command.Concede concede -> concede(state, by);
+            case Command.ChooseOpening opening -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.PlaceBasic place -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.AttachEnergy attach -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.Attack attack -> rejected(RejectionCode.NOT_IMPLEMENTED);
+            case Command.EndTurn end -> rejected(RejectionCode.NOT_IMPLEMENTED);
         };
     }
 
@@ -127,7 +132,8 @@ public final class DefaultGameEngine implements GameEngine {
                 new PlayerView.Opponent(other.id(), other.hand().size(), other.deck().size(), other.prizes().size(),
                         other.discard(),
                         faceDown ? Optional.empty() : other.active(),
-                        faceDown ? List.of() : other.bench()),
+                        faceDown ? List.of() : other.bench(),
+                        faceDown ? (other.active().isPresent() ? 1 : 0) + other.bench().size() : 0),
                 state.turn(), state.stadium(), choiceFor(state, player), state.result());
     }
 
@@ -150,7 +156,11 @@ public final class DefaultGameEngine implements GameEngine {
             return rejected(RejectionCode.INVALID_SELECTION);
         }
 
-        // EXTRA_DRAWS is the only kind of choice: the selected option is the number of cards.
+        if (choice.kind() != ChoiceKind.EXTRA_DRAWS) {
+            return rejected(RejectionCode.NOT_IMPLEMENTED);
+        }
+
+        // The selected option of EXTRA_DRAWS is the number of cards.
         int count = Integer.parseInt(command.selection().get(0));
         boolean isFirst = state.first().id().equals(by);
         PlayerState player = isFirst ? state.first() : state.second();

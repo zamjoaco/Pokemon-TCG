@@ -60,9 +60,11 @@ class PlayerViewTest {
         GameState placed = withOpponentActive(setup, MatchStatus.SETUP);
 
         assertEquals(Optional.empty(), engine.view(placed, ASH).opponent().active());
+        assertEquals(1, engine.view(placed, ASH).opponent().faceDownCount());
         assertEquals(placed.second().active(), engine.view(placed, GARY).own().active());
         GameState active = withOpponentActive(setup, MatchStatus.ACTIVE);
         assertEquals(active.second().active(), engine.view(active, ASH).opponent().active());
+        assertEquals(0, engine.view(active, ASH).opponent().faceDownCount());
     }
 
     private static boolean contains(String text, String id) {
