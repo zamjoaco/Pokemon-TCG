@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, contrato, game, frontend]
-status: borrador
-updated: 2026-12-24
+status: aprobado
+updated: 2026-12-25
 ---
 
 # Contrato de la partida (MVP, Sprint 4)
