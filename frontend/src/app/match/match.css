@@ -1,0 +1,55 @@
+.match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  max-width: 1280px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.match__label {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+.match__code {
+  /* The tracking also follows the last letter; the indent keeps the code centered. */
+  padding-left: 0.16em;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 14vw, 8rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  user-select: all;
+}
+
+.match__status {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.match__headline {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.match__note {
+  min-height: 1.5em;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.match .pd-btn--primary:focus-visible {
+  outline-color: #fff;
+}
