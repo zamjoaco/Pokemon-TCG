@@ -2,7 +2,7 @@
 (function (PD) {
   'use strict';
 
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reducedMotion = PD.reducedMotion;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var AVATARS = ['ember', 'ripple', 'sprout', 'volt', 'dusk'];
 
@@ -160,7 +160,9 @@
       return;
     }
     var id = $('l-id').value.trim();
-    var name = id.split('@')[0] || id;
+    // Same 2 to 20 limit as the profile editor.
+    var name = (id.split('@')[0] || id).slice(0, 20).trim();
+    if (name.length < 2) name = 'Trainer';
     if ($('l-remember').checked) PD.store.set('rememberedId', id);
     else PD.store.remove('rememberedId');
     succeed(button, name, { name: name });

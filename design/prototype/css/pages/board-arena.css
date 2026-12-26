@@ -23,8 +23,10 @@
 .bd-prompt { left: 704px; top: 380px; }
 
 /* Depth: you are closer than the opponent. The feet stay on the same spot of each platform. */
-.bd-trainer--me { left: calc(var(--me-x) - 8px); top: calc(var(--me-y) - 20px); width: 165px; }
-.bd-rival { left: calc(var(--foe-x) + 13px); top: calc(var(--foe-y) + 34px); width: 125px; }
+.bd-trainer--me { left: calc(47px - var(--out)); top: 329px; width: 165px; }
+.bd-trainer--me .bd-platform { left: -37px; top: 132px; width: 239px; }
+.bd-rival { left: calc(1124px + var(--out)); top: 117px; width: 125px; }
+.bd-trainer--foe .bd-platform { left: -30px; top: 87px; width: 197px; }
 
 /* Opponent's side: Bench and hand up against the wall, clear of the crowd */
 .bd-bench--foe { left: 272px; top: 126px; }

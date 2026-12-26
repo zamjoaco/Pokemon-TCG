@@ -47,8 +47,8 @@
     var nameInput = el('input', 'pd-input');
     nameInput.id = 'profile-name-input';
     nameInput.type = 'text';
-    nameInput.value = profile.name || '';
-    nameInput.maxLength = 24;
+    nameInput.value = (profile.name || '').slice(0, 20);
+    nameInput.maxLength = 20;
     nameInput.autocomplete = 'nickname';
     nameInput.placeholder = 'Your trainer name';
     nameInput.setAttribute('aria-describedby', 'profile-name-help profile-name-error');

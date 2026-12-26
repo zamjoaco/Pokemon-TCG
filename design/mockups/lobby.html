@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lobby · PokéDuelist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/slab.css">
+<style>
+.page{max-width:1280px;margin:0 auto;padding:24px 32px;display:grid;grid-template-columns:320px minmax(0,1fr) 280px;gap:20px;align-items:start}
+.resume{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:14px 18px;background:var(--label);color:var(--label-ink);border-radius:var(--r);border:2px solid var(--cert)}
+.resume b{font:700 20px var(--fh);letter-spacing:.06em;text-transform:uppercase}.resume span{color:var(--label-2)}.resume .btn{margin-left:auto}
+.stack{display:grid;gap:14px}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--ground);cursor:pointer;display:grid;gap:2px}
+.opt b{font:700 15px var(--fh);letter-spacing:.08em;text-transform:uppercase}.opt span{font-size:12px;color:var(--ink-2)}
+.opt[aria-checked="true"]{border-color:var(--cert-hi);background:#16213f}
+.deckpick{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--rule);border-radius:4px;background:var(--ground)}
+.deckpick .slab{width:54px;height:76px}.deckpick .slab .lab{display:none}.deckpick .slab .sub,.deckpick .slab .foot{display:none}
+.deckpick b{font:700 17px var(--fh);letter-spacing:.05em;text-transform:uppercase}.deckpick span{font-size:12px;color:var(--ink-2)}
+.online li{list-style:none;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule)}.online{padding:0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}
+@media (max-width:1000px){.page{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top">
+  <a class="brand" href="index.html">Poké<i>Duelist</i></a>
+  <nav class="nav" aria-label="Main"><a href="lobby.html" aria-current="page">Play</a><a href="decks.html">Decks</a><a href="store.html">Store</a><a href="admin.html">Admin</a></nav>
+  <div class="end"><div class="coin"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#f2d03d" stroke="#8a7512" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="#8a7512" stroke-width="1.5"/></svg><b>1,240</b></div><div class="lang"><a href="#" aria-current="true">EN</a><a href="#">ES</a></div><div class="avatar" title="Mara_77">M</div></div>
+</header>
+<main class="page">
+  <div class="resume"><div><b>You have a match in progress</b><br><span>Turn 7 vs Kenji · your turn · connection restored</span></div><a class="btn" href="board.html">Resume match</a></div>
+
+  <section class="panel"><header><h2>Create a match</h2><span>Step 1 of 1</span></header><div class="body stack">
+    <div><div class="up" style="color:var(--ink-2);margin-bottom:8px">Deck mode</div>
+      <div class="opts" role="radiogroup" aria-label="Deck mode"><div class="opt" role="radio" aria-checked="true" tabindex="0"><b>Free</b><span>Any XY1 card. No rewards.</span></div><div class="opt" role="radio" aria-checked="false" tabindex="0"><b>Collection</b><span>Cards you own. Earns coins.</span></div></div></div>
+    <div><div class="up" style="color:var(--ink-2);margin-bottom:8px">Your deck</div>
+      <div class="deckpick"><div class="slab s t-fire"><div class="lab"><b>EX</b></div><div class="art"></div></div><div><b>Blaze Starter</b><br><span>60/60 · valid · Free mode</span></div></div></div>
+    <a class="btn lg" href="board.html">Create and wait<span>→</span></a>
+    <p class="reason">Your deck is valid. <b>Quick match</b> pairs you with the first open table.</p>
+    <a class="btn alt" href="board.html">Quick match</a>
+  </div></section>
+
+  <section class="panel"><header><h2>Open matches</h2><span>3 waiting · updates live</span></header>
+    <table><thead><tr><th>Host</th><th>Deck mode</th><th class="r">Waiting</th><th></th></tr></thead><tbody>
+      <tr><td><b>Kenji</b></td><td><span class="chip">Free</span></td><td class="r num">0:42</td><td class="r"><a class="btn" href="board.html">Join</a></td></tr>
+      <tr><td><b>Ash_K</b></td><td><span class="chip sel">Collection</span></td><td class="r num">1:15</td><td class="r"><a class="btn off" aria-disabled="true">Join</a><div class="reason" style="margin:4px 0 0;text-align:right">Needs a Collection deck.</div></td></tr>
+      <tr><td><b>Dawn22</b></td><td><span class="chip">Free</span></td><td class="r num">2:03</td><td class="r"><a class="btn" href="board.html">Join</a></td></tr>
+    </tbody></table></section>
+
+  <section class="panel"><header><h2>Online</h2><span>128 · demo</span></header><div class="body"><ul class="online">
+    <li><span><span class="dot"></span>Kenji</span><span class="chip">In lobby</span></li><li><span><span class="dot"></span>Ash_K</span><span class="chip">In lobby</span></li><li><span><span class="dot"></span>Dawn22</span><span class="chip warn">In match</span></li><li><span><span class="dot"></span>Serena</span><span class="chip warn">In match</span></li>
+  </ul></div></section>
+
+  <section class="panel" style="grid-column:1/-1"><header><h2>Recent matches</h2><span>Last 3</span></header>
+    <table><thead><tr><th>Opponent</th><th>Mode</th><th>Result</th><th class="r">Turns</th><th class="r">Coins</th></tr></thead><tbody>
+      <tr><td>Serena</td><td><span class="chip sel">Collection</span></td><td><span class="chip ok">Won</span></td><td class="r num">14</td><td class="r num">+40</td></tr>
+      <tr><td>Kenji</td><td><span class="chip">Free</span></td><td><span class="chip bad">Lost</span></td><td class="r num">11</td><td class="r num">0</td></tr>
+      <tr><td>Dawn22</td><td><span class="chip sel">Collection</span></td><td><span class="chip ok">Won</span></td><td class="r num">17</td><td class="r num">+40</td></tr>
+    </tbody></table></section>
+</main>
+<div class="tag-demo">Synthetic demo data</div>
+</body></html>

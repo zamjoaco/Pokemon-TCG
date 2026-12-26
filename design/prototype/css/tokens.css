@@ -128,6 +128,28 @@
   }
 }
 
+/* Performance mode (Settings): nothing animates, anywhere. Script-driven motion asks PD.reducedMotion.
+   Animations still run for 1ms so that their end events fire. */
+:root[data-performance] {
+  --ease-spring: var(--ease-out);
+  --lift: 0px;
+  --enter-distance: 0px;
+  --enter-scale: 1;
+}
+:root[data-performance] *,
+:root[data-performance] *::before,
+:root[data-performance] *::after,
+:root[data-performance] *::backdrop {
+  transition: none !important;
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+/* Separate rules: a browser without these pseudo-elements drops only its own rule. */
+:root[data-performance] .pd-disclosure::details-content { transition: none !important; }
+:root[data-performance] .pick::picker(select) { transition: none !important; }
+
 /* Any element with data-type exposes --type-color and --type-ink. */
 [data-type="grass"]     { --type-color: var(--type-grass);     --type-ink: var(--type-grass-ink); }
 [data-type="fire"]      { --type-color: var(--type-fire);      --type-ink: var(--type-fire-ink); }

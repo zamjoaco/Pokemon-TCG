@@ -60,6 +60,7 @@
     coin: '<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/> <path d="M15 6h1v4"/> <path d="m6.134 14.768.866-.5 2 3.464"/> <circle cx="16" cy="8" r="6"/>',
     lock: '<circle cx="12" cy="16" r="1"/> <rect x="3" y="10" width="18" height="12" rx="2"/> <path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
     close: '<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
+    back: '<path d="m15 18-6-6 6-6"/>',
     search: '<path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/>',
     eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/> <circle cx="12" cy="12" r="3"/>',
     gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/> <circle cx="12" cy="12" r="3"/>',
@@ -185,12 +186,11 @@
   }
 
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Writes transforms straight to the moving elements so a new pointer position always retargets.
   function attachTilt(node, tilt, shine) {
     node.addEventListener('pointermove', function (event) {
-      if (!finePointer.matches || reducedMotion.matches || node.classList.contains('is-missing') || node.classList.contains('is-dragging')) return;
+      if (!finePointer.matches || PD.reducedMotion.matches || node.classList.contains('is-missing') || node.classList.contains('is-dragging')) return;
       var box = node.getBoundingClientRect();
       var x = (event.clientX - box.left) / box.width - 0.5;
       var y = (event.clientY - box.top) / box.height - 0.5;
@@ -265,7 +265,7 @@
         dialog.remove();
         if (opener && opener.focus && opener.isConnected) opener.focus();
         if (options.onClose) options.onClose();
-      }, 160);
+      }, PD.settings().performance ? 0 : 160);
     }
 
     var head = el('div', 'pd-modal__head');
@@ -298,7 +298,8 @@
 
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); close(); });
     dialog.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      // Inside an open picker, Escape belongs to the picker.
+      if (event.key === 'Escape' && !event.target.closest('option')) { event.preventDefault(); close(); }
     });
     // A click on the backdrop targets the dialog itself, outside its box.
     dialog.addEventListener('pointerdown', function (event) {

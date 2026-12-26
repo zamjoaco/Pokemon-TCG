@@ -13,10 +13,10 @@
 .bd-trainer { margin: 0; pointer-events: none; }
 .bd-trainer svg { display: block; width: 100%; height: auto; }
 .bd-trainer figcaption { text-align: center; font-size: 0.75rem; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
-.bd-trainer--me { left: var(--me-x); top: var(--me-y); width: 150px; }
+.bd-platform { position: absolute; z-index: -1; max-width: none; }
 
 /* Trainer profile and settings */
-.bd-rival { left: var(--foe-x); top: var(--foe-y); width: 150px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
+.bd-rival { padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
 .bd-rival .bd-trainer { position: static; width: 100%; }
 .bd-rival:hover svg, .bd-rival:focus-visible svg { filter: drop-shadow(0 0 10px var(--ember-hi)); }
 .bd-profile { display: grid; justify-items: center; gap: var(--space-4); }
@@ -213,3 +213,8 @@ button.bd-slot--bench:hover .pd-icon { transform: scale(1.15); }
 .no-motion .bd-notices p, .no-motion .bd-hit, .no-motion .bd-splash { animation-name: bd-fade; }
 .no-motion .bd-splash__word { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bd-notices p, .bd-hit, .bd-splash { animation-name: bd-fade; } .bd-splash__word { animation: none; } }
+/* Performance mode: these messages are timed by their animation, so they hold still for the same time. */
+@keyframes bd-hold { from, to { opacity: 1; } }
+:root[data-performance] .bd-notices p { animation: bd-hold 2.6s !important; }
+:root[data-performance] .bd-hit { animation: bd-hold 1.2s !important; }
+:root[data-performance] .bd-splash { animation: bd-hold 1.7s !important; }

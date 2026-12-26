@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · PokéDuelist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/slab.css">
+<style>
+.adm{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{border-right:1px solid var(--rule);padding:16px 12px;display:grid;gap:4px;align-content:start;background:var(--ground)}
+.side a{display:flex;justify-content:space-between;padding:9px 12px;border-radius:4px;color:var(--ink-2);text-decoration:none;font:700 14px var(--fh);letter-spacing:.1em;text-transform:uppercase}
+.side a[aria-current]{background:var(--label);color:var(--label-ink)}.side .sec{margin:14px 12px 6px;color:var(--ink-3)}
+.main{padding:20px;display:grid;gap:16px;align-content:start;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--ground-2);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.kpi .k{padding:6px 12px;background:var(--label);color:var(--label-ink);border-bottom:2px solid var(--cert);font:700 13px var(--fh);letter-spacing:.1em;text-transform:uppercase}
+.kpi .v{padding:12px;display:flex;align-items:baseline;gap:8px}.kpi .v b{font:700 46px/1 var(--fh)}.kpi .v span{color:var(--ink-2)}.kpi .n{padding:0 12px 12px;font-size:12.5px;color:var(--ink-2)}
+.kpi.warn .k{border-bottom-color:var(--warn)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.chart{padding:14px}.chart svg{width:100%;height:auto;display:block}.chart .ax{font:600 12px var(--fb);fill:var(--ink-3)}
+.legend{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--ink-2)}.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.tools{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--rule)}.tools input{max-width:260px}.tools select{max-width:160px}
+.acts{display:flex;gap:6px;justify-content:flex-end}.acts .btn{padding:4px 10px;font-size:13px}
+.role{display:flex;gap:6px}
+@media (max-width:1100px){.adm{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top">
+  <a class="brand" href="index.html">Poké<i>Duelist</i></a>
+  <nav class="nav" aria-label="Main"><a href="lobby.html">Play</a><a href="decks.html">Decks</a><a href="store.html">Store</a><a href="admin.html" aria-current="page">Admin</a></nav>
+  <div class="end"><span class="chip sel">Superadmin</span><div class="lang"><a href="#" aria-current="true">EN</a><a href="#">ES</a></div><div class="avatar">R</div></div>
+</header>
+<div class="adm">
+<nav class="side" aria-label="Admin"><a href="#" aria-current="page">Overview</a><a href="#">Reports <span class="chip bad">7</span></a><a href="#">Users</a><a href="#">Economy</a><a href="#">Audit log</a><span class="up sec">Superadmin</span><a href="#">Metrics (Grafana)</a><a href="#">Roles</a></nav>
+<main class="main">
+  <div class="kpis">
+    <div class="kpi"><div class="k">Action latency p95</div><div class="v"><b>142</b><span>ms · limit 200</span></div><div class="n">Within target for 23 of the last 24 hours.</div></div>
+    <div class="kpi"><div class="k">Active matches</div><div class="v"><b>37</b><span>now</span></div><div class="n">Peak today: 64 at 21:10.</div></div>
+    <div class="kpi warn"><div class="k">Error rate</div><div class="v"><b>0.4</b><span>% of requests</span></div><div class="n">Up from 0.1% after the 16:00 deploy.</div></div>
+    <div class="kpi"><div class="k">Packs opened</div><div class="v"><b>212</b><span>today</span></div><div class="n">Coins in circulation: 1.4M.</div></div>
+  </div>
+  <div class="two">
+    <section class="panel"><header><h3>Action latency p95 · last 24 h</h3><span>Prometheus</span></header><div class="chart">
+      <svg viewBox="0 0 640 230" role="img" aria-label="Line chart of p95 action latency over 24 hours, peaking at 189 ms at 15:00 after a deploy, always under the 200 ms limit">
+        <g stroke="#2c333d" stroke-width="1"><path d="M40 190H620M40 150H620M40 110H620M40 70H620M40 30H620"/></g>
+        <g class="ax"><text x="4" y="194">0</text><text x="4" y="154">50</text><text x="4" y="114">100</text><text x="4" y="74">150</text><text x="4" y="34">200</text><text x="40" y="214">00:00</text><text x="230" y="214">08:00</text><text x="420" y="214">16:00</text><text x="580" y="214">23:00</text></g>
+        <path d="M40 30H620" stroke="#d6232f" stroke-width="2" stroke-dasharray="6 4"/><text x="560" y="24" class="ax" style="fill:#ff8d95">limit 200 ms</text>
+        <polyline fill="none" stroke="#8fb0ff" stroke-width="3" stroke-linejoin="round" points="40,98 65,95 90,99 115,93 140,97 165,100 190,96 215,90 240,86 265,92 290,95 315,98 340,94 365,88 390,78 415,49 440,63 465,82 490,87 515,91 540,90 565,86 590,89 615,86"/>
+        <path d="M415 30V190" stroke="#e8a33d" stroke-width="2"/><circle cx="415" cy="49" r="5" fill="#e8a33d"/><text x="422" y="46" class="ax" style="fill:#e8a33d">deploy v0.6.1 · 189 ms</text>
+      </svg>
+      <div class="legend"><span><i style="background:#8fb0ff"></i>p95 latency</span><span><i style="background:#d6232f"></i>Requirement: 200 ms</span><span><i style="background:#e8a33d"></i>Deploy</span></div></div></section>
+    <section class="panel"><header><h3>Modules</h3><span>Health</span></header><table><thead><tr><th>Module</th><th>State</th><th class="r">p95</th></tr></thead><tbody>
+      <tr><td>game</td><td><span class="chip ok">Healthy</span></td><td class="r num">142 ms</td></tr><tr><td>auth</td><td><span class="chip ok">Healthy</span></td><td class="r num">38 ms</td></tr><tr><td>catalog</td><td><span class="chip ok">Healthy</span></td><td class="r num">61 ms</td></tr><tr><td>store</td><td><span class="chip warn">Degraded</span></td><td class="r num">310 ms</td></tr><tr><td>gateway</td><td><span class="chip ok">Healthy</span></td><td class="r num">9 ms</td></tr>
+    </tbody></table></section>
+  </div>
+  <section class="panel"><header><h3>Open reports</h3><span>Manager queue · 7 open</span></header>
+    <div class="tools"><input placeholder="Search by user or report"><select><option>All types</option><option>Cheating</option><option>Bug</option></select><select><option>Open</option><option>Resolved</option></select></div>
+    <table><thead><tr><th>Report</th><th>Reported user</th><th>Type</th><th>Age</th><th class="r">Actions</th></tr></thead><tbody>
+      <tr><td>#1042 · Plays a card not in hand</td><td><b>Kenji</b></td><td><span class="chip bad">Cheating</span></td><td class="num">12 min</td><td><div class="acts"><a class="btn alt" href="#">Review match</a><a class="btn" href="#">Ban</a></div></td></tr>
+      <tr><td>#1041 · Pack gave 9 cards</td><td><b>Dawn22</b></td><td><span class="chip warn">Bug</span></td><td class="num">1 h</td><td><div class="acts"><a class="btn alt" href="#">Review</a><a class="btn alt" href="#">Gift 100 coins</a></div></td></tr>
+      <tr><td>#1039 · Disconnects before knockout</td><td><b>Ash_K</b></td><td><span class="chip bad">Cheating</span></td><td class="num">3 h</td><td><div class="acts"><a class="btn alt" href="#">Review match</a><a class="btn" href="#">Ban</a></div></td></tr>
+    </tbody></table></section>
+</main></div>
+<div class="tag-demo">Synthetic demo data</div>
+</body></html>

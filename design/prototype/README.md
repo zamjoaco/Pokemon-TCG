@@ -18,16 +18,21 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 | `js/mock-data.js` | `PD.data` and `PD.validateDeck` |
 | `js/card.js` | Card, modal, icons, avatars |
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
+| `js/friends.js`, `css/friends.css` | Friends drawer opened from the sidebar: list with presence and one chat per friend. Replies are canned. Load after `shell.js` and `components.css` on every page with a sidebar |
 | `board.html`, `js/pages/board.js`, `css/pages/board.css`, `css/pages/board-arena.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
+| `store.html`, `js/pages/store.js`, `js/pages/store-common.js`, `css/pages/store.css` | Store: packs, single cards, card backs, stored packs and the mega opening. `store-common.js` holds the catalog, odds, purchases and opening; draws run in the browser only for the demo |
 | `media/arena-loop.mp4`, `img/arena-still.webp` | Animated board backdrop (16 s loop, H.264, no audio) and its still for loading and reduced motion |
+| `img/platform-me.svg`, `img/platform-foe.svg` | Stone platform under each trainer. Provisional, like the trainers |
 | `img/arena.svg` | Source art of that video. No page loads it: animating it live keeps the browser's main thread busy |
+| `board-ranked.html`, `js/pages/board-ranked.js`, `css/pages/board-ranked.css` | Ranked match: the arena breaks down in five stages, by turns or Prizes taken, whichever is further along |
+| `media/arena-ranked-*.mp4`, `img/arena-ranked-*-still.webp` | Each Ranked stage: its change, the loop that follows, and a still for reduced motion |
 | `media/lobby-*.mp4`, `media/lobby-*-poster.jpg`, `js/pages/lobby-video.js` | Lobby video backdrops for Quick, Ranked and Friend (H.264, no audio; Ranked uncompressed to keep its detail), their first frames, and the script that loads and plays only the selected one and handles the pause button |
 | `_foundation-demo.html` | Every component on one page |
 
 ## Page template
 
 Screen pages live next to the demo and are named `lobby.html`, `collection.html`, `decks.html`,
-`profile.html` (the sidebar links to these names). `board.html` is reached from the lobby. Do not edit the shared files from a screen task;
+`store.html`, `profile.html` (the sidebar links to these names). `board.html` is reached from the lobby. Do not edit the shared files from a screen task;
 put page-only styles in the page.
 
 ```html
@@ -65,15 +70,19 @@ call `PD.initTabs()` there if it uses tabs.
 | `PD.openModal({title, body, actions, className, onClose}) -> {el, close()}` | `body`: Node or plain string. `actions`: `[{label, variant, onClick(close)}]` |
 | `PD.icon(name) -> SVGElement` | Type names, `trainer`, `lobby`, `collection`, `decks`, `profile`, `store`, `coin`, `search`, `close`, `lock`, `check`, `plus`, `minus`, `circle`, `diamond`, `eye`, `gear` |
 | `PD.typeIcon(type, size?) -> HTMLElement` | Round labelled type badge; `size` in px |
+| `PD.pickOption(value, name, lead, note?) -> HTMLOptionElement` | Option with an icon and a second line for `select.pick` (lobby mode and deck, store card backs); plain text where the browser cannot style selects |
 | `PD.avatar(key, size?) -> HTMLElement` | `ember`, `ripple`, `sprout`, `volt`, `dusk` |
-| `PD.mountShell({active}) -> HTMLElement` | `active`: `lobby`, `collection`, `decks`, `profile` |
+| `PD.mountShell({active}) -> HTMLElement` | `active`: `lobby`, `collection`, `decks`, `store`, `profile` |
 | `PD.renderPager(host, {page, pages, onChange})` | `page` is 0-based; renders nothing for a single page |
 | `PD.go(url)` | Scripted navigation with the page transition. Plain `.html` links already get it |
+| `PD.settings()`, `PD.settingsFields(body, onChange?)` | Stored settings (`language`, `music`, `effects`, `animations`, `performance`) and their grouped form |
+| `PD.reducedMotion` | `{matches, addEventListener}`, true under the system preference or performance mode. Ask it before any script-driven motion, instead of `matchMedia`. Performance mode also sets `data-performance` on the root, which switches CSS motion off |
 | `PD.toast(message, kind?) -> {close()}` | `info` (default), `success`, `warning`, `error` |
 | `PD.initTabs(root?)` | Call after rendering new tabs. Tabs emit `pd:tabchange` with `{id}` |
 | `PD.setProgress(element, value, max?)` | `element` is a `.pd-progress`; `max` defaults to 100 |
 | `PD.store.get(key, fallback?)`, `PD.store.set(key, value)`, `PD.store.remove(key)` | JSON values, keys prefixed `pd:`, memory fallback |
 | `PD.getDecks() -> Deck[]`, `PD.saveDeck(deck) -> Deck`, `PD.deleteDeck(id)` | Use these instead of `PD.data.decks`, so saved decks show up on every page |
+| `PD.syncCollection()` | Adds cards bought or pulled in the store to `PD.data.collection`; runs on load and after each purchase |
 | `PD.getProfile() -> Profile`, `PD.setProfile(patch) -> Profile` | `setProfile` refreshes the sidebar |
 | `PD.validateDeck(cardIds) -> {valid, total, errors[]}` | 60 cards, max 4 copies by name except basic Energy, at least one Basic Pokémon |
 
@@ -86,6 +95,7 @@ Some browsers isolate `localStorage` per file under `file://`. Chrome and Edge s
 - `collection`: `{cardId: ownedCount}` (0 means missing).
 - `decks` (4): `{id, name, coverType, updatedAt, cardIds}`. Three are legal, `deck-glitter` is an unfinished draft.
 - `profile`: `{name, avatar, level, xp, xpToNext, coins, rank, wins, losses, streak, favoriteType}`.
+- `friends` (6): `{id, name, avatar, status: 'online'|'match'|'offline', lastSeen, unread, messages: [{from: 'me'|'them', at, text}]}`. Sent messages and unread counts are stored under `pd:friends`.
 - `history` (8, newest first): `{id, date, opponent, opponentAvatar, deckId, result: 'win'|'loss', minutes, turns, prizesTaken, prizesLost, coins, xp}`.
 - `badges` (10): `{id, name, description, icon, unlocked, progress, goal}`.
 - `rooms` (6): `{id, name, host, hostAvatar, hostLevel, mode, deckType, status: 'open'|'private', players, capacity, minutesAgo}`.

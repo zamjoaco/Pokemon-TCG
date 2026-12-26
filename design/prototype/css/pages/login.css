@@ -13,6 +13,7 @@
 /* ---------- Backdrop ---------- */
 .arena { position: fixed; inset: 0; z-index: var(--z-background); pointer-events: none; }
 .arena::before { content: ""; position: absolute; inset: 0; background: url("../../img/stadium-arena.svg") center / cover; }
+:root[data-performance] .arena::before { background-image: url("../../img/stadium-arena.svg#still"); }
 .arena::after { content: ""; position: absolute; inset: 0; background: radial-gradient(75% 85% at 50% 50%, rgb(14 15 16 / 0.2), rgb(14 15 16 / 0.7)); }
 
 /* ---------- Language ---------- */

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match · PokéDuelist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/slab.css">
+<style>
+.match{display:grid;grid-template-columns:210px minmax(0,1fr) 270px;gap:14px;padding:12px 14px;height:calc(100vh - 56px);min-height:820px}
+.phasebar{display:flex;gap:2px;margin-left:36px}
+.phasebar span{display:flex;align-items:center;gap:8px;padding:7px 16px;background:var(--ground-2);color:var(--ink-3);font:700 14px var(--fh);letter-spacing:.12em;text-transform:uppercase}
+.phasebar .done{color:var(--ink-2)}.phasebar .done::after{content:"✓"}
+.phasebar .on{background:var(--label);color:var(--label-ink)}
+.turn{display:flex;flex-direction:column;line-height:1.2}.turn b{font:700 18px var(--fh);letter-spacing:.06em;text-transform:uppercase}.turn span{font-size:12px;color:var(--ink-2)}
+.log ol{list-style:none;padding:0;display:grid;gap:10px;font-size:13px}.log li{display:grid;grid-template-columns:30px 1fr;gap:6px;color:#c3cad2}
+.log li i{font:700 13px var(--fh);font-style:normal;color:var(--ink-3)}.log .chip{margin-left:6px}
+.table{display:grid;grid-template-rows:262px 34px 262px minmax(0,1fr);gap:8px;min-width:0}
+.zone{display:grid;grid-template-columns:96px 250px 1fr 96px;gap:12px;padding:10px;align-items:center;background:var(--ground-2);border:1px solid var(--rule);border-radius:var(--r);position:relative;transition:opacity .2s var(--ease)}
+.zone>h2{position:absolute;top:-1px;left:-1px;padding:3px 10px;background:var(--label);color:var(--label-ink);border-radius:var(--r) 0 var(--r) 0;font:700 12px var(--fh);letter-spacing:.12em;text-transform:uppercase}
+.zone.dim{opacity:.4}
+.pile{display:grid;gap:2px;justify-items:center;padding:12px 6px;background:var(--ground);border:1px solid var(--rule);border-radius:var(--r);color:var(--ink-2);font:700 11px var(--fh);letter-spacing:.12em;text-transform:uppercase}
+.pile b{font:700 36px/1 var(--fh);color:var(--ink);letter-spacing:0}
+.slot{display:grid;place-items:center;height:242px}.slot .rot{transform:rotate(90deg)}
+.bench{display:grid;grid-template-columns:repeat(3,120px);gap:8px;justify-content:start;align-content:center}
+.slab.b{width:120px;height:108px}.slab.b .art i{font-size:60px;bottom:-14px}
+.strip{display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font:700 13px var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.strip .ask{color:var(--ink);display:flex;gap:14px;align-items:center}.strip .ask kbd{padding:1px 6px;border:1px solid var(--rule);border-radius:3px;font:600 11px var(--fb);color:var(--ink-2)}
+.hand{display:flex;gap:6px;justify-content:center;align-items:flex-end;padding-top:6px}
+.hand .slab{width:120px;height:170px}.hand .slab:hover{transform:translateY(-10px)}.hand .slab{transition:transform .2s var(--ease)}
+.hand .slab.pick{transform:translateY(-18px)}
+.rail{display:grid;gap:12px;align-content:start}
+.acts{display:grid;gap:8px}.acts .btn{width:100%}
+.atk{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--rule)}.atk:last-child{border:0}
+.atk b{font:700 17px var(--fh);letter-spacing:.04em;text-transform:uppercase}.atk .num{font-size:26px;text-align:right}.atk .cost{display:flex;gap:3px;align-items:center}
+.atk p{grid-column:1/-1;font-size:12.5px;color:var(--ink-2)}.atk.off b,.atk.off .num{color:var(--ink-3)}
+.tag-demo{font-size:11px;position:fixed;right:14px;bottom:6px;padding:0}
+</style></head><body>
+<header class="top">
+  <a class="brand" href="index.html">Poké<i>Duelist</i></a>
+  <div class="turn"><b>Turn 7 · Your turn</b><span>Mara_77 vs Kenji · Casual · Free deck mode</span></div>
+  <nav class="phasebar" aria-label="Turn phase"><span class="done">Draw</span><span class="on">Main</span><span>Attack</span><span>Between turns</span></nav>
+  <div class="end"><span class="chip ok">Connected</span><div class="lang"><a href="#" aria-current="true">EN</a><a href="#">ES</a></div></div>
+</header>
+<div class="match">
+<aside class="log panel"><header><h3>Match log</h3><span>Turn 7</span></header><div class="body"><ol>
+  <li><i>T7</i><span>You drew a card</span></li>
+  <li><i>T7</i><span>You played Fennekin to the Bench</span></li>
+  <li><i>T6</i><span>Mewtwo-EX used X Ball: 60 damage</span></li>
+  <li><i>T6</i><span>Charizard-EX is now Burned</span></li>
+  <li><i>T6</i><span>Mewtwo-EX fell Asleep (coin: tails)</span></li>
+  <li><i>T5</i><span>You took a Prize card</span></li>
+  <li><i>T5</i><span>Chespin was Knocked Out <span class="chip bad">Void</span></span></li>
+  <li><i>T4</i><span>Kenji played Professor Sycamore</span></li>
+</ol></div></aside>
+
+<main class="table">
+  <section class="zone opp dim" aria-label="Opponent"><h2>Kenji</h2>
+    <div class="pile"><b>41</b>Deck<span>Discard 6</span></div>
+    <div class="slot"><div class="slab l t-psy rot"><div class="lab"><b>Mewtwo-EX</b><em>170</em></div><div class="sub"><span>XY1 · Basic EX</span><span>HP</span></div><div class="art"><i>Ψ</i><div class="dmg"><u></u><u></u><u></u><u></u><u></u><u></u></div></div><div class="foot"><span class="en psy">P</span><span class="en psy">P</span><span class="en">C</span><s class="cond slp">Asleep</s></div></div></div>
+    <div class="bench">
+      <div class="slab b t-water"><div class="lab"><b>Froakie</b><em>60</em></div><div class="art"><i>W</i></div><div class="foot"><span class="en water">W</span></div></div>
+      <div class="slab b t-fire"><div class="lab"><b>Fennekin</b><em>60</em></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span></div></div>
+      <div class="slab b t-grass"><div class="lab"><b>Chespin</b><em>60</em></div><div class="art"><i>G</i></div><div class="foot"></div></div>
+      <div class="slab b empty"><div class="lab"><b>Bench</b></div></div><div class="slab b empty"><div class="lab"><b>Bench</b></div></div>
+    </div>
+    <div class="pile"><b>4</b>Prizes<span>Hand 6</span></div>
+  </section>
+
+  <div class="strip"><span>Stadium · Fairy Garden</span><span class="ask">Attach Fire Energy to: choose a Pokémon <kbd>Esc</kbd> cancel</span></div>
+
+  <section class="zone me" aria-label="You"><h2>You · Mara_77</h2>
+    <div class="pile"><b>38</b>Deck<span>Discard 9</span></div>
+    <div class="slot"><div class="slab l t-fire pick"><div class="lab"><b>Charizard-EX</b><em>120<small style="font-size:14px;opacity:.6">/180</small></em></div><div class="sub"><span>XY1 · Basic EX</span><span>Muscle Band</span></div><div class="art"><i>F</i><div class="dmg"><u></u><u></u><u></u><u></u><u></u><u></u></div></div><div class="foot"><span class="en fire">F</span><span class="en fire">F</span><span class="en fire">F</span><s class="cond burn">Burned</s></div></div></div>
+    <div class="bench">
+      <div class="slab b t-fire pick"><div class="lab"><b>Charmeleon</b><em>80</em></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span></div></div>
+      <div class="slab b t-fire pick"><div class="lab"><b>Braixen</b><em>70</em></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span><span class="en">C</span></div></div>
+      <div class="slab b t-elec pick"><div class="lab"><b>Pikachu</b><em>60</em></div><div class="art"><i>L</i></div><div class="foot"></div></div>
+      <div class="slab b empty"><div class="lab"><b>Bench</b></div></div><div class="slab b empty"><div class="lab"><b>Bench</b></div></div>
+    </div>
+    <div class="pile"><b>3</b>Prizes<span>to take</span></div>
+  </section>
+
+  <section class="hand" aria-label="Your hand">
+    <div class="slab t-fire pick"><div class="lab"><b>Fire Energy</b></div><div class="sub"><span>Basic Energy</span></div><div class="art"><i>F</i></div><div class="foot">Attach 1 per turn</div></div>
+    <div class="slab t-item"><div class="lab"><b>Prof. Sycamore</b></div><div class="sub"><span>Supporter</span></div><div class="art"><i>S</i></div><div class="foot">1 per turn</div></div>
+    <div class="slab t-item"><div class="lab"><b>Potion</b></div><div class="sub"><span>Item</span></div><div class="art"><i>I</i></div><div class="foot">Heal 30</div></div>
+    <div class="slab t-item"><div class="lab"><b>Muscle Band</b></div><div class="sub"><span>Pokémon Tool</span></div><div class="art"><i>T</i></div><div class="foot">+20 damage</div></div>
+    <div class="slab t-fire"><div class="lab"><b>Fennekin</b><em>60</em></div><div class="sub"><span>Basic</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span></div></div>
+    <div class="slab t-item"><div class="lab"><b>Switch</b></div><div class="sub"><span>Item</span></div><div class="art"><i>I</i></div><div class="foot">Swap Active</div></div>
+    <div class="slab t-fire"><div class="lab"><b>Fire Energy</b></div><div class="sub"><span>Basic Energy</span></div><div class="art"><i>F</i></div><div class="foot">Attach 1 per turn</div></div>
+  </section>
+</main>
+
+<aside class="rail">
+  <section class="panel"><header><h3>Actions</h3><span>Main phase</span></header><div class="body">
+    <div class="acts">
+      <a class="btn off" aria-disabled="true">Evolve<span>—</span></a>
+      <a class="btn" href="#">Attach energy<span>0/1</span></a>
+      <a class="btn" href="#">Play trainer<span>Supporter 1/1</span></a>
+      <a class="btn" href="#">Retreat<span class="num">3</span></a>
+      <a class="btn" href="#">Attack</a>
+      <a class="btn alt" href="#">End turn</a>
+    </div>
+    <p class="reason"><b>Evolve is unavailable:</b> Charmeleon entered play this turn.</p>
+  </div></section>
+  <section class="panel"><header><h3>Charizard-EX</h3><span>Attacks</span></header><div class="body">
+    <div class="atk"><b>Slash</b><span class="num">60</span><span class="cost"><span class="en fire">F</span><span class="en">C</span><span class="en">C</span></span><p>Ready: 3 energy attached.</p></div>
+    <div class="atk off"><b>Fire Spin</b><span class="num">100</span><span class="cost"><span class="en fire">F</span><span class="en fire">F</span><span class="en fire">F</span><span class="en">C</span></span><p>You can't use this: you need 1 more Fire Energy.</p></div>
+    <div class="atk"><b>Blaze Surge</b><span class="chip">Ability</span><p>Once per turn. Ready.</p></div>
+  </div></section>
+</aside>
+</div>
+<div class="tag-demo">Synthetic demo data · card art is a placeholder</div>
+</body></html>

@@ -138,6 +138,7 @@ Numbers that change use tabular figures.
 ## Layout
 
 - **Shell:** a 72px icon rail that opens to 224px over the page on hover or keyboard focus, with no collapse button; a bottom bar at 700px and below. The player block at the foot is the only way into the profile; under it, a settings gear and, once open, log out (always shown on touch; inside settings on the bottom bar).
+- **Friends:** a sidebar button, not a page, with the unread count on it. It opens a 320px drawer beside the rail (full width on phones) over the page. The list shows each friend's state by color, shape and words: online (dot), in a match (diamond), offline (ring, dimmed). Choosing a friend swaps the list for the chat in the same drawer. Send is a plain button, so the page keeps its one ember action.
 - **Content:** max width 1280px, padding 24px 32px.
 - **Heading line:** title, related status and controls share one row. No row exists only to hold a button.
 - **One viewport:** long lists paginate (history 5, decks 6). The collection grid is the exception: it scrolls through the whole set (ADR-020). Narrow screens may scroll.
@@ -174,9 +175,21 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **No card found:** a printed card as the notice, with the search and one Clear filters action. It sits over empty card slots in the grid and over the open, empty binder.
 - **Modal:** dark, with an ember top edge. For details and short forms.
 
+## Store
+
+One tab per job: Packs, Cards, Card backs and My packs. The balance sits in the heading line, because the folded rail hides it.
+
+- **Packs:** a pick list, the pack on a counter and its contents. Each tier shows its price and EX chance. The three tiers rotate on their own (4.5s); hovering or focusing holds them, choosing anything or the pause button stops them, and they stay still under reduced motion and on touch screens. Arrows move through tiers or type packs.
+- **Choose left, pay right:** Cards, Card backs and My packs keep a counter on the right with the choice, its figures and the main action.
+- **Odds:** by rarity only, never per card. Packs draws the eleven slots as small cards, then the three best rarities, best first, the lower ones counted with anything better.
+- **Cards:** a priced grid and an "Only cards I don't own" switch. Every card says how many copies the player has, zero included; a price over the balance shows a lock. The chosen card sits on the counter and opens its details when pressed.
+- **Card backs:** a named, priced grid; the counter has the fan preview and applies one back to all decks or one per deck, with the same deck picker as the lobby.
+- **Buying:** purchases of 600 coins or more ask for confirmation. What is bought or pulled counts as owned on every page.
+- **My packs:** two modes, switched on the heading line. "One kind" shows each stored pack on its own tile, grouped in arena and type packs, with its count, in even rows that stretch to fill the width so no slot is left empty; choosing one puts it on a narrow counter with how many to open, the chance of each rarity it can give for that amount, and the open button. "Mega opening" sets how many of each kind go in, beside the same list. Odds are by rarity only, never per card, and stay small. The result is saved before anything animates.
+
 ## Match board
 
-A fixed 1310x714 scene without the sidebar, scaled to the window, over an animated daytime arena (`design/prototype/media/arena-loop.mp4`, a video rendered from `img/arena.svg`: the crowd, flags and lights move). It keeps its own colors; labels and HP sit on dark chips instead. The art is pinned by its halfway line, so each side of the scene stays on its half in any window, and the trainers stand on its stone platforms. With reduced motion or card animations off it is a still (`arena-still.webp`).
+A fixed 1310x714 scene without the sidebar, scaled to the window, over an animated daytime arena (`design/prototype/media/arena-loop.mp4`, a video rendered from `img/arena.svg`: the crowd, flags and lights move). It keeps its own colors; labels and HP sit on dark chips instead. The art is pinned by its halfway line, so each side of the scene stays on its half in any window, and each trainer stands on a stone platform that belongs to the trainer, not to the art, so the feet are on it in any window. With reduced motion or card animations off it is a still (`arena-still.webp`).
 
 - **Center first:** the two Active Pokémon face each other diagonally, mirrored through the center of the field: same size and same distance to the halfway line. For that, the opponent's HP and conditions go above the card and yours below. Nothing permanent covers them. Each one stands whole on its own half, HP and conditions included; only the Stadium sits on the halfway line. Benches sit to the side, away from the center: theirs up and left, yours down and right. Only the notices, the plate and the turn controls go over the stands.
 - **Sides:** the opponent's plate sits top right and yours bottom left. A plate says whose side it is, whose turn it is and how many Prizes that player still needs to win.
@@ -186,17 +199,20 @@ A fixed 1310x714 scene without the sidebar, scaled to the window, over an animat
 - **Opponent:** the Bench is public and labelled with their name; the hand is a row of card backs on their side of the floor, with the count, apart from the trainer and off the stands. Clicking the trainer or the name opens a profile summary.
 - **Cards:** Energy icons overlap the top edge; HP, bar, Tool and conditions sit below on a small dark box, so they read over the bright floor. The opponent's Active is the reverse: Energy on the bottom edge, the rest above.
 - **Special conditions:** written as tags next to the HP, each with its own icon and color. The card stays upright and no condition adds an effect on top, so it can always be read. Cosmetic finishes (ADR-016) may go on top, as long as they cover no tag, HP or Tool. Asleep, Confused and Paralyzed exclude each other; Burned and Poisoned add to them, so a Pokémon can have three at once. Turning the card was dropped in ADR-022.
+- **Ranked arena:** only in Ranked, the arena breaks down in five stages: cracks, lava, rain and emptier stands. The stage follows the turns (one every 4, provisional) or the Prizes taken by the player who is ahead, whichever is further along, and never goes back. Every other mode keeps the intact arena. The platforms darken with each stage. With reduced motion each stage is a still.
 - **Events:** damage jumps off the card that took it, with its cause when it is a condition; a short notice at the top says the rest. Nothing stays on the arena: the history is in the log.
 - **New turn:** a comic splash, blue for you and red for the opponent, for under two seconds. It never blocks the pointer.
 - **Turn:** one button at the top left holds turn, player and phase. It drops down the phases and the match log, grouped by turn, newest first, with an icon per kind of event and the damage in its own column.
 - **Once per turn:** above End turn, a line says whether you still have your Energy, Supporter and Retreat. A used one gets a check and is struck through. On the opponent's turn the button says "Their turn".
 - **Stadium:** the slot is visible only when a Stadium is in play or a dragged card can be dropped there.
 - **Card menu:** the actions of the card; viewing it is an eye icon.
-- **Settings:** a gear opens language, music and effects volume, card animations and surrender.
+- **Settings:** a gear opens the same settings as the sidebar, plus surrender.
 
 ## Motion
 
 Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The binder page turn, the unfolding hand and the comic turn splash are the authored movements. On the board nothing jumps: every card that changes place travels there, one event at a time with a short pause between them. A Trainer card is held up in the middle, discarded, and only then takes effect. On a collection filter, only the cards that arrive or change place move: the grid glides and staggers them in, the binder drops them into their sleeves. Reduced motion removes travel and keeps fades.
+
+**Settings** are grouped as General (language, with the same rich picker as the lobby), Sound (music and effects volume) and Animations. **Performance mode**, in Animations, removes every animation, fades included, and every moving backdrop, which show their still; it includes the card animations, so that option reads as off while it is on. What is timed on the board (notices, damage, the turn splash) holds still for the same time, and the pauses between events stay.
 
 ## Do's and Don'ts
 
@@ -216,7 +232,8 @@ Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The bin
 ## Not decided yet
 
 - Real card art (placeholders until the XY1 import).
-- The store, pack opening and admin panels in this direction.
+- The admin panels in this direction.
+- Store prices and pack odds: the prototype uses placeholders.
 - The trainers on the board (flat stand-ins for the customizable 3D models).
 - Google sign-in on the login screen: the button is visual only until it is decided (issue #93).
 - Ranked matches: optional in the base spec (RF-03h) and planned for v1.x; the lobby already shows the mode.
