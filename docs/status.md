@@ -1,6 +1,6 @@
 ---
 tags: [pokeduelist, estado]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Estado actual
@@ -13,7 +13,7 @@ updated: 2026-12-25
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
-- Tienda del prototipo (`design/prototype/store.html`): sobres básico, intermedio, pro y por tipo con probabilidades por rareza, cartas sueltas, reversos y sobres guardados con apertura múltiple. Lo comprado cuenta como propio en la colección y los mazos. Precios y probabilidades son de ejemplo.
+- Tienda del prototipo (`design/prototype/store.html`), con una pestaña por tarea: sobres básico, intermedio, pro y por tipo con probabilidades por rareza; cartas sueltas, donde cada una dice cuántas copias se tienen y al tocar la elegida se abre su detalle; reversos, con el mismo selector de mazo que el lobby; y sobres guardados, cada uno con su cantidad y la probabilidad de cada rareza, más un mega opening en el que se elige cuántos de cada tipo abrir. Lo comprado cuenta como propio en la colección y los mazos. Precios y probabilidades son de ejemplo. La tienda real (EX-06) sigue pendiente.
 - Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es un álbum paginado sobre la mesa; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Tablero del prototipo rehecho sobre una arena animada (`board.html`), con una distribución nueva ajustada a ese fondo. Las condiciones especiales pasan a ser etiquetas y la carta ya no gira ([ADR-022](decisions/022-condiciones-como-etiquetas.md), en propuesta).
