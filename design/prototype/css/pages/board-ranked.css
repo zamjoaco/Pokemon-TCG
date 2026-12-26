@@ -1,0 +1,23 @@
+/* Ranked match: the arena breaks down as the match goes on. Loads after board-arena.css.
+   Stage 0 is the arena of every other mode. Each of the others is a layer over it (see board-ranked.js). */
+.bd-arena { position: absolute; inset: 0; transition: opacity 300ms linear; }
+.bd-arena.is-entering { opacity: 0; }
+.bd-arena[data-stage="1"] { --still: url("../../img/arena-ranked-1-still.webp"); }
+.bd-arena[data-stage="2"] { --still: url("../../img/arena-ranked-2-still.webp"); }
+.bd-arena[data-stage="3"] { --still: url("../../img/arena-ranked-3-still.webp"); }
+.bd-arena[data-stage="4"] { --still: url("../../img/arena-ranked-4-still.webp"); }
+.bd-arena[data-stage="5"] { --still: url("../../img/arena-ranked-5-still.webp"); }
+/* Reduced motion: a still of how each stage ends */
+.no-motion .bd-arena { background: var(--still) var(--arena-x) var(--arena-y) / var(--arena-w) auto no-repeat; }
+@media (prefers-reduced-motion: reduce) { .bd-arena { background: var(--still) var(--arena-x) var(--arena-y) / var(--arena-w) auto no-repeat; } }
+/* A video that could not play */
+.bd-arena.is-still { background: var(--still) var(--arena-x) var(--arena-y) / var(--arena-w) auto no-repeat; }
+
+/* Prototype only: jump to any stage without playing up to it. Placed and scaled like .bd-overlay, but not hidden from screen readers. */
+.bd-tools { position: absolute; left: 50%; top: 50%; width: 1310px; height: 714px; transform: translate(-50%, -50%) scale(var(--scale, 1)); z-index: 12; pointer-events: none; --rise: min(var(--edge, 0px), 110px); --out: min(var(--side, 0px), 200px); }
+.bd-preview { position: absolute; left: calc(16px - var(--out)); top: calc(62px - var(--rise)); display: flex; align-items: center; gap: 2px; margin: 0; padding: 4px 4px 4px 10px; border: 0; font: 600 0.8125rem var(--font-display); background: #0b0d11d9; border-radius: 2px; pointer-events: auto; }
+.bd-preview button { min-width: 25px; height: 28px; padding: 0 5px; white-space: nowrap; font-weight: 800; background: none; border: 0; border-radius: 2px; }
+.bd-preview span { margin-right: 6px; }
+.bd-preview button:hover { background: var(--surface-2); }
+.bd-preview button[aria-pressed="true"] { color: var(--on-accent); background: var(--ink); }
+.bd-viewport:has(.bd-log) .bd-preview { display: none; }
