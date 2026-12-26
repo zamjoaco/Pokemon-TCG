@@ -69,9 +69,9 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-03d | Integración: partida completa, mulligan, evolución, knockout, victoria | game | Testcontainers | Pendiente |
 | RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | Pendiente |
 | RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | En curso (Facade `GameEngine`, TT-05-02) |
-| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; falta el adaptador de `game`, TT-07-01) |
+| RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; el adaptador de `game` usa solo la API pública del engine, probado en `MatchesTests`, TT-07-01; falta el transporte) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |
-| RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | Pendiente |
+| RNF-05b | Validación de todas las acciones en backend | game | Unit + integración | En curso (cada comando pasa por el engine y un rechazo no cambia el estado, probado en `MatchesTests`; la lectura estricta de comandos en `GameJsonTests`, TT-07-01; faltan las reglas y STOMP) |
 | RNF-05c | Mano rival nunca enviada al cliente | game | Test de PlayerView | En curso (`PlayerView` solo envía la cantidad y `GameEvent.visibleTo` solo deja al rival la cantidad robada, probado en `PlayerViewTest` y `GameEventTest`, TT-05-02; las opciones de una elección solo las ve quien elige, probado en `MulliganTest`, HU-05-01; falta el envío en `game`) |
 | RNF-05d | Mazo y Premios ocultos | game | Test de PlayerView | En curso (`PlayerView` solo envía cantidades, probado en `PlayerViewTest`, TT-05-02; falta el envío en `game`) |
 | RNF-05e | Validación de entradas y manejo de errores | todos | Unit + integración | Pendiente |
