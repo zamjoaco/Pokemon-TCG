@@ -107,13 +107,17 @@
     if (top !== latest) { top.remove(); return; }
     void top.offsetWidth; // commit the hidden state so the fade runs
     top.classList.remove('is-entering');
-    top.addEventListener('transitionend', function () {
+    function settle() {
       if (top !== latest) return; // the newer one removes it
       viewport.querySelectorAll('.bd-arena').forEach(function (node) { if (node !== top) node.remove(); });
       covered = true;
       backdrop.pause();
       if (stage < LAST && !still()) clipsOf(stage + 1); // one ahead, never all of them
-    }, { once: true });
+    }
+    // With no fade (performance mode turns transitions off) transitionend never comes.
+    var fades = getComputedStyle(top).transitionDuration.split(',').some(function (d) { return parseFloat(d) > 0; });
+    if (fades) top.addEventListener('transitionend', settle, { once: true });
+    else settle();
   }
 
   function update() {
