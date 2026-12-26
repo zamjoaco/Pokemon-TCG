@@ -285,7 +285,7 @@
       versus.append(fighter('', getProfile(), deck.name), el('span', 'versus__vs', 'VS'), fighter('fighter--foe', foe, modeName(kind === 'queue' ? mode : 'friendly')));
       var enter = button('Enter the duel', 'pd-btn--primary', function () {
         PD.store.set('duel', { name: foe.name, avatar: foe.avatar, level: foe.level });
-        window.location.href = 'board.html';
+        window.location.href = kind === 'queue' && mode === 'ranked' ? 'board-ranked.html' : 'board.html';
       });
       var end = el('div', 'modal-end');
       end.append(button('Back to lobby', '', modal.close), enter);

@@ -42,10 +42,18 @@
     { turn: 7, kind: 'paralyzed', text: 'Greninja is Paralyzed, Burned and Poisoned.' },
     { turn: 7, kind: 'draw', text: 'You drew a card.' }
   ];
+  // The ranked arena changes along the match, so its demo starts from the first turn.
+  if (document.body.dataset.mode === 'ranked') {
+    game.turn = 1;
+    me.prizes = foe.prizes = 6;
+    me.discard = foe.discard = 0;
+    [me.active, foe.active].concat(me.bench, foe.bench).forEach(function (m) { m.damage = 0; m.entered = 1; m.rotation = null; m.burned = m.poisoned = false; });
+    log = [{ turn: 1, kind: 'draw', text: 'You drew a card.' }];
+  }
   // The lobby says who the duel is against; opened directly, the board keeps the demo opponent.
   Object.assign(foe, PD.store.get('duel', {}));
   PD.store.remove('duel'); // used once, so a later direct visit does not inherit this opponent
-  log[1].text = foe.name + ' attached Water Energy to Greninja.';
+  if (log[1]) log[1].text = foe.name + ' attached Water Energy to Greninja.';
   // Outside the stage, so a re-render does not cut its animations short.
   var overlay = el('div', 'bd-overlay');
   overlay.setAttribute('aria-hidden', 'true'); // #live already announces each event
@@ -84,6 +92,8 @@
 
   /* Comic splash that opens a turn. It never blocks the pointer. */
   function splash() {
+    // The ranked arena listens to this (board-ranked.js)
+    document.dispatchEvent(new CustomEvent('pd:turn', { detail: { turn: game.turn, prizesTaken: 6 - Math.min(me.prizes, foe.prizes) } }));
     var isMe = isMyTurn(game.turn);
     var word = isMe ? 'Your turn!' : foe.name + '\u2019s turn!';
     var points = [];
@@ -882,7 +892,8 @@
       '<path d="M41 32q-1 24 19 25 20-1 19-25z" fill="' + skin + '"/><path d="M41 28l-3 16 7-3 2-9h26l2 9 7 3-3-16z" fill="' + hair + '"/>' +
       '<path d="M40 28C40 14 48 8 60 8s20 6 20 20z" fill="' + coat + '"/><path d="M36 33q24-14 48 0-24-4-48 0z" fill="#e9e6de"/>' +
       '<path d="M53 39v4M67 39v4M56 50q4 2 8 0" fill="none"/>';
-    figure.innerHTML = '<svg viewBox="0 0 120 170" aria-hidden="true">' +
+    // The platform is part of the trainer, not of the backdrop, so the feet are on it in any window.
+    figure.innerHTML = '<img class="bd-platform" src="img/platform-' + (back ? 'me' : 'foe') + '.svg" alt=""><svg viewBox="0 0 120 170" aria-hidden="true">' +
       '<ellipse cx="60" cy="160" rx="46" ry="7" fill="#000" opacity=".4"/>' +
       '<g stroke="#16120f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
       '<path d="M42 104h36l5 47H65l-5-28-5 28H37z" fill="#2b3346"/>' +
@@ -1088,13 +1099,6 @@
     stage.parentNode.style.setProperty('--arena-w', 1262 * art + 'px');
     stage.parentNode.style.setProperty('--arena-x', (window.innerWidth - 1262 * art) / 2 + 'px');
     stage.parentNode.style.setProperty('--arena-y', line - 455.5 * art + 'px');
-    // Both trainers stand on the stone platforms of the art, inside the window.
-    var ratio = art / scale;
-    var side = (window.innerWidth / scale - 1310) / 2;
-    stage.style.setProperty('--me-x', Math.max(-12 - side, 580 - 506 * ratio) + 'px');
-    stage.style.setProperty('--me-y', Math.min(362, 137 + 204.5 * ratio) + 'px');
-    stage.style.setProperty('--foe-x', Math.min(1172 + side, 580 + 512 * ratio) + 'px');
-    stage.style.setProperty('--foe-y', 137 - 51.5 * ratio + 'px');
   }
 
   document.addEventListener('pointermove', function (event) {
