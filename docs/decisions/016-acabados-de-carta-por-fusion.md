@@ -74,7 +74,7 @@ Reglas del diseño:
 - En las EX el marco va por fuera de la carta, porque su ilustración llega hasta el borde. En las demás va por dentro y cubre el borde amarillo impreso. Una EX con marco, en cualquiera de los cinco niveles, ocupa cerca de un 9% más de ancho y un 6% más de alto. En el nivel 5, lo que sobresale del marco necesita además un poco más de espacio alrededor. La colección y el tablero deben contemplarlo.
 - La franja de luz del nivel 5 pasa por encima de toda la carta, incluido lo que sobresale. No se usa brillo holográfico.
 - El nivel no se distingue solo por el color: lleva una gema por nivel.
-- Nada tapa el nombre, los HP ni los ataques.
+- Los acabados son estéticos: no dicen nada del estado de la partida. Las condiciones especiales se muestran como etiquetas ([ADR-022](022-condiciones-como-etiquetas.md)), y ese ADR solo prohíbe efectos que indiquen un estado. Por eso la franja de luz y el marco pueden ir sobre la carta, siempre que no tapen el nombre, los HP, los ataques, las etiquetas de condición ni la Herramienta.
 - Un Pokémon EX sin marco propio, por ejemplo de otra expansión, usa un marco genérico de nivel 5.
 
 Rendimiento:
