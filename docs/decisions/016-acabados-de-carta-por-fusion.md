@@ -18,11 +18,12 @@ Cada copia de una carta **de Pokémon** de la colección puede subir por **cinco
 - El acabado es **solo cosmético**: no cambia HP, daño, reglas ni emparejamiento. El `engine` no lo conoce.
 - Solo se gastan copias por encima de la **cuarta** de esa carta. Fusionar nunca deja al jugador con menos de 4. Con exactamente 4 copias no se puede fusionar: hace falta al menos una sobrante. Así, un mazo guardado nunca pierde cartas por una fusión.
 - **El nivel es de cada copia.** Al fusionar, el jugador elige cuál de las 4 copias que conserva sube de nivel; las otras no cambian. Puede tener, por ejemplo, un Pikachu Oro y tres originales. Para subir las 4 hay que fusionar para cada una.
-- **Cada nivel es un ítem distinto en la colección.** Las copias de una carta con el mismo nivel se agrupan en un ítem con su cantidad, y las que no tienen nivel, sobrantes incluidas, forman el ítem de la versión normal. Si las 4 copias tienen niveles diferentes, la carta ocupa hasta 5 ítems: uno por cada copia y otro con las sobrantes.
+- **Cada nivel desbloqueado es un ítem distinto en la colección.** Las copias de una carta se agrupan por el nivel que desbloquearon, no por el que muestran, así que una copia mejorada nunca cae entre las sobrantes. Las que no tienen nivel, sobrantes incluidas, forman el ítem de la versión normal. Si las 4 copias tienen niveles diferentes, la carta ocupa hasta 5 ítems: uno por cada copia y otro con las sobrantes.
 - Al armar el mazo se elige de qué ítem sale cada copia. El límite de 4 con el mismo nombre se cuenta sumando todos los ítems.
-- En cada copia, el jugador puede mostrar cualquier nivel que esa copia ya haya desbloqueado, incluido el original.
+- En cada copia, el jugador puede mostrar cualquier nivel que esa copia ya haya desbloqueado, incluido el original. Cambiar lo que muestra no la cambia de ítem.
 - **Solo se fusionan las cartas de Pokémon** (120 de las 146 de `xy1`). Las de Entrenador y las de Energía, básicas o especiales, no tienen niveles ni marco.
-- Las copias sobrantes de cualquier carta, de Pokémon o no, **se pueden descartar**. Descartar es opcional y definitivo, así que se pide confirmación. Igual que la fusión, nunca deja al jugador con menos de 4 copias.
+- **La Energía básica es ilimitada:** todo jugador la tiene sin contarla como copias, así que no se compra, no se fusiona ni se descarta, y un mazo puede llevar las que quiera.
+- Las copias sobrantes de cualquier otra carta, de Pokémon o no, **se pueden descartar**. Descartar es opcional y definitivo, así que se pide confirmación. Igual que la fusión, nunca deja al jugador con menos de 4 copias.
 - **Fusionar no es obligatorio.** Las sobrantes de un Pokémon se pueden descartar directamente, aunque alcancen para subir de nivel y sin haberlo fusionado antes. Descartar sobrantes no cambia el nivel de las copias que se conservan.
 - Los niveles se identifican por número (1 a 5) en datos y código, para que los nombres y el diseño puedan cambiar sin migraciones. El jugador ve estos nombres: **Bronce, Plata, Oro, Diamante y Ascendido**.
 
@@ -86,7 +87,7 @@ Rendimiento:
 ### Datos y consistencia
 - Módulo `store`. Tabla `card_finishes`: una fila por cada copia con nivel, con identificador propio, usuario, carta, nivel desbloqueado y nivel mostrado. Hasta 4 filas por usuario y carta; las copias originales no tienen fila.
 - La fusión recibe la copia elegida, descuenta las sobrantes de `owned_cards` y sube el nivel de esa copia en **una transacción**, con clave de idempotencia para que un doble clic no fusione dos veces.
-- `deck_cards` guarda qué copias con nivel usa el mazo. Si al fusionar sube una copia normal que un mazo necesita, el mazo pasa a usar esa misma copia con su nivel nuevo, y no queda inválido.
+- `deck_cards` (módulo `decks`) guarda qué copias con nivel usa el mazo. `store` no escribe en esa tabla: al subir una copia publica el evento de aplicación `CardCopyUpgraded`, y `decks` lo atiende con un listener síncrono dentro de la misma transacción de la fusión. Si la copia era una normal que un mazo necesita, el mazo pasa a usar esa misma copia con su nivel nuevo y no queda inválido; si algo falla, no se aplica nada. Es un evento y no una llamada porque `decks` ya depende de `store` para saber qué copias tiene el jugador, y una llamada en sentido contrario formaría un ciclo entre módulos.
 - Descartar también descuenta de `owned_cards` en una transacción y con clave de idempotencia. El servidor valida el mínimo de 4.
 - El acabado viaja junto a la carta como dato de presentación. Del rival solo se envía el de cartas ya visibles, nunca el de su mano, mazo o Premios.
 
@@ -102,14 +103,13 @@ Rendimiento:
 - Las repetidas de Pokémon tienen un uso y la tienda gana sentido a largo plazo.
 - Llegar al nivel 5 puede pedir muchas copias, según las cantidades que se definan. Llevar las 4 copias a ese nivel cuesta cuatro veces lo que cuesta una. Puede hacer falta otra vía además de los sobres.
 - La fusión se puede construir y probar sin esperar el diseño visual.
-- Las sobrantes de Entrenador y Energía solo se pueden conservar o descartar.
+- Las sobrantes de Entrenador y de Energía especial solo se pueden conservar o descartar.
 - Cada expansión nueva pide un marco y un recorte por cada Pokémon EX. Las demás cartas ya quedan cubiertas por su tipo, salvo Dragón, que `xy1` no trae.
 - El diseño debe convivir con la dirección visual aprobada ([ADR-015](015-direccion-visual-arena-de-batalla.md)).
 
 ## Por definir
 - **Cuántas copias hacen falta para pasar de cada nivel al siguiente, según la rareza.** Se deciden con una simulación de apertura de sobres (TT-09-01). La tabla de abajo es solo un punto de partida para esa simulación.
 - Pruebas del diseño en un celular (HU-13-01).
-- El mínimo de copias al descartar Energías Básicas: un mazo puede llevar más de 4.
 - Si se puede completar una fusión con monedas (HU-09-07) y vender copias sobrantes (HU-09-08), y a qué precio.
 - Pasa a `aceptada` cuando ambos integrantes la aprueben.
 
