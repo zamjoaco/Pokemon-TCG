@@ -7,7 +7,7 @@
 
 /* Each player's plate goes with their trainer: theirs top right, yours bottom left. The tint says whose it is. */
 .bd-plate { --owner: #1d4a70; border: 0; background: linear-gradient(100deg, var(--owner), var(--surface) 62%); }
-.bd-plate--foe { --owner: #6b2618; left: auto; right: 16px; top: calc(12px - var(--rise)); } /* not out: it would cover the trainer */
+.bd-plate--foe { --owner: #6b2618; left: auto; right: 16px; top: min(12px - var(--rise), var(--foe-y) - 105px); } /* not out: it would cover the trainer */
 .bd-plate--me { left: calc(16px - var(--out)); bottom: calc(16px - var(--edge, 0px)); }
 /* Bordered like every other card back, so they stand out on the red tint too */
 .bd-prize:not(.is-taken) { border: 1px solid #eef0f4; }
@@ -23,9 +23,9 @@
 .bd-prompt { left: 704px; top: 380px; }
 
 /* Depth: you are closer than the opponent. The feet stay on the same spot of each platform. */
-.bd-trainer--me { left: calc(47px - var(--out)); top: 329px; width: 165px; }
+.bd-trainer--me { left: var(--me-x); top: var(--me-y); width: 165px; }
 .bd-trainer--me .bd-platform { left: -37px; top: 132px; width: 239px; }
-.bd-rival { left: calc(1124px + var(--out)); top: 117px; width: 125px; }
+.bd-rival { left: var(--foe-x); top: var(--foe-y); width: 125px; }
 .bd-trainer--foe .bd-platform { left: -30px; top: 87px; width: 197px; }
 
 /* Opponent's side: Bench and hand up against the wall, clear of the crowd */
