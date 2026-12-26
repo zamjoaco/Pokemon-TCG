@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { IMessage, IPublishParams, RxStompConfig } from '@stomp/rx-stomp';
 import { Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Command, MatchUpdate } from './match.models';
 import {
   MatchStompClientFactory,
@@ -149,5 +149,51 @@ describe('StompMatchSocket', () => {
     const second = http.expectOne('/api/matches/m1');
     second.flush(update(9));
     expect(socket.update()?.view.version).toBe(9);
+  });
+
+  it('retries MATCH_NOT_STARTED snapshots every two seconds until the view is available', async () => {
+    vi.useFakeTimers();
+    try {
+      socket.connect('m1', 'secret');
+      factory.client.connected$.next(undefined);
+      http.expectOne('/api/matches/m1').flush(
+        { type: 'ERROR', code: 'MATCH_NOT_STARTED', details: {} },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(socket.update()).toBeNull();
+      http.expectOne('/api/matches/m1').flush(
+        { type: 'ERROR', code: 'MATCH_NOT_STARTED', details: {} },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+      await vi.advanceTimersByTimeAsync(2_000);
+      http.expectOne('/api/matches/m1').flush(update(1));
+      expect(socket.update()?.view.version).toBe(1);
+      await vi.advanceTimersByTimeAsync(4_000);
+      http.expectNone('/api/matches/m1');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops retrying when a MATCH_UPDATE arrives before the snapshot', async () => {
+    vi.useFakeTimers();
+    try {
+      socket.connect('m1', 'secret');
+      factory.client.connected$.next(undefined);
+      http.expectOne('/api/matches/m1').flush(
+        { type: 'ERROR', code: 'MATCH_NOT_STARTED', details: {} },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+      factory.client.matchFrames.next(frame(update(2)));
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(socket.update()?.view.version).toBe(2);
+      http.expectNone('/api/matches/m1');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

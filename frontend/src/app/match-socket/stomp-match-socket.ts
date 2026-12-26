@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, Signal, inject, signal } from '@angular/core';
 import { IMessage, IPublishParams, RxStomp, RxStompConfig } from '@stomp/rx-stomp';
-import { Observable, Subject, Subscription } from 'rxjs';
+import { interval, Observable, Subject, Subscription } from 'rxjs';
 import { Command, ErrorMessage, MatchSocketMessage, MatchUpdate } from './match.models';
 import { MatchSocket } from './match-socket';
 
@@ -27,6 +27,7 @@ export class RxMatchStompClientFactory extends MatchStompClientFactory {
 
 const HEARTBEAT_MS = 10_000;
 const RECONNECT_DELAY_MS = 5_000;
+const SNAPSHOT_RETRY_MS = 2_000;
 
 @Injectable()
 export class StompMatchSocket extends MatchSocket {
@@ -35,6 +36,8 @@ export class StompMatchSocket extends MatchSocket {
   private readonly currentUpdate = signal<MatchUpdate | null>(null);
   private readonly messageSubject = new Subject<MatchSocketMessage>();
   private subscriptions = new Subscription();
+  private snapshotRetry: Subscription | null = null;
+  private snapshotRequest: Subscription | null = null;
   private client: StompClient | null = null;
   private activeMatchId: string | null = null;
   private activeKey: string | null = null;
@@ -79,6 +82,7 @@ export class StompMatchSocket extends MatchSocket {
   }
 
   override disconnect(): void {
+    this.stopSnapshotRetries();
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     this.client?.deactivate();
@@ -88,22 +92,36 @@ export class StompMatchSocket extends MatchSocket {
   }
 
   private loadSnapshot(): void {
+    this.stopSnapshotRetries();
+    this.fetchSnapshot();
+  }
+
+  private fetchSnapshot(): void {
     const matchId = this.activeMatchId;
     const key = this.activeKey;
-    if (!matchId || !key) return;
-    this.subscriptions.add(
-      this.http
-        .get<MatchUpdate>(`/api/matches/${encodeURIComponent(matchId)}`, {
-          headers: new HttpHeaders({ 'X-Player-Key': key }),
-        })
-        .subscribe({
-          next: (update) => this.acceptUpdate(update),
-          error: (error: unknown) => {
-            const body = this.errorBody(error);
-            if (body) this.messageSubject.next(body);
-          },
-        }),
-    );
+    if (!matchId || !key || this.snapshotRequest) return;
+    this.snapshotRequest = this.http
+      .get<MatchUpdate>(`/api/matches/${encodeURIComponent(matchId)}`, {
+        headers: new HttpHeaders({ 'X-Player-Key': key }),
+      })
+      .subscribe({
+        next: (update) => {
+          this.snapshotRequest = null;
+          this.acceptUpdate(update);
+        },
+        error: (error: unknown) => {
+          this.snapshotRequest = null;
+          const body = this.errorBody(error);
+          if (body?.code === 'MATCH_NOT_STARTED') {
+            if (!this.currentUpdate() && !this.snapshotRetry) {
+              this.snapshotRetry = interval(SNAPSHOT_RETRY_MS).subscribe(() => this.fetchSnapshot());
+            }
+          } else if (body) {
+            this.messageSubject.next(body);
+          }
+        },
+      });
+    this.subscriptions.add(this.snapshotRequest);
   }
 
   private receiveUpdate(frame: IMessage): void {
@@ -129,7 +147,15 @@ export class StompMatchSocket extends MatchSocket {
     const currentVersion = this.currentUpdate()?.view.version ?? -1;
     if (update.type === 'MATCH_UPDATE' && update.view.version > currentVersion) {
       this.currentUpdate.set(update);
+      this.stopSnapshotRetries();
     }
+  }
+
+  private stopSnapshotRetries(): void {
+    this.snapshotRetry?.unsubscribe();
+    this.snapshotRetry = null;
+    this.snapshotRequest?.unsubscribe();
+    this.snapshotRequest = null;
   }
 
   private errorBody(error: unknown): ErrorMessage | null {
