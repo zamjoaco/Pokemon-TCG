@@ -75,6 +75,8 @@ call `PD.initTabs()` there if it uses tabs.
 | `PD.mountShell({active}) -> HTMLElement` | `active`: `lobby`, `collection`, `decks`, `store`, `profile` |
 | `PD.renderPager(host, {page, pages, onChange})` | `page` is 0-based; renders nothing for a single page |
 | `PD.go(url)` | Scripted navigation with the page transition. Plain `.html` links already get it |
+| `PD.settings()`, `PD.settingsFields(body, onChange?)` | Stored settings (`language`, `music`, `effects`, `animations`, `performance`) and their grouped form |
+| `PD.reducedMotion` | `{matches, addEventListener}`, true under the system preference or performance mode. Ask it before any script-driven motion, instead of `matchMedia`. Performance mode also sets `data-performance` on the root, which switches CSS motion off |
 | `PD.toast(message, kind?) -> {close()}` | `info` (default), `success`, `warning`, `error` |
 | `PD.initTabs(root?)` | Call after rendering new tabs. Tabs emit `pd:tabchange` with `{id}` |
 | `PD.setProgress(element, value, max?)` | `element` is a `.pd-progress`; `max` defaults to 100 |

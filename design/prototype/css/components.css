@@ -606,9 +606,15 @@ button.pd-card:active { transform: scale(0.97); transition-duration: var(--dur-p
 .pd-side__foot .pd-nav__link { flex: none; cursor: pointer; }
 .pd-brand, .pd-nav__link, .pd-player__link { overflow: hidden; white-space: nowrap; }
 .pd-brand > *, .pd-nav__link > .pd-icon { flex: none; }
-.pd-setting { display: grid; grid-template-columns: 1fr 190px; align-items: center; gap: var(--space-3); }
+.pd-settings__group { display: grid; gap: var(--space-2); min-width: 0; border: 0; }
+.pd-settings__group legend { width: 100%; padding-bottom: var(--space-1); margin-bottom: var(--space-2); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+.pd-setting { display: grid; grid-template-columns: 1fr 190px; align-items: center; gap: var(--space-3); min-height: 44px; }
+.pd-setting--check { grid-template-columns: 1fr auto; cursor: pointer; }
+.pd-setting__text { display: grid; line-height: 1.3; }
+.pd-setting__text small { font-size: var(--text-sm); color: var(--ink-soft); }
 .pd-setting input { accent-color: var(--ember-hi); }
 .pd-setting input[type="checkbox"] { width: 22px; height: 22px; }
+.pd-setting:has(:disabled) { color: var(--ink-soft); cursor: default; }
 
 /* An icon rail that opens over the page on hover or keyboard focus, so the content never moves.
    The columns and paddings never change, so only the width and the folded rows move. */
@@ -694,11 +700,20 @@ button.pd-card:active { transform: scale(0.97); transition-duration: var(--dur-p
   .pick option:is(:hover, :focus-visible):not(:disabled) { background: var(--cream-deep); }
   .pick option:disabled { color: var(--ink-soft); cursor: not-allowed; }
   .pick option:disabled .pd-type { filter: grayscale(1) brightness(0.7); }
-  .pick__icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--sun); background: var(--surface-2); border-radius: 50%; }
+  .pick__icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; font: 800 var(--text-sm) var(--font-display); color: var(--sun); background: var(--surface-2); border-radius: 50%; }
+
+  /* In Settings the list opens downwards. */
+  .pd-setting .pick { min-height: 52px; }
+  .pd-setting .pick::picker-icon { rotate: 45deg; }
+  .pd-setting .pick:open::picker-icon { rotate: 225deg; }
+  .pd-setting .pick::picker(select) { position-area: bottom span-right; translate: 0 -8px; transform-origin: top center; }
+  .pd-setting .pick:open::picker(select) { translate: 0; }
+  @starting-style { .pd-setting .pick:open::picker(select) { translate: 0 -8px; } }
   .pick__text { display: grid; min-width: 0; line-height: 1.25; text-align: left; }
   .pick__text strong { overflow: hidden; font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: 0.03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
   .pick__text small { font-size: var(--text-xs); color: var(--ink-soft); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pick::picker(select) { translate: none; scale: none; }
+  .pd-setting .pick::picker(select) { translate: none; }
 }

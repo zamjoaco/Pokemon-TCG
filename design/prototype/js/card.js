@@ -186,12 +186,11 @@
   }
 
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Writes transforms straight to the moving elements so a new pointer position always retargets.
   function attachTilt(node, tilt, shine) {
     node.addEventListener('pointermove', function (event) {
-      if (!finePointer.matches || reducedMotion.matches || node.classList.contains('is-missing') || node.classList.contains('is-dragging')) return;
+      if (!finePointer.matches || PD.reducedMotion.matches || node.classList.contains('is-missing') || node.classList.contains('is-dragging')) return;
       var box = node.getBoundingClientRect();
       var x = (event.clientX - box.left) / box.width - 0.5;
       var y = (event.clientY - box.top) / box.height - 0.5;
@@ -266,7 +265,7 @@
         dialog.remove();
         if (opener && opener.focus && opener.isConnected) opener.focus();
         if (options.onClose) options.onClose();
-      }, 160);
+      }, PD.settings().performance ? 0 : 160);
     }
 
     var head = el('div', 'pd-modal__head');
@@ -299,7 +298,8 @@
 
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); close(); });
     dialog.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      // Inside an open picker, Escape belongs to the picker.
+      if (event.key === 'Escape' && !event.target.closest('option')) { event.preventDefault(); close(); }
     });
     // A click on the backdrop targets the dialog itself, outside its box.
     dialog.addEventListener('pointerdown', function (event) {

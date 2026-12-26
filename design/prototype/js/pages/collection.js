@@ -10,7 +10,7 @@
   var KINDS = ['all', 'Pokemon', 'Trainer'];
   var POCKETS = 9;
 
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reducedMotion = PD.reducedMotion;
   var singlePage = window.matchMedia('(max-width: 900px)');
 
   function $(id) { return document.getElementById(id); }
@@ -351,6 +351,7 @@
   }
 
   function enter(node, order, travel) {
+    if (PD.settings().performance) return;
     node.animate(
       [{ opacity: 0, transform: reducedMotion.matches ? 'none' : travel }, { opacity: 1, transform: 'none' }],
       { duration: 380, delay: reducedMotion.matches ? 0 : Math.min(order, 17) * 35, easing: EASE_OUT, fill: 'backwards' }

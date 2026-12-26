@@ -2,7 +2,7 @@
 (function (PD) {
   'use strict';
 
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reducedMotion = PD.reducedMotion;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var AVATARS = ['ember', 'ripple', 'sprout', 'volt', 'dusk'];
 
