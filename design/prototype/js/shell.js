@@ -83,6 +83,20 @@
     return node;
   }
 
+  /* An option of a .pick select: lead node, name and note. Browsers that cannot draw it get plain text. */
+  var richPicker = window.CSS && CSS.supports('appearance', 'base-select');
+  PD.pickOption = function (value, name, lead, note) {
+    var node = el('option', undefined, richPicker ? undefined : name + (note ? ' (' + note.toLowerCase() + ')' : ''));
+    node.value = value;
+    if (richPicker) {
+      var text = el('span', 'pick__text');
+      text.append(el('strong', undefined, name));
+      if (note) text.append(el('small', undefined, note));
+      node.append(lead, text);
+    }
+    return node;
+  };
+
   PD.setProgress = function (element, value, max) {
     max = max || 100;
     var ratio = Math.max(0, Math.min(1, value / max));

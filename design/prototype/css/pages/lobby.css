@@ -65,54 +65,6 @@
 .battle__actions .pd-btn { padding-inline: var(--space-4); white-space: nowrap; }
 .battle__actions:has(#join-code:not([hidden])) .pd-btn { padding-inline: var(--space-2); font-size: var(--text-lg); }
 .battle__actions .pd-btn--primary:focus-visible { outline-color: #fff; }
-.pick { min-height: 60px; }
-
-/* Mode and deck pickers. Browsers without customizable select keep the native .pd-select. */
-@supports (appearance: base-select) {
-  .pick, .pick::picker(select) { appearance: base-select; }
-  .pick { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--space-3); color: var(--ink); background: var(--surface); transition: border-color var(--dur-fast) ease; }
-  .pick:open { border-color: var(--sun); }
-  .pick > button { display: flex; flex: 1; min-width: 0; }
-  .pick selectedcontent { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; }
-  .pick::picker-icon { content: ""; width: 8px; height: 8px; margin-right: var(--space-2); border: solid var(--ink-soft); border-width: 0 2px 2px 0; rotate: 225deg; transition: rotate var(--dur-base) var(--ease-out); }
-  .pick:open::picker-icon { rotate: 45deg; }
-
-  /* The bar sits at the bottom, so the lists open upwards. */
-  .pick::picker(select) {
-    position-area: top span-right;
-    width: anchor-size(width);
-    margin-block: var(--space-2);
-    padding: var(--space-1);
-    overflow-x: hidden; /* long names get an ellipsis, never a horizontal scroll */
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--ember-hi);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-lg);
-    opacity: 0;
-    translate: 0 8px;
-    scale: 0.97;
-    transform-origin: bottom center;
-    transition: opacity 120ms var(--ease-out), translate 120ms var(--ease-out), scale 120ms var(--ease-out), overlay 120ms allow-discrete, display 120ms allow-discrete;
-  }
-  .pick:open::picker(select) { opacity: 1; translate: 0; scale: 1; transition-duration: var(--dur-base); }
-  @starting-style { .pick:open::picker(select) { opacity: 0; translate: 0 8px; scale: 0.97; } }
-
-  .pick option { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: 48px; padding: var(--space-1) var(--space-2); color: var(--ink); background: transparent; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--dur-fast) ease; }
-  .pick option::checkmark { order: 1; margin-left: auto; content: ""; flex: none; width: 6px; height: 12px; margin-right: var(--space-2); border: solid var(--ember-hi); border-width: 0 3px 3px 0; rotate: 45deg; visibility: hidden; }
-  .pick option:checked { background: var(--surface-2); }
-  .pick option:checked::checkmark { visibility: visible; }
-  .pick option:is(:hover, :focus-visible):not(:disabled) { background: var(--cream-deep); }
-  .pick option:disabled { color: var(--ink-soft); cursor: not-allowed; }
-  .pick option:disabled .pd-type { filter: grayscale(1) brightness(0.7); }
-  .pick__icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--sun); background: var(--surface-2); border-radius: 50%; }
-  .pick__text { display: grid; min-width: 0; line-height: 1.25; text-align: left; }
-  .pick__text strong { overflow: hidden; font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: 0.03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-  .pick__text small { font-size: var(--text-xs); color: var(--ink-soft); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pick::picker(select) { translate: none; scale: none; }
-}
 /* Three cards of the chosen deck, small, above its picker. The slot holds the fan angle; the card keeps its own hover lift. */
 .fan { display: flex; margin-top: auto; padding-bottom: var(--space-3); --duel-w: clamp(64px, 6.5vw, 92px); }
 .fan__slot { position: relative; rotate: var(--angle, 0deg); translate: 0 var(--drop, 0); transition: rotate var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }

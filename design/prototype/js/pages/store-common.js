@@ -205,12 +205,12 @@
     });
   };
   /* Card detail with the buy action. */
-  shop.cardDialog = function (card) {
+  shop.cardDialog = function (card, done) {
     var price = shop.singlePrice(card);
     var modal = PD.openCardModal(card);
     var info = modal.el.querySelector('.pd-detail__info');
     var bar = el('div', 'shop-buyline');
-    bar.appendChild(el('span', 'pd-muted', 'You own ' + shop.owned(card.id)));
+    bar.appendChild(el('span', 'pd-muted', 'You have ' + shop.owned(card.id)));
     var buy = button('pd-btn pd-btn--primary');
     if (price === null) {
       bar.appendChild(el('span', 'pd-muted', 'Basic Energy is unlimited and is not sold.'));
@@ -225,6 +225,7 @@
         shop.buyCard(card, function () {
           buy.setAttribute('aria-disabled', 'true'); // one purchase per click
           modal.close();
+          if (done) setTimeout(done, 200); // after the modal has gone
         });
       });
       bar.appendChild(buy);
@@ -270,11 +271,9 @@
     return chance > 0.6 ? 'In most packs' : 'About 1 pack in ' + Math.round(1 / chance);
   }
 
-  shop.contents = function (packId) {
+  // The 11 cards as slots, each painted with the rarities it can turn into, and the same in words.
+  shop.composition = function (packId) {
     var odds = shop.odds(packId);
-    var box = el('div', 'shop-inside');
-
-    // The 11 cards as slots, each painted with the rarities it can turn into.
     var strip = el('div', 'shop-strip');
     strip.setAttribute('aria-hidden', 'true');
     odds.slots.forEach(function (s) {
@@ -290,6 +289,12 @@
       }
     });
     var words = odds.slots.map(function (s) { return s.n + ' ' + slotName(s.weights); });
+    return [strip, el('p', 'shop-strip__text', words.join(' \u00b7 '))];
+  };
+
+  shop.contents = function (packId) {
+    var odds = shop.odds(packId);
+    var box = el('div', 'shop-inside');
 
     // The three best rarities in the pack, best first; the lower two include anything better.
     var rows = RARITIES.filter(function (r) { return odds.atLeast[r] > 0; }).reverse().slice(0, 3).map(function (r, i) {
@@ -301,8 +306,8 @@
     var list = el('ul', 'shop-rarities');
     list.append.apply(list, rows);
 
-    box.append(strip, el('p', 'shop-strip__text', words.join(' \u00b7 ')),
-      el('p', 'shop-inside__label', 'Chance of at least one in a pack'), list);
+    box.append.apply(box, shop.composition(packId));
+    box.append(el('p', 'shop-inside__label', 'Chance of at least one in a pack'), list);
     var missing = RARITIES.filter(function (r) { return !odds.atLeast[r]; }).map(function (r) { return LABEL[r]; });
     if (missing.length) box.appendChild(el('p', 'shop-inside__missing', 'Not in this pack: ' + missing.join(', ')));
     return box;
@@ -319,9 +324,6 @@
     bar.appendChild(fill);
     row.append(el('span', 'shop-rarity', label), el('strong', null, figure), bar, el('small', null, note));
     return row;
-  };
-  shop.oddsDialog = function (packId) {
-    PD.openModal({ title: PACKS[packId].name + ' odds', body: shop.contents(packId), className: 'shop-modal--odds' });
   };
   /* ---------- Original pack art ---------- */
   var uid = 0;

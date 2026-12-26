@@ -65,6 +65,7 @@ call `PD.initTabs()` there if it uses tabs.
 | `PD.openModal({title, body, actions, className, onClose}) -> {el, close()}` | `body`: Node or plain string. `actions`: `[{label, variant, onClick(close)}]` |
 | `PD.icon(name) -> SVGElement` | Type names, `trainer`, `lobby`, `collection`, `decks`, `profile`, `store`, `coin`, `search`, `close`, `lock`, `check`, `plus`, `minus`, `circle`, `diamond`, `eye`, `gear` |
 | `PD.typeIcon(type, size?) -> HTMLElement` | Round labelled type badge; `size` in px |
+| `PD.pickOption(value, name, lead, note?) -> HTMLOptionElement` | Option with an icon and a second line for `select.pick` (lobby mode and deck, store card backs); plain text where the browser cannot style selects |
 | `PD.avatar(key, size?) -> HTMLElement` | `ember`, `ripple`, `sprout`, `volt`, `dusk` |
 | `PD.mountShell({active}) -> HTMLElement` | `active`: `lobby`, `collection`, `decks`, `store`, `profile` |
 | `PD.renderPager(host, {page, pages, onChange})` | `page` is 0-based; renders nothing for a single page |

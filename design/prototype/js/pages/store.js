@@ -19,6 +19,24 @@
   function paintBalance() { $('balance').replaceChildren(el('span', 'pd-muted', 'Balance'), shop.priceTag(shop.coins())); }
   $('reset').addEventListener('click', shop.reset);
 
+  /* What a purchase costs and what it leaves, on the card and card back counters. */
+  function receipt(label, cost) {
+    var box = el('dl', 'st-receipt');
+    var total = el('div', 'st-receipt__total');
+    var amount = el('dd');
+    amount.appendChild(shop.priceTag(cost));
+    total.append(el('dt', null, label), amount);
+    box.appendChild(total);
+    if (cost <= shop.coins()) {
+      var left = el('div');
+      left.append(el('dt', null, 'Balance after'), el('dd', null, shop.fmt(shop.coins() - cost)));
+      box.appendChild(left);
+    } else {
+      box.appendChild(el('p', 'shop-reason', shop.shortMessage(cost)));
+    }
+    return box;
+  }
+
   /* ---------- Packs: pick list, carousel and contents ---------- */
   var GROUPS = { tier: shop.tiers, type: shop.packTypes.map(function (t) { return 'type-' + t; }) };
   var ROTATE_MS = 4500;
@@ -190,11 +208,13 @@
   });
   $('track').addEventListener('pointerleave', flatten);
 
-  /* ---------- Single cards: one featured, the rest in a priced grid ---------- */
-  var filter = { type: null, kind: 'all', name: '', page: 0 }, selected = null;
-  var PER_PAGE = 12;
+  /* ---------- Single cards: a priced grid, the chosen one on the counter ---------- */
+  var filter = { type: null, kind: 'all', name: '', missing: false, page: 0 }, selected = null;
+  var PER_PAGE = 10;
+
   PD.data.types.filter(function (t) { return t !== 'dragon'; }).forEach(function (type) {
     var b = button();
+    b.title = shop.capital(type);
     b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', shop.capital(type));
     b.appendChild(PD.typeIcon(type, 26));
@@ -216,40 +236,62 @@
     filter.page = 0;
     paintCards();
   });
+  $('f-missing').addEventListener('change', function (event) {
+    filter.missing = event.target.checked;
+    filter.page = 0;
+    paintCards();
+  });
+
+  // Always says how many copies there are, so "none" is as visible as "three".
+  function have(card) {
+    var n = shop.owned(card.id);
+    return el('span', n ? 'st-have' : 'st-have is-none', 'You have ' + n);
+  }
 
   function feature(card) {
     selected = card;
     var price = shop.singlePrice(card), poor = price > shop.coins();
-    var buy = button('pd-btn pd-btn--primary');
-    buy.append(el('span', null, 'Buy'), shop.priceTag(price));
+    var buy = button('pd-btn pd-btn--primary pd-btn--lg', 'Buy card');
     buy.setAttribute('aria-disabled', String(poor));
     buy.addEventListener('click', function () {
       if (poor) return;
       shop.buyCard(card, function () { refocus('feature', '.pd-btn'); });
     });
-    var see = button('shop-link', 'Attacks and details');
-    see.addEventListener('click', function () { shop.cardDialog(card); });
-    see.style.justifySelf = 'center';
-    $('feature').replaceChildren(PD.renderCard(card, { size: 'lg', interactive: false }), el('p', 'pd-muted', 'You own ' + shop.owned(card.id)), buy,
-      el('p', 'shop-reason', poor ? shop.shortMessage(price) : ''), see);
+    var big = PD.renderCard(card, { size: 'lg' });
+    big.setAttribute('aria-label', 'Show details of ' + card.name);
+    big.title = 'Show details';
+    big.addEventListener('click', function () {
+      shop.cardDialog(card, function () { refocus('feature', '.pd-card'); });
+    });
+    var pay = el('div', 'st-pay');
+    pay.append(receipt('Price', price), buy);
+    $('feature').replaceChildren(big, have(card), pay);
     $('cards').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cardId === card.id)); });
   }
-
   function paintCards() {
     var found = PD.data.cards.filter(function (card) {
       return shop.singlePrice(card) !== null &&
         (!filter.type || card.types.indexOf(filter.type) !== -1) &&
         (filter.kind === 'all' || card.supertype === filter.kind) &&
-        (!filter.name || card.name.toLowerCase().indexOf(filter.name) !== -1);
+        (!filter.name || card.name.toLowerCase().indexOf(filter.name) !== -1) &&
+        (!filter.missing || !shop.owned(card.id));
     });
     var pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
     filter.page = Math.min(filter.page, pages - 1);
     var shown = found.slice(filter.page * PER_PAGE, (filter.page + 1) * PER_PAGE);
     $('cards').replaceChildren.apply($('cards'), shown.map(function (card) {
       var item = el('li');
+      var price = shop.singlePrice(card), tag = shop.priceTag(price);
       var node = PD.renderCard(card, { size: 'md' });
       node.addEventListener('click', function () { feature(card); });
-      item.append(node, shop.priceTag(shop.singlePrice(card)));
+      if (price > shop.coins()) {
+        tag.classList.add('is-short');
+        tag.replaceChild(PD.icon('lock'), tag.firstChild);
+        tag.setAttribute('aria-label', shop.fmt(price) + ' coins, more than your balance');
+      }
+      var meta = el('div', 'st-meta');
+      meta.append(have(card), tag);
+      item.append(node, meta);
       return item;
     }));
     $('cards-none').hidden = found.length > 0;
@@ -261,249 +303,306 @@
   /* ---------- Card backs, one per deck if wanted ---------- */
   var picked = shop.state().equipped, deckId = '';
 
+  // The same rich picker as the lobby's. It is built once, so it keeps focus across repaints.
+  var choice = el('select', 'pd-select pick');
+  choice.id = 'deck';
+  var face = button();
+  face.appendChild(document.createElement('selectedcontent'));
+  choice.appendChild(face);
+  choice.addEventListener('change', function () {
+    deckId = choice.value;
+    paintBacks();
+    choice.focus();
+  });
+
+  function paintChoice(state) {
+    var all = el('span', 'pick__icon');
+    all.appendChild(PD.icon('decks'));
+    var options = [PD.pickOption('', 'All my decks', all)].concat(PD.getDecks().map(function (deck) {
+      var back = shop.back(state.deckBacks[deck.id] || state.equipped);
+      return PD.pickOption(deck.id, deck.name, PD.typeIcon(deck.coverType, 32), 'Uses ' + back.name);
+    }));
+    choice.querySelectorAll('option').forEach(function (o) { o.remove(); });
+    options.forEach(function (option) {
+      option.selected = option.value === deckId;
+      choice.appendChild(option);
+    });
+  }
+
   function paintBacks() {
     var state = shop.state();
     $('backs').replaceChildren.apply($('backs'), shop.backs.map(function (back) {
       var item = el('li'), b = button();
       b.setAttribute('aria-pressed', String(back.id === picked));
-      b.setAttribute('aria-label', back.name);
       var art = shop.backArt(back.id);
       art.setAttribute('aria-hidden', 'true');
-      b.appendChild(art);
+      var status = shop.backStatus(back.id), note = el('span', 'st-back__note');
+      if (status === 'buy') note.appendChild(shop.priceTag(back.price));
+      else note.textContent = { equipped: 'In use', owned: 'Owned', locked: 'Locked' }[status];
+      b.append(art, el('strong', null, back.name), note);
       b.addEventListener('click', function () {
         picked = back.id;
         paintBacks();
         refocus('backs', '[aria-pressed="true"]');
       });
-      var status = shop.backStatus(back.id), note = el('span');
-      if (status === 'buy') note.appendChild(shop.priceTag(back.price));
-      else note.textContent = { equipped: 'In use', owned: 'Owned', locked: 'Locked' }[status];
-      item.append(b, el('strong', null, back.name), note);
+      item.appendChild(b);
       return item;
     }));
 
     var back = shop.back(picked), mine = state.backs.indexOf(picked) !== -1;
-    var use = el('div', 'st-use'), note = '';
-    var action = button('pd-btn pd-btn--primary');
+    var pay = el('div', 'st-pay'), note = 'Your opponent sees it on your hand, deck and Prize cards.';
+    var action = button('pd-btn pd-btn--primary pd-btn--lg');
+    var label = null;
     if (mine) {
-      var label = el('label', 'pd-sr-only', 'Use it on');
+      label = el('label', 'st-field', 'Use it on');
       label.htmlFor = 'deck';
-      var choice = el('select', 'pd-select');
-      choice.id = 'deck';
-      [{ id: '', name: 'All my decks' }].concat(PD.getDecks()).forEach(function (deck) {
-        var option = el('option', null, deck.name);
-        option.value = deck.id;
-        option.selected = deck.id === deckId;
-        choice.appendChild(option);
-      });
-      choice.addEventListener('change', function () {
-        deckId = choice.value;
-        paintBacks();
-        $('deck').focus();
-      });
       var inUse = deckId ? (state.deckBacks[deckId] || state.equipped) === picked : state.equipped === picked && !Object.keys(state.deckBacks).length;
       action.textContent = inUse ? 'In use' : 'Use this back';
       action.disabled = inUse;
       action.addEventListener('click', function () { shop.equipBack(picked, deckId || undefined); });
-      use.append(label, choice, action);
+      pay.append(label, choice, action);
     } else if (back.price === null) {
       action.append(PD.icon('lock'), el('span', null, 'Locked'));
       action.disabled = true;
-      note = back.unlock;
-      use.appendChild(action);
+      note = back.unlock + '.';
+      pay.appendChild(action);
     } else {
-      action.append(el('span', null, 'Buy'), shop.priceTag(back.price));
-      if (back.price > shop.coins()) {
-        action.setAttribute('aria-disabled', 'true');
-        note = shop.shortMessage(back.price);
-      }
+      action.textContent = 'Buy card back';
+      if (back.price > shop.coins()) action.setAttribute('aria-disabled', 'true');
       action.addEventListener('click', function () { shop.buyBack(picked, function () { refocus('back-stage', '.pd-btn'); }); });
-      use.appendChild(action);
+      pay.append(receipt('Price', back.price), action);
     }
-    $('back-stage').replaceChildren(shop.fan(picked), el('h2', null, back.name), use, el('p', note ? 'shop-reason' : 'pd-muted', note || 'Your opponent sees it on your hand, deck and Prize cards.'));
+    $('back-stage').replaceChildren(shop.fan(picked), el('h2', null, back.name), el('p', 'pd-muted', note), pay);
+    // Filled once it is in the page, so the picker can copy the chosen option into its button.
+    if (mine) paintChoice(state);
   }
 
-  /* ---------- Stored packs: the opening table ---------- */
-  // What will be opened lies on a table; a dock picks the kind and one slider sets how many.
+  /* ---------- Stored packs: one kind, or a mega opening you set up ---------- */
   var ALL = GROUPS.tier.concat(GROUPS.type);
-  var MAX_SPRITES = 48, RATIO = 1.56; // packs drawn at most; pack height over width
-  var leftOut = {}, lastCount = null, focused = null; // leftOut: packs per kind kept off the table
-  var panel = $('p-mine'), pile = $('pile'), sprites = {}, dock = {};
+  var mode = 'one', oneId = null, oneQty = 1, plan = {}, lastCount = null;
+  var owned = {}, rows = {};
+  var narrow = window.matchMedia('(max-width: 1100px)'), phone = window.matchMedia('(max-width: 700px)');
 
   function stored(id) { return shop.state().stash[id] || 0; }
-  function chosen(id) { return Math.max(0, stored(id) - (leftOut[id] || 0)); }
-  function onTable() { return ALL.reduce(function (sum, id) { return sum + chosen(id); }, 0); }
+  function clamp(value, max) { return Math.max(0, Math.min(max, Math.round(value) || 0)); }
+  // What would be opened right now: {packId: amount}.
+  function picks() {
+    var out = {};
+    if (mode === 'one') {
+      if (oneId && oneQty) out[oneId] = oneQty;
+    } else {
+      ALL.forEach(function (id) { if (plan[id]) out[id] = plan[id]; });
+    }
+    return out;
+  }
 
-  function setChosen(id, value) {
-    var have = stored(id);
-    value = Math.max(0, Math.min(have, value));
-    if (value === have) delete leftOut[id]; // packs bought later join on their own
-    else leftOut[id] = value ? have - value : Infinity;
-    paintMine();
+  /* Minus, a number you can type, plus. */
+  function stepper(name, onChange) {
+    var less = button('shop-step__btn', '\u2212'), more = button('shop-step__btn', '+');
+    var input = el('input', 'st-step__input');
+    var value = 0;
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.maxLength = 4;
+    less.addEventListener('click', function () { if (less.getAttribute('aria-disabled') !== 'true') onChange(value - 1); });
+    more.addEventListener('click', function () { if (more.getAttribute('aria-disabled') !== 'true') onChange(value + 1); });
+    input.addEventListener('change', function () { onChange(Number(input.value)); });
+    var node = el('span', 'st-step');
+    node.append(less, input, more);
+    return {
+      node: node,
+      paint: function (next, max, label) {
+        value = next;
+        input.value = next;
+        input.setAttribute('aria-label', label || name);
+        less.setAttribute('aria-label', 'One less ' + (label || name));
+        more.setAttribute('aria-label', 'One more ' + (label || name));
+        less.setAttribute('aria-disabled', String(next <= 0));
+        more.setAttribute('aria-disabled', String(next >= max));
+      }
+    };
+  }
+
+  function kindName(id) {
+    var name = el('span', 'st-kind__name'), note = el('small');
+    name.append(shop.pack(id).short, note);
+    return { node: name, note: note };
   }
 
   ALL.forEach(function (id) {
-    var item = button('st-dock__item'), art = shop.packArt(id), count = el('strong');
-    item.dataset.id = id;
+    var pack = shop.pack(id), item = el('li'), pick = button(), count = el('strong', 'st-owned__count');
+    var frame = el('span', 'st-owned__art'), art = shop.packArt(id);
     art.setAttribute('aria-hidden', 'true');
-    item.append(art, el('span', 'st-dock__name', shop.pack(id).short), count);
-    item.addEventListener('click', function () { focused = id; paintMine(); });
-    $('dock').appendChild(item);
-    dock[id] = { item: item, count: count };
+    frame.appendChild(art);
+    pick.append(frame, el('span', 'st-owned__name', pack.short), count);
+    pick.addEventListener('click', function () {
+      if (oneId !== id) oneQty = 1;
+      oneId = id;
+      paintMine();
+      // Below the packs on small screens: bring the odds and the button into view.
+      if (narrow.matches) $('one-go').scrollIntoView({ block: 'nearest' });
+    });
+    item.appendChild(pick);
+    $(pack.type ? 'own-types' : 'own-tiers').appendChild(item);
+    owned[id] = { item: item, pick: pick, count: count };
+    var row = el('li', 'st-kind'), rowArt = shop.packArt(id), name = kindName(id);
+    rowArt.setAttribute('aria-hidden', 'true');
+    var step = stepper(pack.name, function (value) {
+      plan[id] = clamp(value, stored(id));
+      paintMine();
+    });
+    row.append(rowArt, name.node, step.node);
+    $('kinds').appendChild(row);
+    rows[id] = { item: row, note: name.note, step: step };
   });
 
-  function paintDock() {
-    ALL.forEach(function (id) {
-      var have = stored(id), on = chosen(id), d = dock[id];
-      d.item.classList.toggle('is-none', !have);
-      d.item.classList.toggle('is-out', have > 0 && !on);
-      d.item.setAttribute('aria-pressed', String(id === focused));
-      d.item.setAttribute('aria-label', shop.pack(id).name + ': ' + (have ? on + ' of ' + have + ' on the table' : 'none stored'));
-      d.count.textContent = have ? on + '/' + have : '0';
-    });
-  }
+  var amount = stepper('packs', function (value) {
+    oneQty = Math.max(1, clamp(value, stored(oneId)));
+    paintMine();
+  });
+  var allButton = button('pd-btn pd-btn--sm', 'All');
+  allButton.addEventListener('click', function () {
+    oneQty = stored(oneId);
+    paintMine();
+  });
+  $('one-amount').append(amount.node, allButton);
 
-  function paintAmount() {
-    var pack = shop.pack(focused), have = stored(focused), on = chosen(focused);
-    $('pick-name').textContent = pack.name;
-    $('pick-amount').hidden = !have;
-    $('pick-empty').hidden = !!have;
-    if (have) {
-      var range = $('pick-range');
-      range.max = have;
-      range.value = on;
-      range.style.setProperty('--fill', (on / have * 100) + '%');
-      range.setAttribute('aria-label', pack.name + ' on the table');
-      range.setAttribute('aria-valuetext', on + ' of ' + have);
-      $('pick-out').textContent = on + ' of ' + have;
-      $('pick-less').setAttribute('aria-disabled', String(!on));
-      $('pick-more').setAttribute('aria-disabled', String(on === have));
-    } else {
-      $('pick-buy').replaceChildren(el('span', null, 'Buy'), shop.priceTag(pack.price));
+  $('mine-mode').appendChild(shop.segmented('How to open', [['one', 'One kind'], ['mega', 'Mega opening']], mode, function (value) {
+    mode = value;
+    paintMine();
+  }));
+  // The switch belongs to My packs, on the heading line.
+  function paintSwitch() { $('mine-mode').hidden = $('p-mine').hidden || !shop.stashCount(); }
+  document.addEventListener('pd:tabchange', paintSwitch);
+  /* Spreads a group's packs over even rows that each fill the width, so no slot is left empty.
+     The group takes height in proportion to its rows. */
+  function arrange(groupId, ids) {
+    var kept = ids.filter(function (id) { return stored(id); });
+    var lines = Math.ceil(kept.length / (phone.matches ? 3 : 5)), at = 0;
+    $(groupId).hidden = !lines;
+    $(groupId).style.setProperty('--rows', lines);
+    for (var line = 0; line < lines; line++) {
+      var size = Math.ceil((kept.length - at) / (lines - line));
+      kept.slice(at, at + size).forEach(function (id) { owned[id].item.style.setProperty('--per', size); });
+      at += size;
     }
-    $('pick-odds').setAttribute('aria-label', 'Odds of the ' + pack.name);
   }
 
-  /* One drawn pack per chosen pack, up to a limit, in overlapping rows that fit the table. */
-  function paintPile() {
-    var total = onTable(), wanted = [], keep = {};
+  function paintChooser() {
+    var kept = ALL.filter(function (id) { return stored(id); });
+    var empty = !kept.length, one = mode === 'one';
+    if (!stored(oneId)) { oneId = kept[0] || null; oneQty = 1; }
+    oneQty = Math.min(oneQty, stored(oneId));
+    $('p-mine').dataset.mode = mode;
+    $('mine-empty').hidden = !empty;
+    $('one').hidden = empty || !one;
+    $('plan').hidden = $('odds-counter').hidden = empty || one;
+    $('kinds').classList.toggle('is-many', kept.length > 5);
+    arrange('own-tier-group', shop.tiers);
+    arrange('own-type-group', GROUPS.type);
     ALL.forEach(function (id) {
-      var n = chosen(id);
-      if (!n) return;
-      var shown = total > MAX_SPRITES ? Math.max(1, Math.round(n / total * MAX_SPRITES)) : n;
-      for (var i = 0; i < shown; i++) wanted.push({ key: id + ':' + i, id: id });
+      var have = stored(id), o = owned[id], r = rows[id];
+      plan[id] = clamp(plan[id], have);
+      o.item.hidden = r.item.hidden = !have;
+      o.count.textContent = '\u00d7' + shop.fmt(have);
+      o.pick.setAttribute('aria-pressed', String(id === oneId));
+      o.pick.setAttribute('aria-label', shop.pack(id).name + ', ' + shop.fmt(have) + ' stored');
+      r.note.textContent = shop.fmt(have) + ' stored';
+      r.item.classList.toggle('is-in', plan[id] > 0);
+      r.step.paint(plan[id], have);
     });
-    wanted.forEach(function (item) { keep[item.key] = true; });
-    Object.keys(sprites).forEach(function (key) {
-      if (!keep[key]) { sprites[key].remove(); delete sprites[key]; }
-    });
-    var more = total - wanted.length;
-    $('pile-more').textContent = more > 0 ? '+' + shop.fmt(more) + ' more' : '';
-    $('pile-empty').textContent = total ? '' : shop.stashCount() ? 'The table is empty. Pick a kind below and add it.' :
-      'No packs stored yet. Buy packs and keep them to open them together.';
 
-    var W = pile.clientWidth, H = pile.clientHeight, n = wanted.length;
-    if (!n || !W || !H) return; // hidden tab: the resize observer paints it once shown
-    var w = Math.min(190, H * 0.9 / RATIO), rows = 1;
-    for (; w > 32; w -= 2) {
-      rows = Math.ceil(n / (Math.floor((W - w) / (w * 0.55)) + 1));
-      if (w * RATIO * (1 + (rows - 1) * 0.5) <= H) break;
-    }
-    var perRow = Math.ceil(n / rows), h = w * RATIO, top = (H - h * (1 + (rows - 1) * 0.5)) / 2;
-    wanted.forEach(function (item, i) {
-      var row = Math.floor(i / perRow), inRow = Math.min(perRow, n - row * perRow);
-      var step = inRow > 1 ? Math.min(w * 1.08, (W - w) / (inRow - 1)) : 0;
-      var x = (W - w - step * (inRow - 1)) / 2 + (i % perRow) * step;
-      var node = sprites[item.key], isNew = !node;
-      if (isNew) {
-        node = sprites[item.key] = el('span', 'st-pile__item');
-        node.appendChild(shop.packArt(item.id));
-      }
-      node.style.setProperty('--pack-w', w + 'px');
-      node.style.zIndex = i;
-      node.style.transform = 'translate(' + x + 'px, ' + (top + row * h * 0.5) + 'px) rotate(' + ((i * 37) % 9 - 4) + 'deg)';
-      if (isNew) pile.appendChild(node); // placed before it is rendered, so it does not fly in from a corner
-    });
+    // There is one open button: it sits on the board, or at the foot of the mega opening's counter.
+    var home = $(one ? 'one-go' : 'mega-pay');
+    if ($('mega-open').parentNode !== home) home.appendChild($('mega-open'));
+    paintSwitch();
+
+    var all = ALL.every(function (id) { return plan[id] === stored(id); });
+    $('pick-all').setAttribute('aria-disabled', String(all));
+    $('pick-none').setAttribute('aria-disabled', String(ALL.every(function (id) { return !plan[id]; })));
   }
 
-  /* What the packs on the table are likely to give, and the one button that opens them. */
-  function paintMega() {
-    var total = onTable(), expected = {}, none = {};
-    shop.rarities.forEach(function (r) { expected[r] = 0; none[r] = 1; });
-    ALL.forEach(function (id) {
-      var n = chosen(id);
-      if (!n) return;
+  /* How many packs a selection is, and the chance of at least one card of each rarity. */
+  function summarize(chosen) {
+    var total = 0, none = {};
+    shop.rarities.forEach(function (r) { none[r] = 1; });
+    Object.keys(chosen).forEach(function (id) {
       var odds = shop.odds(id);
-      shop.rarities.forEach(function (r) {
-        expected[r] += odds.expected[r] * n;
-        none[r] *= Math.pow(1 - odds.atLeast[r], n);
-      });
+      total += chosen[id];
+      shop.rarities.forEach(function (r) { none[r] *= Math.pow(1 - odds.atLeast[r], chosen[id]); });
     });
-
-    function figure(n) {
-      if (n > 0 && n < 0.05) return '<0.1';
-      return shop.fmt(n >= 10 ? Math.round(n) : +n.toFixed(1));
-    }
-    $('mega-count').textContent = shop.plural(total, 'pack');
-    $('mega-note').textContent = total ? shop.plural(total * shop.packSize, 'card') + ' in one go.' : 'Nothing to open yet.';
-    $('mega-list').replaceChildren.apply($('mega-list'), ['Rare Holo EX', 'Rare Holo', 'Rare'].map(function (r) {
-      var chance = 1 - none[r];
-      return shop.rarityRow(r, shop.rarityLabel[r], figure(expected[r]), chance, shop.percent(chance) + ' chance of at least one');
-    }));
-    $('mega-rest').textContent = 'Plus ' + figure(expected.Common) + ' Common and ' + figure(expected.Uncommon) + ' Uncommon.';
-    $('mega-open').textContent = total > 1 ? 'Mega open ' + shop.fmt(total) + ' packs' : total ? 'Open 1 pack' : 'Open packs';
-    $('mega-open').setAttribute('aria-disabled', String(!total));
-    $('pick-all').setAttribute('aria-disabled', String(total === shop.stashCount()));
-    $('pick-none').setAttribute('aria-disabled', String(!total));
+    var atLeast = {};
+    shop.rarities.forEach(function (r) { atLeast[r] = 1 - none[r]; });
+    return { total: total, atLeast: atLeast };
+  }
+  // Only the rarities that can actually come out, best first. Small: it informs the choice.
+  function paintChance(host, sum) {
+    if (!sum.total) { $(host).replaceChildren(); return; }
+    var list = el('dl', 'st-chance');
+    shop.rarities.slice().reverse().forEach(function (r) {
+      if (!sum.atLeast[r]) return;
+      var row = el('div');
+      row.dataset.rarity = shop.rarityLabel[r];
+      row.append(el('dt', 'shop-rarity', shop.rarityLabel[r]), el('dd', null, shop.percent(sum.atLeast[r])));
+      list.appendChild(row);
+    });
+    $(host).replaceChildren(el('p', 'shop-inside__label', 'Chance of at least one'), list);
   }
 
+  function paintOne() {
+    var have = stored(oneId), pack = shop.pack(oneId), what = shop.plural(oneQty, pack.short + ' pack');
+    $('one-title').textContent = what;
+    $('one-note').textContent = shop.plural(oneQty * shop.packSize, 'card') + ' \u00b7 ' + shop.fmt(have) + ' stored';
+    amount.paint(oneQty, have, pack.name);
+    allButton.setAttribute('aria-pressed', String(oneQty === have));
+    paintChance('one-chance', summarize(picks()));
+    $('mega-open').textContent = 'Open ' + what;
+    $('mega-open').setAttribute('aria-disabled', 'false');
+  }
+  function paintMega() {
+    var sum = summarize(picks()), total = sum.total;
+    $('mega-count').textContent = shop.plural(total, 'pack');
+    $('mega-note').textContent = total ? shop.plural(total * shop.packSize, 'card') + ' in one go.' : 'Nothing chosen yet.';
+    paintChance('mega-chance', sum);
+    $('mega-open').textContent = total ? 'Mega open ' + shop.plural(total, 'pack') : 'Mega open';
+    $('mega-open').setAttribute('aria-disabled', String(!total));
+  }
   function paintMine() {
     var count = shop.stashCount(), badge = $('mine-count');
     badge.textContent = count;
+    badge.hidden = !count;
     badge.classList.remove('is-new');
     if (lastCount !== null && count > lastCount) {
       void badge.offsetWidth; // restart the animation
       badge.classList.add('is-new');
     }
     lastCount = count;
-    if (!focused) focused = ALL.filter(function (id) { return stored(id); })[0] || ALL[0];
-    paintDock();
-    paintAmount();
-    paintPile();
-    paintMega();
+    paintChooser();
+    if (mode === 'mega') paintMega();
+    else if (oneId) paintOne();
   }
 
-  $('pick-range').addEventListener('input', function () { setChosen(focused, Number(this.value)); });
-  $('pick-less').addEventListener('click', function () { setChosen(focused, chosen(focused) - 1); });
-  $('pick-more').addEventListener('click', function () { setChosen(focused, chosen(focused) + 1); });
-  $('pick-buy').addEventListener('click', function () {
-    choose(focused, true);
-    $('t-packs').click();
-  });
-  $('pick-odds').addEventListener('click', function () { shop.oddsDialog(focused); });
+  $('mine-shop').addEventListener('click', function () { $('t-packs').click(); });
   $('pick-all').addEventListener('click', function () {
-    leftOut = {};
+    ALL.forEach(function (id) { plan[id] = stored(id); });
     paintMine();
   });
   $('pick-none').addEventListener('click', function () {
-    ALL.forEach(function (id) { if (stored(id)) leftOut[id] = Infinity; });
+    plan = {};
     paintMine();
   });
   // The button stays in the page, so focus can return to it after the opening.
   $('mega-open').addEventListener('click', function () {
-    var picks = {};
-    ALL.forEach(function (id) { if (chosen(id)) picks[id] = chosen(id); });
-    if (!Object.keys(picks).length) return;
-    leftOut = {};
-    focused = null;
-    shop.openStash(picks);
+    var chosen = picks();
+    if (!Object.keys(chosen).length) return;
+    plan = {};
+    oneQty = 1;
+    shop.openStash(chosen);
   });
-  // Keyboard changes are instant; pointer changes move the packs.
-  panel.addEventListener('keydown', function () { panel.classList.add('is-instant'); }, true);
-  panel.addEventListener('pointerdown', function () { panel.classList.remove('is-instant'); }, true);
-  new ResizeObserver(paintPile).observe(pile);
+
   function paint() { paintBalance(); paintPick(); paintStage(true); paintOdds(); paintCards(); paintBacks(); paintMine(); }
   document.addEventListener('shop:change', paint);
+  phone.addEventListener('change', paintMine);
   paint();
   arm();
 })(window.PD);

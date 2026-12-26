@@ -179,11 +179,12 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 One tab per job: Packs, Cards, Card backs and My packs. The balance sits in the heading line, because the folded rail hides it.
 
 - **Packs:** a pick list, the pack on a counter and its contents. Each tier shows its price and EX chance. The three tiers rotate on their own (4.5s); hovering or focusing holds them, choosing anything or the pause button stops them, and they stay still under reduced motion and on touch screens. Arrows move through tiers or type packs.
-- **Contents and odds:** by rarity only, never per card: the eleven slots drawn as small cards, then the three best rarities, best first, the lower ones counted with anything better. Rarities the pack lacks go in one line.
-- **Cards:** one featured card with its buy action beside a priced grid.
-- **Card backs:** a fan preview; one back for all decks or one per deck.
+- **Choose left, pay right:** Cards, Card backs and My packs keep a counter on the right with the choice, its figures and the main action.
+- **Odds:** by rarity only, never per card. Packs draws the eleven slots as small cards, then the three best rarities, best first, the lower ones counted with anything better.
+- **Cards:** a priced grid and an "Only cards I don't own" switch. Every card says how many copies the player has, zero included; a price over the balance shows a lock. The chosen card sits on the counter and opens its details when pressed.
+- **Card backs:** a named, priced grid; the counter has the fan preview and applies one back to all decks or one per deck, with the same deck picker as the lobby.
 - **Buying:** purchases of 600 coins or more ask for confirmation. What is bought or pulled counts as owned on every page.
-- **My packs:** an opening table. The packs that will be opened are piled on it (up to 48 drawn, the rest counted), a dock shows the thirteen kinds with how many of each are on the table, and one slider sets the amount of the selected kind. Beside it, the cards to expect by rarity and one mega open action. The result is saved before anything animates.
+- **My packs:** two modes, switched on the heading line. "One kind" shows each stored pack on its own tile, grouped in arena and type packs, with its count, in even rows that stretch to fill the width so no slot is left empty; choosing one puts it on a narrow counter with how many to open, the chance of each rarity it can give for that amount, and the open button. "Mega opening" sets how many of each kind go in, beside the same list. Odds are by rarity only, never per card, and stay small. The result is saved before anything animates.
 
 ## Match board
 
