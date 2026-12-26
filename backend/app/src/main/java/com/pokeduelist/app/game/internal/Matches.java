@@ -93,6 +93,14 @@ class Matches implements MatchService {
         }
     }
 
+    /** The complete state, which never leaves the module: tests check the messages against it. */
+    GameState state(MatchId matchId) {
+        Match match = find(matchId);
+        synchronized (match) {
+            return match.state;
+        }
+    }
+
     private Match find(MatchId matchId) {
         Match match = matches.get(matchId);
         if (match == null) {
