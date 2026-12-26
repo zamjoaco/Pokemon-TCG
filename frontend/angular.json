@@ -55,10 +55,12 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "pokeduelist:build:production"
+              "buildTarget": "pokeduelist:build:production",
+              "proxyConfig": "proxy.conf.json"
             },
             "development": {
-              "buildTarget": "pokeduelist:build:development"
+              "buildTarget": "pokeduelist:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

@@ -1,0 +1,39 @@
+@if (room(); as room) {
+  <main class="match">
+    @if (state() === 'WAITING') {
+      <h1 class="match__label">Room code</h1>
+      <p class="match__code" #codeText>{{ room.code }}</p>
+      <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" (click)="copyCode(room.code)">
+        Copy code
+      </button>
+      <p class="match__note" role="status">{{ copyResult() }}</p>
+    }
+
+    <!-- One live region for every state, so each change is announced. -->
+    <div class="match__status" aria-live="polite">
+      @switch (state()) {
+        @case ('LOADING') {
+          <p>Loading the match…</p>
+        }
+        @case ('WAITING') {
+          <p>Waiting for your opponent…</p>
+        }
+        @case ('STARTED') {
+          <!-- The board replaces this view (HU-08-02a). -->
+          <p class="match__headline">Match ready. The board comes next.</p>
+          <p class="match__note">You are player {{ room.playerId }}</p>
+        }
+        @case ('REJECTED') {
+          <p class="match__headline">This match is not yours anymore.</p>
+        }
+      }
+      @if (reconnecting()) {
+        <p class="match__note">Reconnecting…</p>
+      }
+    </div>
+
+    @if (state() === 'REJECTED') {
+      <a class="pd-btn pd-btn--primary" routerLink="/">Back to the lobby</a>
+    }
+  </main>
+}
