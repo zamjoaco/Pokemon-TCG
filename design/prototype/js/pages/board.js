@@ -42,10 +42,18 @@
     { turn: 7, kind: 'paralyzed', text: 'Greninja is Paralyzed, Burned and Poisoned.' },
     { turn: 7, kind: 'draw', text: 'You drew a card.' }
   ];
+  // The ranked arena changes along the match, so its demo starts from the first turn.
+  if (document.body.dataset.mode === 'ranked') {
+    game.turn = 1;
+    me.prizes = foe.prizes = 6;
+    me.discard = foe.discard = 0;
+    [me.active, foe.active].concat(me.bench, foe.bench).forEach(function (m) { m.damage = 0; m.entered = 1; m.rotation = null; m.burned = m.poisoned = false; });
+    log = [{ turn: 1, kind: 'draw', text: 'You drew a card.' }];
+  }
   // The lobby says who the duel is against; opened directly, the board keeps the demo opponent.
   Object.assign(foe, PD.store.get('duel', {}));
   PD.store.remove('duel'); // used once, so a later direct visit does not inherit this opponent
-  log[1].text = foe.name + ' attached Water Energy to Greninja.';
+  if (log[1]) log[1].text = foe.name + ' attached Water Energy to Greninja.';
   // Outside the stage, so a re-render does not cut its animations short.
   var overlay = el('div', 'bd-overlay');
   overlay.setAttribute('aria-hidden', 'true'); // #live already announces each event
@@ -84,6 +92,8 @@
 
   /* Comic splash that opens a turn. It never blocks the pointer. */
   function splash() {
+    // The ranked arena listens to this (board-ranked.js)
+    document.dispatchEvent(new CustomEvent('pd:turn', { detail: { turn: game.turn, prizesTaken: 6 - Math.min(me.prizes, foe.prizes) } }));
     var isMe = isMyTurn(game.turn);
     var word = isMe ? 'Your turn!' : foe.name + '\u2019s turn!';
     var points = [];
