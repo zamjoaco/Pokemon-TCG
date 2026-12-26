@@ -1,0 +1,14 @@
+{
+  "name": "pokeduelist-prototype-trainers-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=iife --outfile=../js/pages/trainers-3d.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

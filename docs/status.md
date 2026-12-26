@@ -20,6 +20,7 @@ updated: 2026-12-26
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Tablero del prototipo rehecho sobre una arena animada (`board.html`), con una distribución nueva ajustada a ese fondo. Las condiciones especiales pasan a ser etiquetas y la carta ya no gira ([ADR-022](decisions/022-condiciones-como-etiquetas.md), en propuesta).
 - Arena de Ranked en el prototipo (`board-ranked.html`, EX-17): se rompe en cinco etapas según los turnos o los Premios tomados. Cambiar cada 4 turnos es provisorio, hasta tener partidas reales para medir.
+- Prueba de los entrenadores y sus plataformas en 3D con Three.js, en el tablero del prototipo (barra **Trainers**; el 2D sigue por defecto). Solo evalúa si es viable: no adelanta el 3D del plan, que sigue en v1.x (EX-10), y el personaje es provisorio.
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 - Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
 

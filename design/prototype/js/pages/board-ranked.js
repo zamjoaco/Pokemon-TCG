@@ -36,6 +36,8 @@
     return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   }
 
+  PD.quakeAt = quakeAt; // the 3D trainers shake with it too
+
   // The trainers and their platforms are not in the art, so they are moved with its floor, by the clock of the video.
   function shake(change, node) {
     var over = node !== latest || !change.isConnected || change.currentTime >= 4;
