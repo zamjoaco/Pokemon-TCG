@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, contrato, game, frontend]
 status: aprobado
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Contrato de la partida (MVP, Sprint 4)
@@ -129,6 +129,8 @@ Lo implementa HU-07-03a. Sin autenticación de usuarios: solo la clave.
 | Recibir rechazos | `/user/queue/errors` (`REJECTED` y `ERROR`) |
 
 El servidor deriva el jugador de la clave y **rechaza suscripciones fuera de `/user/queue/**`**. Así cada jugador solo recibe lo suyo.
+
+Si un jugador abre la partida en dos pestañas con la misma clave, las dos reciben los `MATCH_UPDATE`; los `REJECTED` y `ERROR` de un comando le llegan solo a la conexión que lo mandó.
 
 En `/app/matches/{matchId}/commands` el servidor comprueba que `matchId` sea la partida de la clave; si no, responde un `ERROR` con código `INVALID_KEY` en `/user/queue/errors` y no aplica el comando.
 
@@ -304,6 +306,10 @@ Para el otro jugador:
   "details": { "id": "p1-extra-draws", "chooser": "p1", "kind": "EXTRA_DRAWS", "options": ["0", "1", "2"], "min": 1, "max": 1 }
 }
 ```
+
+### `turn`
+
+`phase` es una de `DRAW`, `MAIN`, `ATTACK` o `BETWEEN_TURNS`, las fases del engine. Tras un knockout, la partida queda en `ATTACK` mientras el rival elige su nuevo Activo (`choice` con `PROMOTE_ACTIVE`).
 
 ### `result`
 
