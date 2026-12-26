@@ -20,6 +20,7 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
 | `board.html`, `js/pages/board.js`, `css/pages/board.css`, `css/pages/board-arena.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
 | `media/arena-loop.mp4`, `img/arena-still.webp` | Animated board backdrop (16 s loop, H.264, no audio) and its still for loading and reduced motion |
+| `img/platform-me.svg`, `img/platform-foe.svg` | Stone platform under each trainer. Provisional, like the trainers |
 | `img/arena.svg` | Source art of that video. No page loads it: animating it live keeps the browser's main thread busy |
 | `board-ranked.html`, `js/pages/board-ranked.js`, `css/pages/board-ranked.css` | Ranked match: the arena breaks down in five stages, by turns or Prizes taken, whichever is further along |
 | `media/arena-ranked-*.mp4`, `img/arena-ranked-*-still.webp` | Each Ranked stage: its change, the loop that follows, and a still for reduced motion |

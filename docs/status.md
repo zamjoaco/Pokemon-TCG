@@ -56,6 +56,7 @@ updated: 2026-12-24
 - Paquete base de Java (propuesta: `com.pokeduelist`).
 - Alcance exacto del código a reutilizar (auth/gateway) y de un posible WAF.
 - Verificar términos vigentes del hosting gratuito.
+- Estética de los entrenadores del tablero: sin definir. Las figuras del prototipo son provisorias, igual que sus plataformas (`design/prototype/img/platform-*.svg`), que se ajustan en textura y color cuando se decida.
 - Partidas contra bots (EX-14): si dan monedas y si avanzan misiones.
 - Login con Google: sin decidir (issue #93).
 - Política de retención de logs de partida.

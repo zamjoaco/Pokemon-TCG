@@ -892,7 +892,8 @@
       '<path d="M41 32q-1 24 19 25 20-1 19-25z" fill="' + skin + '"/><path d="M41 28l-3 16 7-3 2-9h26l2 9 7 3-3-16z" fill="' + hair + '"/>' +
       '<path d="M40 28C40 14 48 8 60 8s20 6 20 20z" fill="' + coat + '"/><path d="M36 33q24-14 48 0-24-4-48 0z" fill="#e9e6de"/>' +
       '<path d="M53 39v4M67 39v4M56 50q4 2 8 0" fill="none"/>';
-    figure.innerHTML = '<svg viewBox="0 0 120 170" aria-hidden="true">' +
+    // The platform is part of the trainer, not of the backdrop, so the feet are on it in any window.
+    figure.innerHTML = '<img class="bd-platform" src="img/platform-' + (back ? 'me' : 'foe') + '.svg" alt=""><svg viewBox="0 0 120 170" aria-hidden="true">' +
       '<ellipse cx="60" cy="160" rx="46" ry="7" fill="#000" opacity=".4"/>' +
       '<g stroke="#16120f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
       '<path d="M42 104h36l5 47H65l-5-28-5 28H37z" fill="#2b3346"/>' +
@@ -1098,13 +1099,6 @@
     stage.parentNode.style.setProperty('--arena-w', 1262 * art + 'px');
     stage.parentNode.style.setProperty('--arena-x', (window.innerWidth - 1262 * art) / 2 + 'px');
     stage.parentNode.style.setProperty('--arena-y', line - 455.5 * art + 'px');
-    // Both trainers stand on the stone platforms of the art, inside the window.
-    var ratio = art / scale;
-    var side = (window.innerWidth / scale - 1310) / 2;
-    stage.style.setProperty('--me-x', Math.max(-12 - side, 580 - 506 * ratio) + 'px');
-    stage.style.setProperty('--me-y', Math.min(362, 137 + 204.5 * ratio) + 'px');
-    stage.style.setProperty('--foe-x', Math.min(1172 + side, 580 + 512 * ratio) + 'px');
-    stage.style.setProperty('--foe-y', 137 - 51.5 * ratio + 'px');
   }
 
   document.addEventListener('pointermove', function (event) {

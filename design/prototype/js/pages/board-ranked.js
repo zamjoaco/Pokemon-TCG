@@ -85,6 +85,7 @@
   function clear(backdrop) {
     latest = null;
     covered = false;
+    delete viewport.dataset.stage;
     if (!still()) backdrop.play();
     viewport.querySelectorAll('.bd-arena').forEach(function (node) {
       node.classList.add('is-entering');
@@ -107,6 +108,7 @@
     if (top !== latest) { top.remove(); return; }
     void top.offsetWidth; // commit the hidden state so the fade runs
     top.classList.remove('is-entering');
+    viewport.dataset.stage = stage; // darkens the platforms
     function settle() {
       if (top !== latest) return; // the newer one removes it
       viewport.querySelectorAll('.bd-arena').forEach(function (node) { if (node !== top) node.remove(); });
