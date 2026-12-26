@@ -240,6 +240,28 @@ class MatchStompTests {
         assertNothingElseWasSent(table);
     }
 
+    @Test
+    void twoSessionsOfOnePlayerShareUpdatesButNotRejectionsNorErrors() throws Exception {
+        JsonNode room = createRoom();
+        join(room);
+        var matchId = new MatchId(room.get("matchId").stringValue());
+        Client sender = connectAndSubscribe(room);
+        Client otherTab = connectAndSubscribe(room);
+
+        String early = endTurn(matches.state(matchId).version());
+        sender.command(matchId, early);
+        assertThat(sender.next()).isEqualTo(rejected("WRONG_PHASE", early));
+        sender.command(matchId, "{");
+        assertThat(sender.next()).isEqualTo(error("MALFORMED_MESSAGE"));
+
+        // Each session receives in order: a leaked rejection or error would come before this update.
+        sender.command(matchId, opening(sender));
+        for (Client tab : List.of(sender, otherTab)) {
+            assertThat(tab.nextUpdate().get("view").get("version").longValue())
+                    .isEqualTo(matches.state(matchId).version());
+        }
+    }
+
     /**
      * Each session receives in order, so if the next frame of both players is the update of a new command, nothing
      * was sent to them before it.

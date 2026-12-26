@@ -37,9 +37,12 @@ class MatchStompController {
         this.json = json;
     }
 
-    /** Takes the raw body, so that the match is checked before the command is parsed. */
+    /**
+     * Takes the raw body, so that the match is checked before the command is parsed. Rejections and errors go to the
+     * session that sent the command, not to other tabs of the same player.
+     */
     @MessageMapping("/matches/{matchId}/commands")
-    @SendToUser(ERRORS)
+    @SendToUser(destinations = ERRORS, broadcast = false)
     RejectedMessage submit(@DestinationVariable String matchId, SeatPrincipal player, Message<byte[]> message) {
         Seat seat = player.seat();
         if (!seat.matchId().equals(new MatchId(matchId))) {
@@ -49,7 +52,7 @@ class MatchStompController {
     }
 
     @MessageExceptionHandler
-    @SendToUser(ERRORS)
+    @SendToUser(destinations = ERRORS, broadcast = false)
     ErrorMessage onGameError(GameException exception) {
         return exception.error();
     }
