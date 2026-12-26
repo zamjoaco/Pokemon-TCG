@@ -18,6 +18,7 @@ UI icons are from Lucide (ISC); the notice is in `LICENSE-lucide.txt`.
 | `js/mock-data.js` | `PD.data` and `PD.validateDeck` |
 | `js/card.js` | Card, modal, icons, avatars |
 | `js/shell.js` | Sidebar, pager, page transitions, toast, tabs, progress, store |
+| `js/friends.js`, `css/friends.css` | Friends drawer opened from the sidebar: list with presence and one chat per friend. Replies are canned. Load after `shell.js` and `components.css` on every page with a sidebar |
 | `board.html`, `js/pages/board.js`, `css/pages/board.css`, `css/pages/board-arena.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
 | `store.html`, `js/pages/store.js`, `js/pages/store-common.js`, `css/pages/store.css` | Store: packs, single cards, card backs, stored packs and the mega opening. `store-common.js` holds the catalog, odds, purchases and opening; draws run in the browser only for the demo |
 | `media/arena-loop.mp4`, `img/arena-still.webp` | Animated board backdrop (16 s loop, H.264, no audio) and its still for loading and reduced motion |
@@ -89,6 +90,7 @@ Some browsers isolate `localStorage` per file under `file://`. Chrome and Edge s
 - `collection`: `{cardId: ownedCount}` (0 means missing).
 - `decks` (4): `{id, name, coverType, updatedAt, cardIds}`. Three are legal, `deck-glitter` is an unfinished draft.
 - `profile`: `{name, avatar, level, xp, xpToNext, coins, rank, wins, losses, streak, favoriteType}`.
+- `friends` (6): `{id, name, avatar, status: 'online'|'match'|'offline', lastSeen, unread, messages: [{from: 'me'|'them', at, text}]}`. Sent messages and unread counts are stored under `pd:friends`.
 - `history` (8, newest first): `{id, date, opponent, opponentAvatar, deckId, result: 'win'|'loss', minutes, turns, prizesTaken, prizesLost, coins, xp}`.
 - `badges` (10): `{id, name, description, icon, unlocked, progress, goal}`.
 - `rooms` (6): `{id, name, host, hostAvatar, hostLevel, mode, deckType, status: 'open'|'private', players, capacity, minutesAgo}`.

@@ -107,3 +107,4 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | EX-12 | Expansiones adicionales y Megaevolución | catalog, engine | Pendiente |
 | EX-13 | Acabados de carta por fusión de repetidas, 5 niveles ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)) | store, frontend | Pendiente |
 | EX-14 | Partidas contra bots en tres niveles (fácil, medio, difícil) | game, engine | Pendiente |
+| EX-15 | Amigos: lista con estado (en línea, en partida, desconectado) y chat privado | users, frontend | Pendiente |

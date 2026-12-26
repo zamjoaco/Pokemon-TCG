@@ -376,6 +376,7 @@
       wrap.appendChild(navItem(item, active));
       nav.appendChild(wrap);
     });
+    if (PD.mountFriends) PD.mountFriends(nav);
 
     var player = el('div', 'pd-player');
     player.dataset.active = active || '';

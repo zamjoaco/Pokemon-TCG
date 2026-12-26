@@ -168,7 +168,34 @@
     room('r6', 'Quick match', 'Juno', 'ripple', 12, 'casual', 'lightning', 'open', 11)
   ];
 
+  // status: 'online' | 'match' | 'offline'; unread counts the newest messages from them.
+  function friend(id, name, avatar, status, lastSeen, unread, messages) {
+    return { id: id, name: name, avatar: avatar, status: status, lastSeen: lastSeen, unread: unread,
+      messages: messages.map(function (m) { return { from: m[0], at: m[1], text: m[2] }; }) };
+  }
+  var friends = [
+    friend('nova', 'Nova', 'volt', 'online', '', 2, [
+      ['them', '2026-12-25T21:14:00', 'GG earlier. That Delphox hit hard.'],
+      ['me', '2026-12-25T21:16:00', 'Thanks! Rematch tomorrow?'],
+      ['them', '2026-12-26T10:02:00', 'Yes. I changed two cards.'],
+      ['them', '2026-12-26T10:03:00', 'Bring your water deck.']
+    ]),
+    friend('mika', 'Mika', 'sprout', 'online', '', 0, [
+      ['me', '2026-12-24T19:40:00', 'Welcome to the game!'],
+      ['them', '2026-12-24T19:42:00', 'Thanks, still learning how Stadium cards work.']
+    ]),
+    friend('kai', 'Kai', 'ripple', 'match', '', 0, [
+      ['them', '2026-12-23T22:05:00', 'Ranked tonight?']
+    ]),
+    friend('theo', 'Theo', 'dusk', 'offline', '2 h ago', 0, [
+      ['them', '2026-12-19T23:51:00', 'That last Prize was close.']
+    ]),
+    friend('ari', 'Ari', 'ember', 'offline', 'yesterday', 0, []),
+    friend('juno', 'Juno', 'ripple', 'offline', '3 days ago', 0, [])
+  ];
+
   PD.data = {
+    friends: friends,
     types: TYPES,
     cards: cards,
     cardsById: cardsById,
