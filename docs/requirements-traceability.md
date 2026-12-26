@@ -41,7 +41,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | Pendiente |
 | RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
 | RF-06d | Reconexión robusta | game | Integración | Pendiente |
-| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; falta el lobby del frontend) |
+| RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; lobby y espera en el frontend, HU-08-01a; falta el E2E contra `app`, HU-12-02a) |
 | RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
 | RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
@@ -109,3 +109,4 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | EX-14 | Partidas contra bots en tres niveles (fácil, medio, difícil) | game, engine | Pendiente |
 | EX-15 | Amigos: lista con estado (en línea, en partida, desconectado) y chat privado | users, frontend | Pendiente |
 | EX-16 | Modo rendimiento: opción en Ajustes que quita todas las animaciones | frontend | Pendiente |
+| EX-17 | Arena de Ranked que se rompe en cinco etapas durante la partida | frontend | En curso (prototipo en `board-ranked.html`) |

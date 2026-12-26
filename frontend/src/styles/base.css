@@ -1,0 +1,94 @@
+/* PokéDuelist prototype: reset, typography, page ground, focus, scrollbars. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+* { margin: 0; padding: 0; }
+
+html {
+  background: var(--sky);
+  -webkit-text-size-adjust: 100%;
+  
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* Arena floor: a low ember light from above. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-background);
+  pointer-events: none;
+  background:
+    radial-gradient(90% 60% at 80% -10%, rgb(158 47 31 / 0.16), transparent 70%);
+}
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--text-3xl); }
+h2 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-lg); }
+h4 { font-size: var(--text-md); }
+
+p { max-width: 70ch; text-wrap: pretty; }
+
+a { color: inherit; text-underline-offset: 3px; }
+
+img, svg { display: block; max-width: 100%; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+ul[class], ol[class] { list-style: none; }
+
+table { border-collapse: collapse; }
+
+[hidden] { display: none !important; }
+
+::selection { background: var(--ember); color: #fff; }
+
+input, textarea { caret-color: var(--ember-hi); }
+
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.pd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pd-skip {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-4);
+  color: var(--on-accent);
+  background: var(--sun);
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+}
+.pd-skip:focus { transform: none; }
