@@ -110,7 +110,9 @@
       if (location.hash === builderHash()) return;
       if (isDirty()) {
         var target = location.hash || '#list';
-        history.replaceState(null, '', builderHash());
+        // Push, so the entry just navigated to stays in history.
+        history.pushState(null, '', builderHash());
+        if (document.querySelector('dialog[open]')) return;
         confirmModal('Leave without saving?', 'Your changes to this deck will be lost.', 'Discard changes', function () {
           closeBuilder();
           location.hash = target;

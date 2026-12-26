@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deck builder · PokéDuelist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/slab.css">
+<style>
+.build{display:grid;grid-template-columns:230px minmax(0,1fr) 380px;gap:16px;padding:16px 20px;height:calc(100vh - 56px);min-height:800px}
+.filters .body{display:grid;gap:14px}.fgroup{display:flex;flex-wrap:wrap;gap:6px}
+.results{display:flex;flex-direction:column;min-height:0}.results .grid{padding:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,128px);gap:14px;justify-content:center}
+.results .toolbar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule)}.toolbar input{max-width:320px}.toolbar .meta{margin-left:auto;color:var(--ink-2);font-size:13px}
+.cardwrap{position:relative}.cardwrap .qty{position:absolute;z-index:3;bottom:70px;right:-8px;min-width:26px;height:26px;display:grid;place-items:center;padding:0 6px;border-radius:13px;background:var(--cert);color:#fff;font:700 15px var(--fh);border:2px solid var(--ground-2)}
+.cardwrap .qty.max{background:var(--label);color:var(--label-ink)}.cardwrap .addrow{display:flex;gap:6px;margin-top:6px}.cardwrap .addrow .btn{flex:1;padding:5px 8px;font-size:13px;justify-content:center}
+.deck{display:flex;flex-direction:column;min-height:0}.counter{display:flex;align-items:baseline;gap:10px;padding:14px;border-bottom:1px solid var(--rule)}
+.counter b{font:700 72px/1 var(--fh)}.counter .of{font:700 28px var(--fh);color:var(--ink-3)}.counter .chip{margin-left:auto}
+.meter{height:6px;background:var(--ground);margin:0 14px 12px;border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;width:86.6%;background:var(--cert-hi)}
+.errs{padding:0 14px 12px;display:grid;gap:8px}.err{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;padding:9px 10px;border:1px solid #6b1d25;background:#2a1014;border-radius:4px;font-size:13px}
+.err svg{width:16px;height:16px;margin-top:2px}.err b{display:block}.err .btn{padding:4px 10px;font-size:13px}
+.rows{overflow:hidden;padding:0 14px}.row{display:grid;grid-template-columns:26px 1fr auto 70px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.row .q{font:700 18px var(--fh)}.row .step{display:flex;gap:4px;justify-content:flex-end}.row .step button{width:26px;height:26px;border:1px solid var(--rule);background:var(--ground);color:var(--ink);border-radius:4px;font:700 16px var(--fh);cursor:pointer}
+.row .step button[disabled]{color:var(--ink-3);cursor:not-allowed}.group{padding:12px 0 4px;font:700 12px var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.save{padding:12px 14px;display:flex;gap:10px;border-top:1px solid var(--rule);margin-top:auto}.save .btn{flex:1}
+</style></head><body>
+<header class="top">
+  <a class="brand" href="index.html">Poké<i>Duelist</i></a>
+  <nav class="nav" aria-label="Main"><a href="lobby.html">Play</a><a href="decks.html" aria-current="page">Decks</a><a href="store.html">Store</a><a href="admin.html">Admin</a></nav>
+  <div class="end"><div class="coin"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#f2d03d" stroke="#8a7512" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="#8a7512" stroke-width="1.5"/></svg><b>1,240</b></div><div class="lang"><a href="#" aria-current="true">EN</a><a href="#">ES</a></div><div class="avatar">M</div></div>
+</header>
+<main class="build">
+<aside class="panel filters"><header><h2>Filters</h2><span>XY1 · 146</span></header><div class="body">
+  <label class="f">Name<input placeholder="Search cards"></label>
+  <div><div class="up" style="color:var(--ink-2);margin-bottom:8px">Type</div><div class="fgroup"><span class="chip sel">Fire</span><span class="chip">Water</span><span class="chip">Psychic</span><span class="chip">Grass</span><span class="chip">Lightning</span><span class="chip">Colorless</span></div></div>
+  <div><div class="up" style="color:var(--ink-2);margin-bottom:8px">Category</div><div class="fgroup"><span class="chip sel">Pokémon</span><span class="chip">Energy</span><span class="chip">Item</span><span class="chip">Supporter</span><span class="chip">Stadium</span><span class="chip">Tool</span></div></div>
+  <div><div class="up" style="color:var(--ink-2);margin-bottom:8px">Stage</div><div class="fgroup"><span class="chip">Basic</span><span class="chip">Stage 1</span><span class="chip">Stage 2</span><span class="chip">EX</span></div></div>
+  <label class="f">Deck mode<select><option>Free · all XY1</option><option>Collection · owned</option></select></label>
+</div></aside>
+
+<section class="panel results"><header><h2>Cards</h2><span>Fire · Pokémon · 9 results</span></header>
+<div class="toolbar"><input placeholder="Search by name" value="char"><span class="chip">Sort: Number</span><span class="meta">Drag a card to the deck, or use +</span></div>
+<div class="grid">
+  <div class="cardwrap"><span class="qty">2</span><div class="slab t-fire"><div class="lab"><b>Charmander</b><em>60</em></div><div class="sub"><span>XY1 · 011</span><span>Basic</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span></div></div><div class="addrow"><button class="btn alt">+</button><button class="btn alt">−</button></div></div>
+  <div class="cardwrap"><span class="qty">3</span><div class="slab t-fire"><div class="lab"><b>Charmeleon</b><em>90</em></div><div class="sub"><span>XY1 · 012</span><span>Stage 1</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span><span class="en fire">F</span></div></div><div class="addrow"><button class="btn alt">+</button><button class="btn alt">−</button></div></div>
+  <div class="cardwrap"><span class="qty max">4</span><div class="slab t-fire"><div class="lab"><b>Charizard-EX</b><em>180</em></div><div class="sub"><span>XY1 · 013</span><span>Basic EX</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span><span class="en fire">F</span><span class="en fire">F</span></div></div><div class="addrow"><button class="btn off" disabled>+</button><button class="btn alt">−</button></div></div>
+  <div class="cardwrap"><div class="slab t-fire"><div class="lab"><b>Fennekin</b><em>60</em></div><div class="sub"><span>XY1 · 015</span><span>Basic</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span></div></div><div class="addrow"><button class="btn alt">+</button><button class="btn off" disabled>−</button></div></div>
+  <div class="cardwrap"><span class="qty">2</span><div class="slab t-fire"><div class="lab"><b>Braixen</b><em>80</em></div><div class="sub"><span>XY1 · 016</span><span>Stage 1</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span><span class="en">C</span></div></div><div class="addrow"><button class="btn alt">+</button><button class="btn alt">−</button></div></div>
+  <div class="cardwrap"><div class="slab t-fire ghost"><div class="lab"><b>Delphox</b><em>140</em></div><div class="sub"><span>XY1 · 017</span><span>Stage 2</span></div><div class="art"><i>F</i></div><div class="foot">No effect yet</div></div><div class="addrow"><button class="btn off" disabled>Unplayable</button></div></div>
+  <div class="cardwrap"><div class="slab t-fire"><div class="lab"><b>Litleo</b><em>70</em></div><div class="sub"><span>XY1 · 019</span><span>Basic</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span></div></div><div class="addrow"><button class="btn alt">+</button><button class="btn off" disabled>−</button></div></div>
+  <div class="cardwrap"><div class="slab t-fire"><div class="lab"><b>Pyroar</b><em>110</em></div><div class="sub"><span>XY1 · 020</span><span>Stage 1</span></div><div class="art"><i>F</i></div><div class="foot"><span class="en fire">F</span><span class="en">C</span></div></div><div class="addrow"><button class="btn alt">+</button><button class="btn off" disabled>−</button></div></div>
+</div></section>
+
+<aside class="panel deck"><header><h2>Blaze Starter</h2><span>Free mode · unsaved</span></header>
+  <div class="counter"><b>52</b><span class="of">/ 60</span><span class="chip bad">Invalid</span></div><div class="meter"><i></i></div>
+  <div class="errs">
+    <div class="err"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l7 13H1z" fill="none" stroke="#ff8d95" stroke-width="1.5"/><path d="M8 6v4M8 12v.5" stroke="#ff8d95" stroke-width="1.5"/></svg><span><b>Add 8 more cards</b>A deck needs exactly 60 cards.</span><a class="btn alt" href="#">Fill energy</a></div>
+    <div class="err"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l7 13H1z" fill="none" stroke="#ff8d95" stroke-width="1.5"/><path d="M8 6v4M8 12v.5" stroke="#ff8d95" stroke-width="1.5"/></svg><span><b>Too many Professor Sycamore (5)</b>Max 4 copies of the same name. Remove 1.</span><a class="btn alt" href="#">Remove 1</a></div>
+  </div>
+  <div class="rows">
+    <div class="group">Pokémon · 22</div>
+    <div class="row"><span class="q">4</span><span>Charizard-EX <span class="chip">EX</span></span><span class="en fire">F</span><span class="step"><button>−</button><button disabled>+</button></span></div>
+    <div class="row"><span class="q">3</span><span>Charmeleon</span><span class="en fire">F</span><span class="step"><button>−</button><button>+</button></span></div>
+    <div class="row"><span class="q">2</span><span>Charmander</span><span class="en fire">F</span><span class="step"><button>−</button><button>+</button></span></div>
+    <div class="group">Trainers · 14</div>
+    <div class="row"><span class="q">5</span><span>Professor Sycamore <span class="chip bad">5/4</span></span><span class="chip">Sup.</span><span class="step"><button>−</button><button disabled>+</button></span></div>
+    <div class="row"><span class="q">4</span><span>Potion</span><span class="chip">Item</span><span class="step"><button>−</button><button>+</button></span></div>
+    <div class="group">Energy · 16</div>
+    <div class="row"><span class="q">16</span><span>Fire Energy <span class="chip">Basic</span></span><span class="en fire">F</span><span class="step"><button>−</button><button>+</button></span></div>
+  </div>
+  <div class="save"><a class="btn off" aria-disabled="true">Save deck</a><a class="btn alt" href="#">Discard</a></div>
+</aside>
+</main>
+<div class="tag-demo">Synthetic demo data · card art is a placeholder</div>
+</body></html>

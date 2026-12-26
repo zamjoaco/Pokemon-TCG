@@ -82,6 +82,7 @@
   var faces = [];       // the resting pages on screen
   var turning = null;   // the sheet in the air, if any
   var bookKey = null;
+  var relayout = false;
   var pageTotal = 1;
   var STRIPS = 8;       // slices of the turning sheet, so it can bend
   var STEPS = 24;       // keyframes per slice
@@ -286,7 +287,7 @@
     var firstPage = spread * (singlePage.matches ? 2 : 1);
     spread = Math.floor(firstPage / perSpread());
     if (view === 'binder') buildBook();
-    else bookKey = null; // rebuilt for the new layout when the binder is opened
+    else relayout = true; // rebuilt for the new layout when the binder is opened
   });
   // The strips are cut to the page size, so a resize lands the sheet.
   window.addEventListener('resize', function () { if (turning) syncSpread(); });
@@ -294,7 +295,8 @@
   /* ---------- Render ---------- */
   function render() {
     visible = cards.filter(matches);
-    if (document.activeElement !== $('search')) $('search').value = state.q;
+    // A pending search means the box holds newer text than the state.
+    if (document.activeElement !== $('search') && !searchTimer) $('search').value = state.q;
     [['types', function (v) { return state.types.indexOf(v) !== -1; }],
       ['kind', function (v) { return v === state.kind; }],
       ['view-switch', function (v) { return v === view; }]].forEach(function (group) {
@@ -319,7 +321,8 @@
         bookKey = key;
         spread = 0;
         buildBook();
-      }
+      } else if (relayout) buildBook();
+      relayout = false;
       $('found').textContent = visible.length < cards.length ? ' \u00b7 ' + visible.length + ' matching' : '';
     }
   }
@@ -395,6 +398,7 @@
   var searchTimer = null;
   function clearFilters() {
     clearTimeout(searchTimer);
+    searchTimer = null;
     $('search').value = '';
     update(defaults());
   }
@@ -404,7 +408,7 @@
   $('empty-art').appendChild(PD.icon('search'));
   $('search').addEventListener('input', function () {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () { update({ q: $('search').value }); }, 150);
+    searchTimer = setTimeout(function () { searchTimer = null; update({ q: $('search').value }); }, 150);
   });
 
   PD.data.types.forEach(function (type) {
@@ -449,6 +453,8 @@
   window.addEventListener('hashchange', function () {
     // Plain anchors such as the skip link are not filter state.
     if (location.hash && location.hash.indexOf('=') === -1) return;
+    clearTimeout(searchTimer);
+    searchTimer = null;
     state = readHash();
     render();
   });
@@ -483,7 +489,7 @@
     used.forEach(function (entry) {
       var item = el('li');
       var link = el('a', null, entry.deck.name);
-      link.href = 'decks.html';
+      link.href = 'decks.html#deck=' + encodeURIComponent(entry.deck.id);
       item.append(link, el('strong', null, '×' + entry.copies));
       list.appendChild(item);
     });
