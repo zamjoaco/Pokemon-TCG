@@ -91,7 +91,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-09 Economía y tienda (v0.5)
 - HU-09-01 · Moneda, billetera y libro mayor · 8 · Should
-- HU-09-02 · Colección de cartas del jugador · 5 · Should
+- HU-09-02 · Colección de cartas del jugador; guarda el origen de cada copia (mazo inicial, sobre, regalo) para EP-14 · 5 · Should
 - HU-09-03 · Tienda y apertura de sobres con RNG por rareza · 8 · Should
 - HU-09-04 · Recompensas por partida con reglas anti-abuso · 5 · Should
 - HU-09-05 · Moneda idempotente (compras sin duplicar) · 3 · Should
@@ -127,3 +127,19 @@ A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaci
 - Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.
   - El bot juega en el backend con las mismas reglas y solo ve la información que vería un jugador.
   - Pendiente de decidir: si dan monedas y si avanzan misiones.
+
+## EP-14 Mercado entre jugadores (v1.x)
+EX-18, reglas en [ADR-023](../decisions/023-mercado-entre-jugadores.md). Depende de HU-09-01 y HU-09-02. Puntos a refinar entre los dos.
+
+- HU-14-01 · Publicar, comprar y canjear al instante, con retención · 8 · Could
+  - Dada una carta publicada, cuando dos jugadores la compran a la vez, entonces solo uno la recibe y al otro no se le cobra.
+- HU-14-02 · Vidriera: explorar, mis publicaciones y mis ofertas · 8 · Could
+  - Dado el prototipo `market.html`, cuando se arma la pantalla, entonces cada lista se pagina en el backend.
+- HU-14-03 · Contraofertas · 5 · Could
+  - Dadas dos ofertas, cuando se acepta una, entonces la otra se rechaza y lo reservado vuelve a su dueño.
+- HU-14-04 · Subastas · 8 · Could
+  - Dada una puja en los últimos 2 minutos, cuando se acepta, entonces quedan 2 minutos; la puja superada recupera sus monedas en el momento.
+- HU-14-05 · Límites contra cuentas falsas y retiro por el gestor · 3 · Could
+  - Dada una carta del mazo inicial o regalada, cuando se intenta publicar, entonces se rechaza.
+- HU-14-06 · Chat de la publicación, con bloqueo y reporte · 5 · Could
+  - Dado un jugador bloqueado, cuando escribe, entonces el mensaje no llega.

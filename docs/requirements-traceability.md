@@ -110,3 +110,4 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | EX-15 | Amigos: lista con estado (en línea, en partida, desconectado) y chat privado | users, frontend | Pendiente |
 | EX-16 | Modo rendimiento: opción en Ajustes que quita todas las animaciones | frontend | Pendiente |
 | EX-17 | Arena de Ranked que se rompe en cinco etapas durante la partida | frontend | En curso (prototipo en `board-ranked.html`) |
+| EX-18 | Mercado entre jugadores: venta, canje, contraofertas y subastas ([ADR-023](decisions/023-mercado-entre-jugadores.md)) | market, frontend | Pendiente (prototipo en `market.html`) |
