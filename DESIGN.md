@@ -138,6 +138,7 @@ Numbers that change use tabular figures.
 ## Layout
 
 - **Shell:** a 72px icon rail that opens to 224px over the page on hover or keyboard focus, with no collapse button; a bottom bar at 700px and below. The player block at the foot is the only way into the profile; under it, a settings gear and, once open, log out (always shown on touch; inside settings on the bottom bar).
+- **Friends:** a sidebar button, not a page, with the unread count on it. It opens a 320px drawer beside the rail (full width on phones) over the page. The list shows each friend's state by color, shape and words: online (dot), in a match (diamond), offline (ring, dimmed). Choosing a friend swaps the list for the chat in the same drawer. Send is a plain button, so the page keeps its one ember action.
 - **Content:** max width 1280px, padding 24px 32px.
 - **Heading line:** title, related status and controls share one row. No row exists only to hold a button.
 - **One viewport:** long lists paginate (history 5, decks 6). The collection grid is the exception: it scrolls through the whole set (ADR-020). Narrow screens may scroll.

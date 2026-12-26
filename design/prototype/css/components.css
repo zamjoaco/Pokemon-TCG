@@ -639,7 +639,15 @@ button.pd-card:active { transform: scale(0.97); transition-duration: var(--dur-p
 @media (max-width: 700px) {
   .pd-player__id, .pd-player__more { display: none; }
   .pd-player__link { grid-template-columns: auto; justify-content: center; }
-  .pd-side__foot { display: flex; flex: 0 0 52px; margin: 0; }
+  /* Five entries, the avatar and the gear have to fit a 360px phone. */
+  .pd-side .pd-nav { flex: 1; min-width: 0; }
+  .pd-side .pd-nav > * { min-width: 0; }
+  .pd-side .pd-nav__link { min-width: 0; padding-inline: 0; letter-spacing: 0; }
+  .pd-side .pd-player { flex: 0 0 44px; }
+  .pd-side .pd-player__link { padding-inline: 0; }
+  .pd-side .pd-player .pd-avatar { width: 36px; height: 36px; }
+  .pd-side__foot { display: flex; flex: 0 0 44px; margin: 0; }
+  .pd-side .pd-side__foot .pd-nav__link { min-width: 0; }
   .pd-side__foot .pd-nav__link { flex: 1; min-width: 0; padding-inline: 0; }
   .pd-side__foot .pd-nav__link > span, .pd-side__logout { display: none; }
 }
