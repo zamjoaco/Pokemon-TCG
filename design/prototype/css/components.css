@@ -657,6 +657,10 @@ button.pd-card:active { transform: scale(0.97); transition-duration: var(--dur-p
   .pd-side__foot .pd-nav__link { flex: 1; min-width: 0; padding-inline: 0; }
   .pd-side__foot .pd-nav__link > span, .pd-side__logout { display: none; }
 }
+/* Six entries no longer fit with names on a narrow phone: icons only, names kept for screen readers. */
+@media (max-width: 440px) {
+  .pd-side .pd-nav__link > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (min-width: 701px) { .pd-nav { grid-template-columns: minmax(0, 1fr); } .pd-nav > * { min-width: 0; } }
 
 /* ---------- Rich picker (lobby mode and deck, store card backs) ---------- */

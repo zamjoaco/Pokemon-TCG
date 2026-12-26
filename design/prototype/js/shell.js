@@ -40,12 +40,14 @@
     }
   };
 
-  /* Cards bought or pulled in the store count as owned on every page. */
+  /* Cards bought or pulled in the store count as owned on every page; cards the market
+     holds or has traded away do not. */
   var seeded = Object.assign({}, PD.data.collection);
   PD.syncCollection = function () {
     var extra = (PD.store.get('shop', null) || {}).extra || {};
-    Object.keys(Object.assign({}, PD.data.collection, extra)).forEach(function (id) {
-      PD.data.collection[id] = (seeded[id] || 0) + (extra[id] || 0);
+    var traded = (PD.store.get('market', null) || {}).delta || {};
+    Object.keys(Object.assign({}, PD.data.collection, extra, traded)).forEach(function (id) {
+      PD.data.collection[id] = (seeded[id] || 0) + (extra[id] || 0) + (traded[id] || 0);
     });
   };
   PD.syncCollection();
@@ -227,7 +229,8 @@
     { key: 'lobby', label: 'Lobby', href: 'lobby.html' },
     { key: 'collection', label: 'Collection', href: 'collection.html' },
     { key: 'decks', label: 'Decks', href: 'decks.html' },
-    { key: 'store', label: 'Store', href: 'store.html' }
+    { key: 'store', label: 'Store', href: 'store.html' },
+    { key: 'market', label: 'Market', href: 'market.html' }
   ];
 
   function renderPlayer() {
