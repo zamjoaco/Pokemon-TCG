@@ -148,20 +148,6 @@
     { value: 'friendly', name: 'Friend', icon: 'users' },
     { value: 'bot', name: 'Bot', icon: 'gear' }
   ];
-  // Rich options only where the select can draw them; a native list would glue the texts together.
-  var rich = window.CSS && CSS.supports('appearance', 'base-select');
-  function option(value, name, lead, note) {
-    var node = el('option', null, rich ? undefined : name + (note ? ' (' + note.toLowerCase() + ')' : ''));
-    node.value = value;
-    if (rich) {
-      var text = el('span', 'pick__text');
-      text.append(el('strong', null, name));
-      if (note) text.append(el('small', null, note));
-      node.append(lead, text);
-    }
-    return node;
-  }
-
   /* The deck's three toughest Pokémon, toughest in the middle. */
   function renderFan() {
     var ids = (deck || decks[0] || { cardIds: [] }).cardIds;
@@ -190,7 +176,7 @@
 
 
   decks.forEach(function (d) {
-    var node = option(d.id, d.name, PD.typeIcon(d.coverType, 32), d.valid ? null : 'Not legal');
+    var node = PD.pickOption(d.id, d.name, PD.typeIcon(d.coverType, 32), d.valid ? null : 'Not legal');
     node.disabled = !d.valid;
     node.selected = Boolean(deck) && d.id === deck.id;
     $('deck').appendChild(node);
@@ -207,7 +193,7 @@
   CHOICES.forEach(function (choice) {
     var icon = el('span', 'pick__icon');
     icon.appendChild(PD.icon(choice.icon));
-    var node = option(choice.value, choice.name, icon);
+    var node = PD.pickOption(choice.value, choice.name, icon);
     node.selected = choice.value === mode;
     $('mode').appendChild(node);
   });

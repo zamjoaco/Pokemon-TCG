@@ -174,6 +174,18 @@ The signature shape is the **cut corner**: top-left and bottom-right clipped dia
 - **No card found:** a printed card as the notice, with the search and one Clear filters action. It sits over empty card slots in the grid and over the open, empty binder.
 - **Modal:** dark, with an ember top edge. For details and short forms.
 
+## Store
+
+One tab per job: Packs, Cards, Card backs and My packs. The balance sits in the heading line, because the folded rail hides it.
+
+- **Packs:** a pick list, the pack on a counter and its contents. Each tier shows its price and EX chance. The three tiers rotate on their own (4.5s); hovering or focusing holds them, choosing anything or the pause button stops them, and they stay still under reduced motion and on touch screens. Arrows move through tiers or type packs.
+- **Choose left, pay right:** Cards, Card backs and My packs keep a counter on the right with the choice, its figures and the main action.
+- **Odds:** by rarity only, never per card. Packs draws the eleven slots as small cards, then the three best rarities, best first, the lower ones counted with anything better.
+- **Cards:** a priced grid and an "Only cards I don't own" switch. Every card says how many copies the player has, zero included; a price over the balance shows a lock. The chosen card sits on the counter and opens its details when pressed.
+- **Card backs:** a named, priced grid; the counter has the fan preview and applies one back to all decks or one per deck, with the same deck picker as the lobby.
+- **Buying:** purchases of 600 coins or more ask for confirmation. What is bought or pulled counts as owned on every page.
+- **My packs:** two modes, switched on the heading line. "One kind" shows each stored pack on its own tile, grouped in arena and type packs, with its count, in even rows that stretch to fill the width so no slot is left empty; choosing one puts it on a narrow counter with how many to open, the chance of each rarity it can give for that amount, and the open button. "Mega opening" sets how many of each kind go in, beside the same list. Odds are by rarity only, never per card, and stay small. The result is saved before anything animates.
+
 ## Match board
 
 A fixed 1310x714 scene without the sidebar, scaled to the window, over an animated daytime arena (`design/prototype/media/arena-loop.mp4`, a video rendered from `img/arena.svg`: the crowd, flags and lights move). It keeps its own colors; labels and HP sit on dark chips instead. The art is pinned by its halfway line, so each side of the scene stays on its half in any window, and the trainers stand on its stone platforms. With reduced motion or card animations off it is a still (`arena-still.webp`).
@@ -216,7 +228,8 @@ Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The bin
 ## Not decided yet
 
 - Real card art (placeholders until the XY1 import).
-- The store, pack opening and admin panels in this direction.
+- The admin panels in this direction.
+- Store prices and pack odds: the prototype uses placeholders.
 - The trainers on the board (flat stand-ins for the customizable 3D models).
 - Google sign-in on the login screen: the button is visual only until it is decided (issue #93).
 - Ranked matches: optional in the base spec (RF-03h) and planned for v1.x; the lobby already shows the mode.

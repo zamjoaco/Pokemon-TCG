@@ -1,6 +1,6 @@
 ---
 tags: [pokeduelist, estado]
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Estado actual
@@ -13,6 +13,7 @@ updated: 2026-12-24
 - Documentos base escritos (borrador): brief, arquitectura, matriz de trazabilidad, roadmap, ADRs 001–013, `AGENTS.md`, handoff.
 
 - Dirección visual "Arena de batalla" y prototipo de login, lobby, perfil, colección, mazos y tablero en `design/prototype/` (ver [ADR-015](decisions/015-direccion-visual-arena-de-batalla.md) y `DESIGN.md`). La anterior, "Grading slab", fue descartada.
+- Tienda del prototipo (`design/prototype/store.html`), con una pestaña por tarea: sobres básico, intermedio, pro y por tipo con probabilidades por rareza; cartas sueltas, donde cada una dice cuántas copias se tienen y al tocar la elegida se abre su detalle; reversos, con el mismo selector de mazo que el lobby; y sobres guardados, cada uno con su cantidad y la probabilidad de cada rareza, más un mega opening en el que se elige cuántos de cada tipo abrir. Lo comprado cuenta como propio en la colección y los mazos. Precios y probabilidades son de ejemplo. La tienda real (EX-06) sigue pendiente.
 - Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es un álbum paginado sobre la mesa; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
 - Tablero del prototipo rehecho sobre una arena animada (`board.html`), con una distribución nueva ajustada a ese fondo. Las condiciones especiales pasan a ser etiquetas y la carta ya no gira ([ADR-022](decisions/022-condiciones-como-etiquetas.md), en propuesta).
@@ -41,12 +42,13 @@ updated: 2026-12-24
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código), 019 (CI por rutas), 020 (scroll en la grid de la colección) y 021 (Garage en lugar de MinIO).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
+- ADR-010 suma la sesión en el navegador (cookies, rotación, CSRF y WebSocket), en `propuesta`.
 - ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
 2. Desarrollar el frontend Angular en `frontend/` tomando como base `design/prototype/` y `DESIGN.md`. El prototipo es referencia visual, no código para copiar; sus datos y reglas son de demostración.
-3. Llevar la dirección visual a lo que falta: tienda, apertura de sobres, panel admin y el constructor de mazos.
+3. Llevar la dirección visual a lo que falta: panel admin y el constructor de mazos.
 4. En el frontend real quedan por conectar idioma (EX-09) y volumen: en el prototipo solo se guardan.
 5. Revisar y mergear el PR #113 (carril A).
 6. Marcar el check `CI` como obligatorio en `develop` y `main` (lo configura quien administra el repo).

@@ -566,6 +566,17 @@
     }
     await wait(1000);
     if (await knockedOut()) return;
+    await afterFoe();
+  }
+
+  // The checkup also runs after the opponent's turn.
+  async function afterFoe() {
+    game.phase = 3;
+    render();
+    await checkup(me.active);
+    await checkup(foe.active);
+    if (await knockOutFoe()) return;
+    if (await knockedOut()) return;
     await myTurn();
   }
 

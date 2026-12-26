@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store · PokéDuelist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/store.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head st-head">
+      <h1 class="pd-page-title">Store</h1>
+      <div class="pd-tablist" role="tablist" aria-label="Store sections">
+        <button type="button" class="pd-tab" role="tab" id="t-packs" aria-controls="p-packs" aria-selected="true">Packs</button>
+        <button type="button" class="pd-tab" role="tab" id="t-cards" aria-controls="p-cards">Cards</button>
+        <button type="button" class="pd-tab" role="tab" id="t-backs" aria-controls="p-backs">Card backs</button>
+        <button type="button" class="pd-tab" role="tab" id="t-mine" aria-controls="p-mine">My packs <span class="pd-badge" id="mine-count"></span></button>
+      </div>
+      <div class="pd-head__end st-headend">
+        <div id="mine-mode" hidden></div>
+        <p class="st-balance" id="balance"></p>
+        <button type="button" class="st-reset" id="reset" title="Restore the demo coins and packs">Reset demo</button>
+      </div>
+    </div>
+
+    <section class="pd-tabpanel st-orig" role="tabpanel" id="p-packs" aria-labelledby="t-packs">
+      <div class="st-pick">
+        <h2>Arena packs</h2>
+        <ul class="st-tiers" id="tiers"></ul>
+        <h2 class="st-typehead">Type packs <span id="type-price"></span></h2>
+        <div class="st-typegrid" id="types" role="group" aria-label="Type packs"></div>
+      </div>
+      <div class="st-stage">
+        <button type="button" class="st-round st-pause" id="pause"></button>
+        <div class="st-zone" id="zone">
+          <div class="st-carousel">
+            <button type="button" class="st-round st-prev" id="prev" aria-label="Previous pack"></button>
+            <div class="st-track" id="track" aria-hidden="true"></div>
+            <button type="button" class="st-round st-next" id="next" aria-label="Next pack"></button>
+          </div>
+          <h2 id="pack-name"></h2>
+          <p class="pd-muted" id="pack-pitch"></p>
+          <div id="qty"></div>
+          <div class="st-actions">
+            <button type="button" class="pd-btn pd-btn--primary" id="keep"></button>
+            <button type="button" class="pd-btn" id="open">Buy and open</button>
+          </div>
+          <p class="shop-reason" id="reason"></p>
+        </div>
+      </div>
+      <div class="st-odds" id="odds"></div>
+    </section>
+
+    <section class="pd-tabpanel st-view" role="tabpanel" id="p-cards" aria-labelledby="t-cards" hidden>
+      <div class="st-browse">
+        <div class="st-filters" role="search" aria-label="Filter cards">
+          <div class="shop-types" id="f-types" role="group" aria-label="Types"></div>
+          <div id="f-kind"></div>
+          <div class="st-search">
+            <label class="pd-sr-only" for="f-name">Search by name</label>
+            <input class="pd-input" id="f-name" type="search" placeholder="Search by name" autocomplete="off" maxlength="60">
+          </div>
+        </div>
+        <ul class="st-grid" id="cards"></ul>
+        <p class="pd-muted" id="cards-none" hidden>No card matches those filters. Clear one to see more.</p>
+        <div class="st-foot">
+          <label class="st-check"><input type="checkbox" id="f-missing"> Only cards I don't own</label>
+          <div id="pager"></div>
+        </div>
+      </div>
+      <aside class="st-counter" id="feature" aria-label="Selected card"></aside>
+    </section>
+
+    <section class="pd-tabpanel st-view" role="tabpanel" id="p-backs" aria-labelledby="t-backs" hidden>
+      <ul class="st-backlist" id="backs"></ul>
+      <aside class="st-counter" id="back-stage" aria-label="Selected card back"></aside>
+    </section>
+
+    <section class="pd-tabpanel st-view" role="tabpanel" id="p-mine" aria-labelledby="t-mine" data-mode="one" hidden>
+      <!-- One kind: each stored pack with its count; choosing one shows what can come out of it. -->
+      <div class="st-one" id="one">
+        <div class="st-mine">
+          <section class="st-group" id="own-tier-group" aria-labelledby="own-tiers-title">
+            <h2 id="own-tiers-title">Arena packs</h2>
+            <ul class="st-owned" id="own-tiers"></ul>
+          </section>
+          <section class="st-group" id="own-type-group" aria-labelledby="own-types-title">
+            <h2 id="own-types-title">Type packs</h2>
+            <ul class="st-owned" id="own-types"></ul>
+          </section>
+        </div>
+        <aside class="st-counter" id="one-counter" aria-label="Opening">
+          <div>
+            <output id="one-title" aria-live="polite"></output>
+            <p class="pd-muted" id="one-note"></p>
+          </div>
+          <div class="st-howmany" id="one-amount" role="group" aria-label="How many to open"></div>
+          <div id="one-chance"></div>
+          <div class="st-pay" id="one-go"></div>
+        </aside>
+      </div>
+      <!-- Mega opening: how many of each kind. -->
+      <div class="st-plan" id="plan">
+        <div class="st-plan__head">
+          <h2>How many of each pack go in</h2>
+          <button type="button" class="shop-link" id="pick-all">Add all</button>
+          <button type="button" class="shop-link" id="pick-none">Clear</button>
+        </div>
+        <ul class="st-kinds" id="kinds" aria-label="Packs in your mega opening"></ul>
+      </div>
+      <div class="st-none" id="mine-empty">
+        <p>No packs stored yet. Buy packs and keep them to open them here.</p>
+        <button type="button" class="pd-btn" id="mine-shop">See packs</button>
+      </div>
+      <aside class="st-counter" id="odds-counter" aria-label="Opening">
+        <div>
+          <output id="mega-count" aria-live="polite"></output>
+          <p class="pd-muted" id="mega-note"></p>
+        </div>
+        <div id="mega-chance"></div>
+        <div class="st-pay" id="mega-pay">
+          <button type="button" class="pd-btn pd-btn--primary pd-btn--lg" id="mega-open"></button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/store-common.js"></script>
+  <script src="js/pages/store.js"></script>
+</body>
+</html>
