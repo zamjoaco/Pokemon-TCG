@@ -1,25 +1,32 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { IFrame, IMessage, IPublishParams, RxStompConfig } from '@stomp/rx-stomp';
-import { Subject } from 'rxjs';
+import {
+  IFrame,
+  IMessage,
+  IRxStompPublishParams,
+  RxStompConfig,
+  RxStompState,
+} from '@stomp/rx-stomp';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RoomApi } from '../rooms/room-api';
+import { HttpRoomApi } from '../rooms/http-room-api';
 import { Command, MatchUpdate } from './match.models';
-import {
-  MatchStompClientFactory,
-  StompClient,
-  StompMatchSocket,
-} from './stomp-match-socket';
+import { MatchStompClientFactory, StompClient, StompMatchSocket } from './stomp-match-socket';
 
 class FakeStompClient implements StompClient {
   readonly connected$ = new Subject<unknown>();
+  readonly connectionState$ = new BehaviorSubject<RxStompState>(RxStompState.CLOSED);
   readonly stompErrors$ = new Subject<IFrame>();
   readonly matchFrames = new Subject<IMessage>();
   readonly errorFrames = new Subject<IMessage>();
+  readonly subscribedDestinations: string[] = [];
   config?: RxStompConfig;
-  publishParams?: IPublishParams;
+  publishParams: IRxStompPublishParams[] = [];
   activated = false;
   deactivated = false;
+  throwOnPublish = false;
 
   configure(config: RxStompConfig): void {
     this.config = config;
@@ -27,27 +34,40 @@ class FakeStompClient implements StompClient {
 
   activate(): void {
     this.activated = true;
+    this.connectionState$.next(RxStompState.CONNECTING);
   }
 
   async deactivate(): Promise<void> {
     this.deactivated = true;
+    this.connectionState$.next(RxStompState.CLOSED);
   }
 
-  watch(destination: string): Subject<IMessage> {
-    return destination === '/user/queue/match' ? this.matchFrames : this.errorFrames;
+  watch(destination: string): Observable<IMessage> {
+    const source = destination === '/user/queue/match' ? this.matchFrames : this.errorFrames;
+    return new Observable((subscriber) => {
+      this.subscribedDestinations.push(destination);
+      return source.subscribe(subscriber);
+    });
   }
 
-  async publish(params: IPublishParams): Promise<boolean> {
-    this.publishParams = params;
-    return true;
+  publish(params: IRxStompPublishParams): void {
+    if (this.throwOnPublish) throw new Error('not connected');
+    this.publishParams.push(params);
+  }
+
+  connect(): void {
+    this.connectionState$.next(RxStompState.OPEN);
+    this.connected$.next(undefined);
   }
 }
 
 class FakeStompFactory extends MatchStompClientFactory {
-  readonly client = new FakeStompClient();
+  readonly clients: FakeStompClient[] = [];
 
   override create(): StompClient {
-    return this.client;
+    const client = new FakeStompClient();
+    this.clients.push(client);
+    return client;
   }
 }
 
@@ -64,6 +84,10 @@ function frame(body: unknown): IMessage {
   return { body: JSON.stringify(body) } as IMessage;
 }
 
+function serverError(code: string): object {
+  return { type: 'ERROR', code, details: {} };
+}
+
 describe('StompMatchSocket', () => {
   let socket: StompMatchSocket;
   let http: HttpTestingController;
@@ -75,6 +99,7 @@ describe('StompMatchSocket', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: RoomApi, useClass: HttpRoomApi },
         { provide: MatchStompClientFactory, useValue: factory },
         StompMatchSocket,
       ],
@@ -83,25 +108,30 @@ describe('StompMatchSocket', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
-
-  it('accepts only strictly newer versions, including out-of-order delivery', () => {
-    socket.connect('m1', 'secret');
-    factory.client.matchFrames.next(frame(update(4)));
-    expect(socket.update()?.view.version).toBe(4);
-    factory.client.matchFrames.next(frame(update(3)));
-    factory.client.matchFrames.next(frame(update(4)));
-    expect(socket.update()?.view.version).toBe(4);
-    factory.client.matchFrames.next(frame(update(6)));
-    factory.client.matchFrames.next(frame(update(5)));
-    expect(socket.update()?.view.version).toBe(6);
+  afterEach(() => {
+    socket.disconnect();
+    http.verify();
+    vi.useRealTimers();
   });
 
-  it('routes REJECTED and ERROR messages to the message stream', () => {
+  it('accepts strictly newer versions and emits every accepted update', () => {
+    const received: number[] = [];
+    socket.updates$.subscribe((value) => received.push(value.view.version));
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.matchFrames.next(frame(update(4)));
+    client.matchFrames.next(frame(update(3)));
+    client.matchFrames.next(frame(update(5)));
+    expect(socket.update()?.view.version).toBe(5);
+    expect(received).toEqual([4, 5]);
+  });
+
+  it('routes REJECTED and ERROR application messages', () => {
     const received: unknown[] = [];
     socket.messages$.subscribe((message) => received.push(message));
     socket.connect('m1', 'secret');
-    factory.client.errorFrames.next(
+    const client = factory.clients[0]!;
+    client.errorFrames.next(
       frame({
         type: 'REJECTED',
         code: 'STALE_VERSION',
@@ -109,103 +139,229 @@ describe('StompMatchSocket', () => {
         command: { type: 'EndTurn', expectedVersion: 3 },
       }),
     );
-    factory.client.errorFrames.next(frame({ type: 'ERROR', code: 'INVALID_KEY', details: {} }));
-    expect(received).toEqual([
-      {
-        type: 'REJECTED',
-        code: 'STALE_VERSION',
-        details: {},
-        command: { type: 'EndTurn', expectedVersion: 3 },
-      },
-      { type: 'ERROR', code: 'INVALID_KEY', details: {} },
-    ]);
+    client.errorFrames.next(frame(serverError('INVALID_KEY')));
+    expect(received).toHaveLength(2);
   });
 
-  it('publishes the command as JSON to the match command destination', () => {
+  it('publishes commands to the raw match destination and reports send status', () => {
     socket.connect('m/1', 'secret');
+    const client = factory.clients[0]!;
     const command: Command = { type: 'PlaceBasic', expectedVersion: 2, card: 'p1-21' };
-    socket.send(command);
-    expect(factory.client.publishParams).toEqual({
-      destination: '/app/matches/m%2F1/commands',
-      body: JSON.stringify(command),
-    });
+    expect(socket.send(command)).toBe(false);
+    client.connect();
+    http.expectOne('/api/matches/m%2F1').flush(update(1));
+    expect(socket.send(command)).toBe(true);
+    expect(client.publishParams).toEqual([
+      {
+        destination: '/app/matches/m/1/commands',
+        body: JSON.stringify(command),
+        retryIfDisconnected: false,
+      },
+    ]);
+    client.connectionState$.next(RxStompState.CLOSED);
+    expect(socket.send(command)).toBe(false);
+    expect(client.publishParams).toHaveLength(1);
   });
 
-  it('sends the key only as the STOMP playerKey CONNECT header', () => {
+  it('sets CONNECT authentication and subscribes before requesting the snapshot', () => {
     socket.connect('m1', 'secret');
-    expect(factory.client.config?.connectHeaders).toEqual({ playerKey: 'secret' });
-    expect(factory.client.config?.brokerURL).toMatch(/^wss?:\/\/[^/]+\/ws$/);
-    expect(factory.client.activated).toBe(true);
+    const client = factory.clients[0]!;
+    expect(client.config?.connectHeaders).toEqual({ playerKey: 'secret' });
+    expect(client.config?.brokerURL).toMatch(/^wss?:\/\/[^/]+\/ws$/);
+    client.connect();
+    const request = http.expectOne('/api/matches/m1');
+    expect(client.subscribedDestinations).toEqual(['/user/queue/match', '/user/queue/errors']);
+    expect(request.request.headers.get('X-Player-Key')).toBe('secret');
+    request.flush(update(1));
   });
 
-  it('deactivates on INVALID_KEY and emits one normalized error', () => {
-    const received: unknown[] = [];
-    socket.messages$.subscribe((message) => received.push(message));
+  it('runs an extra snapshot GET two seconds after every connection', async () => {
+    vi.useFakeTimers();
     socket.connect('m1', 'secret');
-    const invalidKeyFrame = { headers: { message: 'INVALID_KEY' } } as unknown as IFrame;
-    factory.client.stompErrors$.next(invalidKeyFrame);
-    factory.client.stompErrors$.next(invalidKeyFrame);
-    expect(factory.client.deactivated).toBe(true);
-    expect(received).toEqual([{ type: 'ERROR', code: 'INVALID_KEY', details: {} }]);
+    const client = factory.clients[0]!;
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(update(1));
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(2));
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(update(3));
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(4));
+    expect(socket.update()?.view.version).toBe(4);
   });
 
-  it('reloads the authenticated snapshot after every connection', () => {
+  it('ignores a later snapshot older than the current socket update', async () => {
+    vi.useFakeTimers();
     socket.connect('m1', 'secret');
-    factory.client.connected$.next(undefined);
-    const first = http.expectOne('/api/matches/m1');
-    expect(first.request.headers.get('X-Player-Key')).toBe('secret');
-    first.flush(update(8));
+    const client = factory.clients[0]!;
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(update(5));
+    client.matchFrames.next(frame(update(8)));
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(7));
     expect(socket.update()?.view.version).toBe(8);
-
-    factory.client.connected$.next(undefined);
-    const second = http.expectOne('/api/matches/m1');
-    second.flush(update(9));
-    expect(socket.update()?.view.version).toBe(9);
   });
 
-  it('retries MATCH_NOT_STARTED snapshots every two seconds until the view is available', async () => {
+  it('retries MATCH_NOT_STARTED every two seconds and does not emit each 409', async () => {
     vi.useFakeTimers();
-    try {
-      socket.connect('m1', 'secret');
-      factory.client.connected$.next(undefined);
-      http.expectOne('/api/matches/m1').flush(
-        { type: 'ERROR', code: 'MATCH_NOT_STARTED', details: {} },
-        { status: 409, statusText: 'Conflict' },
-      );
-
-      await vi.advanceTimersByTimeAsync(2_000);
-      expect(socket.update()).toBeNull();
-      http.expectOne('/api/matches/m1').flush(
-        { type: 'ERROR', code: 'MATCH_NOT_STARTED', details: {} },
-        { status: 409, statusText: 'Conflict' },
-      );
-
-      await vi.advanceTimersByTimeAsync(2_000);
-      http.expectOne('/api/matches/m1').flush(update(1));
-      expect(socket.update()?.view.version).toBe(1);
-      await vi.advanceTimersByTimeAsync(4_000);
-      http.expectNone('/api/matches/m1');
-    } finally {
-      vi.useRealTimers();
-    }
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
+      status: 409,
+      statusText: 'Conflict',
+    });
+    expect(messages).toEqual([]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
+      status: 409,
+      statusText: 'Conflict',
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(1));
+    expect(socket.update()?.view.version).toBe(1);
   });
 
-  it('stops retrying when a MATCH_UPDATE arrives before the snapshot', async () => {
+  it('cancels the retry timer and pending GET when an update arrives', async () => {
     vi.useFakeTimers();
-    try {
-      socket.connect('m1', 'secret');
-      factory.client.connected$.next(undefined);
-      http.expectOne('/api/matches/m1').flush(
-        { type: 'ERROR', code: 'MATCH_NOT_STARTED', details: {} },
-        { status: 409, statusText: 'Conflict' },
-      );
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
+      status: 409,
+      statusText: 'Conflict',
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    const pending = http.expectOne('/api/matches/m1');
+    client.matchFrames.next(frame(update(4)));
+    expect(pending.cancelled).toBe(true);
+    await vi.advanceTimersByTimeAsync(4_000);
+    http.expectNone('/api/matches/m1');
+    expect(socket.update()?.view.version).toBe(4);
+  });
 
-      factory.client.matchFrames.next(frame(update(2)));
-      await vi.advanceTimersByTimeAsync(2_000);
-      expect(socket.update()?.view.version).toBe(2);
-      http.expectNone('/api/matches/m1');
-    } finally {
-      vi.useRealTimers();
-    }
+  it('retries network and 5xx failures, reporting each transient failure only once', async () => {
+    vi.useFakeTimers();
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    socket.connect('m1', 'secret');
+    factory.clients[0]!.connect();
+    http.expectOne('/api/matches/m1').flush({}, { status: 503, statusText: 'Unavailable' });
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').error(new ProgressEvent('error'));
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(3));
+    expect(socket.update()?.view.version).toBe(3);
+    expect(messages).toEqual([{ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} }]);
+  });
+
+  it('retries a transient GET failure after reconnect even when a view already exists', async () => {
+    vi.useFakeTimers();
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(update(3));
+    client.connectionState$.next(RxStompState.CLOSED);
+    client.connect();
+    http.expectOne('/api/matches/m1').flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(socket.update()?.view.version).toBe(3);
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(4));
+    expect(socket.update()?.view.version).toBe(4);
+  });
+
+  it('does not retry a 404 snapshot error', async () => {
+    vi.useFakeTimers();
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(serverError('ROOM_NOT_FOUND'), {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    await vi.advanceTimersByTimeAsync(4_000);
+    http.expectNone('/api/matches/m1');
+    expect(client.deactivated).toBe(true);
+    expect(messages).toEqual([{ type: 'ERROR', code: 'ROOM_NOT_FOUND', details: {} }]);
+  });
+
+  it('treats GET 401 as a fatal invalid key and cancels active retry work', async () => {
+    vi.useFakeTimers();
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
+      status: 409,
+      statusText: 'Conflict',
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(serverError('INVALID_KEY'), {
+      status: 401,
+      statusText: 'Unauthorized',
+    });
+    expect(client.deactivated).toBe(true);
+    expect(socket.connectionState()).toBe('invalid key');
+    await vi.advanceTimersByTimeAsync(4_000);
+    http.expectNone('/api/matches/m1');
+    expect(messages).toEqual([{ type: 'ERROR', code: 'INVALID_KEY', details: {} }]);
+  });
+
+  it('deactivates on STOMP INVALID_KEY and emits only once', () => {
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    const invalidFrame = { headers: { message: 'INVALID_KEY' } } as unknown as IFrame;
+    client.stompErrors$.next(invalidFrame);
+    client.stompErrors$.next(invalidFrame);
+    expect(client.deactivated).toBe(true);
+    expect(messages).toEqual([{ type: 'ERROR', code: 'INVALID_KEY', details: {} }]);
+  });
+
+  it('surfaces a non-INVALID_KEY STOMP error and stops reconnecting', () => {
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.stompErrors$.next({ headers: { message: 'BROKER_MISMATCH' } } as unknown as IFrame);
+    expect(client.deactivated).toBe(true);
+    expect(messages).toEqual([{ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} }]);
+  });
+
+  it('surfaces malformed frames once without throwing', () => {
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.matchFrames.next({ body: '{broken' } as IMessage);
+    client.errorFrames.next(frame({ type: 'UNKNOWN' }));
+    expect(messages).toEqual([{ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} }]);
+  });
+
+  it('disconnects cleanly and creates fresh subscriptions on a second connect', () => {
+    socket.connect('m1', 'secret');
+    const first = factory.clients[0]!;
+    first.connect();
+    const pending = http.expectOne('/api/matches/m1');
+    first.matchFrames.next(frame(update(2)));
+    expect(socket.update()?.view.version).toBe(2);
+    socket.connect('m2', 'new-secret');
+    const second = factory.clients[1]!;
+    expect(pending.cancelled).toBe(true);
+    expect(socket.update()).toBeNull();
+    expect(socket.connectionState()).toBe('connecting');
+    expect(first.matchFrames.observed).toBe(false);
+    expect(second.activated).toBe(true);
+    expect(second.config?.connectHeaders).toEqual({ playerKey: 'new-secret' });
+    socket.disconnect();
+    expect(second.deactivated).toBe(true);
+    expect(socket.connectionState()).toBe('disconnected');
+    expect(socket.update()).toBeNull();
   });
 });

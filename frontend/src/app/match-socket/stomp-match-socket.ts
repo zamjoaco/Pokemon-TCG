@@ -1,18 +1,33 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, Signal, inject, signal } from '@angular/core';
-import { IFrame, IMessage, IPublishParams, RxStomp, RxStompConfig } from '@stomp/rx-stomp';
-import { interval, Observable, Subject, Subscription } from 'rxjs';
-import { Command, ErrorMessage, MatchSocketMessage, MatchUpdate } from './match.models';
-import { MatchSocket } from './match-socket';
+import {
+  IFrame,
+  IMessage,
+  IRxStompPublishParams,
+  RxStomp,
+  RxStompConfig,
+  RxStompState,
+} from '@stomp/rx-stomp';
+import { Observable, Subject, Subscription, timer } from 'rxjs';
+import { RoomApi } from '../rooms/room-api';
+import { parseServerError, RoomError, RoomErrorCode } from '../rooms/room.models';
+import {
+  Command,
+  MatchSocketMessage,
+  MatchUpdate,
+  RejectedCode,
+  RejectedMessage,
+} from './match.models';
+import { MatchSocket, MatchConnectionState } from './match-socket';
 
 export interface StompClient {
   readonly connected$: Observable<unknown>;
+  readonly connectionState$: Observable<RxStompState>;
   readonly stompErrors$: Observable<IFrame>;
   configure(config: RxStompConfig): void;
   activate(): void;
   deactivate(): Promise<void>;
   watch(destination: string): Observable<IMessage>;
-  publish(params: IPublishParams): void | Promise<unknown>;
+  publish(params: IRxStompPublishParams): void;
 }
 
 export abstract class MatchStompClientFactory {
@@ -29,30 +44,58 @@ export class RxMatchStompClientFactory extends MatchStompClientFactory {
 const HEARTBEAT_MS = 10_000;
 const RECONNECT_DELAY_MS = 5_000;
 const SNAPSHOT_RETRY_MS = 2_000;
+const REJECTED_CODES: readonly RejectedCode[] = [
+  'NOT_YOUR_TURN',
+  'WRONG_PHASE',
+  'CHOICE_PENDING',
+  'NOT_YOUR_CHOICE',
+  'INVALID_SELECTION',
+  'GAME_FINISHED',
+  'STALE_VERSION',
+  'OPENING_ALREADY_CHOSEN',
+  'CARD_NOT_IN_HAND',
+  'NOT_A_BASIC',
+  'NOT_AN_ENERGY',
+  'INVALID_TARGET',
+  'ENERGY_ALREADY_ATTACHED',
+  'BENCH_FULL',
+  'ATTACK_ON_FIRST_TURN',
+  'UNKNOWN_ATTACK',
+  'INSUFFICIENT_ENERGY',
+];
 
 @Injectable()
 export class StompMatchSocket extends MatchSocket {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(RoomApi);
   private readonly factory = inject(MatchStompClientFactory);
   private readonly currentUpdate = signal<MatchUpdate | null>(null);
+  private readonly connection = signal<MatchConnectionState>('disconnected');
   private readonly messageSubject = new Subject<MatchSocketMessage>();
+  private readonly updateSubject = new Subject<MatchUpdate>();
   private subscriptions = new Subscription();
-  private snapshotRetry: Subscription | null = null;
+  private snapshotTimer: Subscription | null = null;
+  private followupPending = false;
   private snapshotRequest: Subscription | null = null;
   private client: StompClient | null = null;
   private activeMatchId: string | null = null;
   private activeKey: string | null = null;
-  private invalidKeyReported = false;
+  private fatalErrorReported = false;
+  private transientErrorReported = false;
+  private malformedFrameReported = false;
 
   override readonly update: Signal<MatchUpdate | null> = this.currentUpdate.asReadonly();
+  override readonly connectionState: Signal<MatchConnectionState> = this.connection.asReadonly();
   override readonly messages$: Observable<MatchSocketMessage> = this.messageSubject.asObservable();
+  override readonly updates$: Observable<MatchUpdate> = this.updateSubject.asObservable();
 
   override connect(matchId: string, key: string): void {
     this.disconnect();
     this.activeMatchId = matchId;
     this.activeKey = key;
-    this.invalidKeyReported = false;
-    this.currentUpdate.set(null);
+    this.fatalErrorReported = false;
+    this.transientErrorReported = false;
+    this.malformedFrameReported = false;
+    this.connection.set('connecting');
 
     const client = this.factory.create();
     this.client = client;
@@ -70,119 +113,243 @@ export class StompMatchSocket extends MatchSocket {
     this.subscriptions.add(
       client.watch('/user/queue/errors').subscribe((frame) => this.receiveMessage(frame)),
     );
-    this.subscriptions.add(
-      client.connected$.subscribe(() => this.loadSnapshot()),
-    );
-    this.subscriptions.add(
-      client.stompErrors$.subscribe((frame) => this.receiveStompError(frame)),
-    );
+    this.subscriptions.add(client.connectionState$.subscribe((state) => this.setConnectionState(state)));
+    this.subscriptions.add(client.connected$.subscribe(() => this.onConnected()));
+    this.subscriptions.add(client.stompErrors$.subscribe((frame) => this.receiveStompError(frame)));
     client.activate();
   }
 
-  override send(command: Command): void {
-    if (!this.client || !this.activeMatchId) return;
-    void this.client.publish({
-      destination: `/app/matches/${encodeURIComponent(this.activeMatchId)}/commands`,
-      body: JSON.stringify(command),
-    });
+  override send(command: Command): boolean {
+    if (!this.client || !this.activeMatchId || this.connection() !== 'connected') return false;
+    try {
+      this.client.publish({
+        destination: `/app/matches/${this.activeMatchId}/commands`,
+        body: JSON.stringify(command),
+        retryIfDisconnected: false,
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   override disconnect(): void {
-    this.stopSnapshotRetries();
+    this.stopSnapshotWork();
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
-    this.client?.deactivate();
+    const client = this.client;
     this.client = null;
     this.activeMatchId = null;
     this.activeKey = null;
+    this.currentUpdate.set(null);
+    this.connection.set('disconnected');
+    if (client) void client.deactivate();
   }
 
-  private loadSnapshot(): void {
-    this.stopSnapshotRetries();
+  private onConnected(): void {
+    this.connection.set('connected');
+    this.stopSnapshotWork();
+    this.followupPending = true;
+    this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
     this.fetchSnapshot();
   }
 
   private fetchSnapshot(): void {
     const matchId = this.activeMatchId;
     const key = this.activeKey;
-    if (!matchId || !key || this.snapshotRequest) return;
-    this.snapshotRequest = this.http
-      .get<MatchUpdate>(`/api/matches/${encodeURIComponent(matchId)}`, {
-        headers: new HttpHeaders({ 'X-Player-Key': key }),
-      })
-      .subscribe({
-        next: (update) => {
-          this.snapshotRequest = null;
-          this.acceptUpdate(update);
-        },
-        error: (error: unknown) => {
-          this.snapshotRequest = null;
-          const body = this.errorBody(error);
-          if (body?.code === 'MATCH_NOT_STARTED') {
-            if (!this.currentUpdate() && !this.snapshotRetry) {
-              this.snapshotRetry = interval(SNAPSHOT_RETRY_MS).subscribe(() => this.fetchSnapshot());
-            }
-          } else if (body) {
-            this.messageSubject.next(body);
-          }
-        },
-      });
+    if (!matchId || !key || this.snapshotRequest || this.fatalErrorReported) return;
+    this.snapshotRequest = this.api.matchSnapshot(matchId, key).subscribe({
+      next: (update) => {
+        this.snapshotRequest = null;
+        if (!this.followupPending) this.cancelSnapshotTimer();
+        if (this.isMatchUpdate(update)) this.acceptUpdate(update);
+        else this.reportFatal('MALFORMED_MESSAGE', {});
+      },
+      error: (error: unknown) => {
+        this.snapshotRequest = null;
+        this.handleSnapshotError(error);
+      },
+    });
     this.subscriptions.add(this.snapshotRequest);
   }
 
-  private receiveUpdate(frame: IMessage): void {
-    try {
-      this.acceptUpdate(JSON.parse(frame.body) as MatchUpdate);
-    } catch {
-      // Ignore malformed frames; only contract messages enter the public streams.
+  private handleSnapshotError(error: unknown): void {
+    if (!(error instanceof RoomError)) {
+      this.reportTransientError();
+      this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
+      return;
     }
+    if (error.failure === 'INVALID_KEY' || error.status === 401) {
+      this.reportFatal('INVALID_KEY', error.serverError?.details ?? {}, true);
+      return;
+    }
+    if (error.failure === 'MATCH_NOT_STARTED') {
+      if (!this.currentUpdate()) this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
+      return;
+    }
+    if (error.failure === 'NETWORK' || error.status >= 500) {
+      this.reportTransientError();
+      this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
+      return;
+    }
+    const code: RoomErrorCode = error.failure === 'ROOM_NOT_FOUND' ? 'ROOM_NOT_FOUND' : 'MALFORMED_MESSAGE';
+    this.reportFatal(code, error.serverError?.details ?? {});
+  }
+
+  private scheduleSnapshot(delay: number): void {
+    if (this.snapshotTimer || this.fatalErrorReported) return;
+    this.snapshotTimer = timer(delay).subscribe(() => {
+      this.snapshotTimer = null;
+      if (this.snapshotRequest) {
+        this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
+        return;
+      }
+      this.followupPending = false;
+      this.fetchSnapshot();
+    });
+  }
+
+  private cancelSnapshotTimer(): void {
+    this.snapshotTimer?.unsubscribe();
+    this.snapshotTimer = null;
+  }
+
+  private receiveUpdate(frame: IMessage): void {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(frame.body);
+    } catch {
+      this.reportMalformedFrame();
+      return;
+    }
+    if (!this.isMatchUpdate(parsed)) {
+      this.reportMalformedFrame();
+      return;
+    }
+    this.acceptUpdate(parsed);
   }
 
   private receiveMessage(frame: IMessage): void {
+    let parsed: unknown;
     try {
-      const message = JSON.parse(frame.body) as MatchSocketMessage;
-      if (message.type === 'REJECTED' || message.type === 'ERROR') {
-        this.messageSubject.next(message);
-      }
+      parsed = JSON.parse(frame.body);
     } catch {
-      // Ignore malformed frames; only contract messages enter the public streams.
+      this.reportMalformedFrame();
+      return;
     }
+    if (typeof parsed !== 'object' || parsed === null || !('type' in parsed)) {
+      this.reportMalformedFrame();
+      return;
+    }
+    if (parsed.type === 'ERROR') {
+      const serverError = parseServerError(parsed);
+      if (!serverError) {
+        this.reportMalformedFrame();
+      } else if (serverError.code === 'INVALID_KEY') {
+        this.reportFatal(serverError.code, serverError.details ?? {}, true);
+      } else {
+        this.messageSubject.next(serverError);
+      }
+      return;
+    }
+    if (this.isRejectedMessage(parsed)) this.messageSubject.next(parsed);
+    else this.reportMalformedFrame();
   }
 
   private receiveStompError(frame: IFrame): void {
-    if (frame.headers['message'] !== 'INVALID_KEY' || this.invalidKeyReported) return;
-    this.invalidKeyReported = true;
-    void this.client?.deactivate();
-    this.messageSubject.next({ type: 'ERROR', code: 'INVALID_KEY', details: {} });
+    const message = frame.headers['message'];
+    const code: RoomErrorCode = message === 'INVALID_KEY' ? 'INVALID_KEY' : 'MALFORMED_MESSAGE';
+    this.reportFatal(code, {}, code === 'INVALID_KEY');
+  }
+
+  private reportFatal(code: RoomErrorCode, details: Record<string, unknown>, invalidKey = false): void {
+    if (this.fatalErrorReported) return;
+    this.fatalErrorReported = true;
+    this.stopSnapshotWork();
+    this.connection.set(invalidKey ? 'invalid key' : 'disconnected');
+    const client = this.client;
+    if (client) void client.deactivate();
+    this.messageSubject.next({ type: 'ERROR', code, details });
+  }
+
+  private reportTransientError(): void {
+    if (this.transientErrorReported) return;
+    this.transientErrorReported = true;
+    this.messageSubject.next({ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} });
+  }
+
+  private reportMalformedFrame(): void {
+    if (this.malformedFrameReported) return;
+    this.malformedFrameReported = true;
+    this.messageSubject.next({ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} });
   }
 
   private acceptUpdate(update: MatchUpdate): void {
     const currentVersion = this.currentUpdate()?.view.version ?? -1;
-    if (update.type === 'MATCH_UPDATE' && update.view.version > currentVersion) {
-      this.currentUpdate.set(update);
-      this.stopSnapshotRetries();
-    }
-  }
-
-  private stopSnapshotRetries(): void {
-    this.snapshotRetry?.unsubscribe();
-    this.snapshotRetry = null;
+    if (update.view.version <= currentVersion) return;
+    this.currentUpdate.set(update);
+    this.updateSubject.next(update);
+    if (!this.followupPending) this.cancelSnapshotTimer();
     this.snapshotRequest?.unsubscribe();
     this.snapshotRequest = null;
   }
 
-  private errorBody(error: unknown): ErrorMessage | null {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'error' in error &&
-      typeof error.error === 'object' &&
-      error.error !== null &&
-      'type' in error.error &&
-      error.error.type === 'ERROR'
-    ) {
-      return error.error as ErrorMessage;
+  private isMatchUpdate(value: unknown): value is MatchUpdate {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      'type' in value &&
+      value.type === 'MATCH_UPDATE' &&
+      'view' in value &&
+      typeof value.view === 'object' &&
+      value.view !== null &&
+      'version' in value.view &&
+      typeof value.view.version === 'number' &&
+      'actions' in value &&
+      Array.isArray(value.actions) &&
+      'events' in value &&
+      Array.isArray(value.events)
+    );
+  }
+
+  private isRejectedMessage(value: unknown): value is RejectedMessage {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      'type' in value &&
+      value.type === 'REJECTED' &&
+      'command' in value &&
+      typeof value.command === 'object' &&
+      value.command !== null &&
+      'type' in value.command &&
+      typeof value.command.type === 'string' &&
+      'code' in value &&
+      typeof value.code === 'string' &&
+      REJECTED_CODES.includes(value.code as RejectedCode) &&
+      'details' in value
+    );
+  }
+
+  private setConnectionState(state: RxStompState): void {
+    if (this.fatalErrorReported) return;
+    switch (state) {
+      case RxStompState.CONNECTING:
+        this.connection.set('connecting');
+        break;
+      case RxStompState.OPEN:
+        this.connection.set('connected');
+        break;
+      case RxStompState.CLOSED:
+      case RxStompState.CLOSING:
+        this.connection.set('disconnected');
+        break;
     }
-    return null;
+  }
+
+  private stopSnapshotWork(): void {
+    this.cancelSnapshotTimer();
+    this.followupPending = false;
+    this.snapshotRequest?.unsubscribe();
+    this.snapshotRequest = null;
   }
 }

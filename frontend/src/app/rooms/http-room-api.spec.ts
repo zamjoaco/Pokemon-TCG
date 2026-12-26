@@ -46,6 +46,34 @@ describe('HttpRoomApi', () => {
       .flush({ type: 'ERROR', code: 'MATCH_NOT_STARTED' }, { status: 409, statusText: 'Conflict' });
     expect(await result).toBe('WAITING');
   });
+  it('loads a match snapshot with the player key header', async () => {
+    const result = firstValueFrom(api.matchSnapshot('m1', 'secret'));
+    const req = http.expectOne('/api/matches/m1');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('X-Player-Key')).toBe('secret');
+    const snapshot = {
+      type: 'MATCH_UPDATE',
+      view: { version: 3 },
+      actions: [],
+      events: [],
+    };
+    req.flush(snapshot);
+    expect(await result).toEqual(snapshot);
+  });
+  it('preserves a validated server error on match snapshot failure', async () => {
+    const result = firstValueFrom(api.matchSnapshot('m1', 'secret'));
+    http
+      .expectOne('/api/matches/m1')
+      .flush({ type: 'ERROR', code: 'INVALID_KEY', details: { reason: 'expired' } }, {
+        status: 401,
+        statusText: 'Unauthorized',
+      });
+    await expect(result).rejects.toMatchObject({
+      failure: 'INVALID_KEY',
+      status: 401,
+      serverError: { type: 'ERROR', code: 'INVALID_KEY', details: { reason: 'expired' } },
+    });
+  });
   it.each([
     ['INVALID_KEY', 401],
     ['ROOM_NOT_FOUND', 404],

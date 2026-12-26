@@ -1,4 +1,5 @@
 /** Message shapes from docs/match-contract.md, sections 3–7. */
+import type { RoomErrorCode, ServerError } from '../rooms/room.models';
 
 export interface CardRef {
   instanceId: string;
@@ -6,7 +7,7 @@ export interface CardRef {
 }
 
 export interface Conditions {
-  rotation: string;
+  rotation: 'NONE' | 'ASLEEP' | 'CONFUSED' | 'PARALYZED';
   paralyzedOnTurn: number | null;
   burned: boolean;
   poisoned: boolean;
@@ -46,7 +47,7 @@ export interface OpponentPlayerView {
 export interface TurnView {
   number: number;
   current: string;
-  phase: 'MAIN';
+  phase: 'DRAW' | 'MAIN' | 'ATTACK' | 'BETWEEN_TURNS';
   flags: {
     energyAttached: boolean;
     supporterPlayed: boolean;
@@ -95,7 +96,7 @@ export type Command =
 
 export interface ActionOption {
   command: Command;
-  blockedBy: string | null;
+  blockedBy: RejectedCode | null;
   details: Record<string, unknown>;
 }
 
@@ -141,17 +142,8 @@ export interface RejectedMessage {
   command: Command;
 }
 
-export type ErrorCode =
-  | 'ROOM_NOT_FOUND'
-  | 'ROOM_FULL'
-  | 'INVALID_KEY'
-  | 'MATCH_NOT_STARTED'
-  | 'MALFORMED_MESSAGE';
+export type ErrorCode = RoomErrorCode;
 
-export interface ErrorMessage {
-  type: 'ERROR';
-  code: ErrorCode;
-  details: Record<string, unknown> | null;
-}
+export type ErrorMessage = ServerError;
 
 export type MatchSocketMessage = RejectedMessage | ErrorMessage;
