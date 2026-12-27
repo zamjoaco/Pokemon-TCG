@@ -128,7 +128,7 @@ Lo implementa HU-07-03a. Sin autenticación de usuarios: solo la clave.
 | Recibir la vista | `/user/queue/match` (`MATCH_UPDATE`) |
 | Recibir rechazos | `/user/queue/errors` (`REJECTED` y `ERROR`) |
 
-El servidor deriva el jugador de la clave y **rechaza suscripciones fuera de `/user/queue/**`**. Así cada jugador solo recibe lo suyo.
+El servidor deriva el jugador de la clave y **solo acepta suscripciones a `/user/queue/match` y `/user/queue/errors`, comparadas exactas**. Cualquier otro destino, también un patrón o una ruta más larga, se rechaza con `ERROR` y cierra la conexión: el broker interpreta los destinos de suscripción como patrones, así que un prefijo permitiría leer las colas de otras sesiones. Así cada jugador solo recibe lo suyo.
 
 Si un jugador abre la partida en dos pestañas con la misma clave, las dos reciben los `MATCH_UPDATE`; los `REJECTED` y `ERROR` de un comando le llegan solo a la conexión que lo mandó.
 
