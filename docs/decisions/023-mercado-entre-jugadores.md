@@ -74,3 +74,4 @@ Los números (comisión, incrementos, duraciones, límites) son valores iniciale
 - Si el vendedor puede responder con otra contraoferta, o solo aceptar y rechazar.
 - Si hay precios mínimos o máximos por rareza, contra el traspaso de monedas entre cuentas.
 - Qué avisos llegan fuera de la pantalla del mercado (oferta recibida, puja superada, subasta ganada).
+- Qué copia sale al publicar si el nivel es de cada copia (ADR-016, en revisión en la PR #120) y qué pasa con su fila de `card_finishes`. Opciones: el vendedor elige la copia, solo se publican copias sin nivel o la fila se borra. En ese caso, `decks` necesita saber qué copia se publicó, no solo cuántas quedan, porque cada mazo registra las copias con nivel que usa.
