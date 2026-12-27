@@ -254,7 +254,42 @@ describe('StompMatchSocket', () => {
     await vi.advanceTimersByTimeAsync(2_000);
     http.expectOne('/api/matches/m1').flush(update(3));
     expect(socket.update()?.view.version).toBe(3);
-    expect(messages).toEqual([{ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} }]);
+    expect(messages).toEqual([{ type: 'ERROR', code: 'CONNECTION_LOST', details: {} }]);
+  });
+
+  it.each([408, 429])('retries snapshot HTTP %s responses', async (status) => {
+    vi.useFakeTimers();
+    socket.connect('m1', 'secret');
+    factory.clients[0]!.connect();
+    http.expectOne('/api/matches/m1').flush({}, { status, statusText: 'Transient' });
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(1));
+    expect(socket.update()?.view.version).toBe(1);
+  });
+
+  it('retries a timed out snapshot request', async () => {
+    vi.useFakeTimers();
+    socket.connect('m1', 'secret');
+    factory.clients[0]!.connect();
+    const first = http.expectOne('/api/matches/m1');
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(first.cancelled).toBe(true);
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(update(1));
+    expect(socket.update()?.view.version).toBe(1);
+  });
+
+  it('delivers same-version pushed events after a snapshot has updated the view', () => {
+    const received: MatchUpdate[] = [];
+    socket.updates$.subscribe((value) => received.push(value));
+    socket.connect('m1', 'secret');
+    factory.clients[0]!.connect();
+    http.expectOne('/api/matches/m1').flush(update(7));
+    const pushed = { ...update(7), events: [{ seq: 1, turn: 1, actor: 'p1', type: 'TURN_STARTED', visibility: 'PUBLIC' as const, payload: {} }] };
+    factory.clients[0]!.matchFrames.next(frame(pushed));
+    factory.clients[0]!.matchFrames.next(frame(pushed));
+    expect(socket.update()?.view.version).toBe(7);
+    expect(received).toEqual([pushed]);
   });
 
   it('retries a transient GET failure after reconnect even when a view already exists', async () => {
@@ -324,14 +359,16 @@ describe('StompMatchSocket', () => {
     expect(messages).toEqual([{ type: 'ERROR', code: 'INVALID_KEY', details: {} }]);
   });
 
-  it('surfaces a non-INVALID_KEY STOMP error and stops reconnecting', () => {
+  it('reports a non-INVALID_KEY STOMP error and allows reconnecting', () => {
     const messages: unknown[] = [];
     socket.messages$.subscribe((message) => messages.push(message));
     socket.connect('m1', 'secret');
     const client = factory.clients[0]!;
     client.stompErrors$.next({ headers: { message: 'BROKER_MISMATCH' } } as unknown as IFrame);
-    expect(client.deactivated).toBe(true);
-    expect(messages).toEqual([{ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} }]);
+    expect(client.deactivated).toBe(false);
+    expect(client.config?.reconnectDelay).toBeGreaterThan(0);
+    client.stompErrors$.next({ headers: { message: 'Session closed.' } } as unknown as IFrame);
+    expect(messages).toEqual([{ type: 'ERROR', code: 'CONNECTION_LOST', details: {} }]);
   });
 
   it('surfaces malformed frames once without throwing', () => {

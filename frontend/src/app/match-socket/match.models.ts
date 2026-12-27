@@ -80,9 +80,14 @@ export interface PlayerView {
   own: OwnPlayerView;
   opponent: OpponentPlayerView;
   turn: TurnView | null;
-  stadium: CardRef | null;
+  stadium: StadiumInPlay | null;
   choice: ChoiceView | null;
   result: MatchResult | null;
+}
+
+export interface StadiumInPlay {
+  card: CardRef;
+  owner: string;
 }
 
 export type Command =
@@ -146,4 +151,11 @@ export type ErrorCode = RoomErrorCode;
 
 export type ErrorMessage = ServerError;
 
-export type MatchSocketMessage = RejectedMessage | ErrorMessage;
+/** Client-side transport errors; these codes are not part of the server contract. */
+export interface ClientErrorMessage {
+  type: 'ERROR';
+  code: 'CONNECTION_LOST';
+  details: Record<string, unknown>;
+}
+
+export type MatchSocketMessage = RejectedMessage | ErrorMessage | ClientErrorMessage;

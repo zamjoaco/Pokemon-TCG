@@ -7,7 +7,7 @@ import {
   RxStompConfig,
   RxStompState,
 } from '@stomp/rx-stomp';
-import { Observable, Subject, Subscription, timer } from 'rxjs';
+import { Observable, Subject, Subscription, timeout, timer } from 'rxjs';
 import { RoomApi } from '../rooms/room-api';
 import { parseServerError, RoomError, RoomErrorCode } from '../rooms/room.models';
 import {
@@ -44,6 +44,7 @@ export class RxMatchStompClientFactory extends MatchStompClientFactory {
 const HEARTBEAT_MS = 10_000;
 const RECONNECT_DELAY_MS = 5_000;
 const SNAPSHOT_RETRY_MS = 2_000;
+const SNAPSHOT_TIMEOUT_MS = 5_000;
 const REJECTED_CODES: readonly RejectedCode[] = [
   'NOT_YOUR_TURN',
   'WRONG_PHASE',
@@ -82,6 +83,7 @@ export class StompMatchSocket extends MatchSocket {
   private fatalErrorReported = false;
   private transientErrorReported = false;
   private malformedFrameReported = false;
+  private lastEventVersion = -1;
 
   override readonly update: Signal<MatchUpdate | null> = this.currentUpdate.asReadonly();
   override readonly connectionState: Signal<MatchConnectionState> = this.connection.asReadonly();
@@ -95,6 +97,7 @@ export class StompMatchSocket extends MatchSocket {
     this.fatalErrorReported = false;
     this.transientErrorReported = false;
     this.malformedFrameReported = false;
+    this.lastEventVersion = -1;
     this.connection.set('connecting');
 
     const client = this.factory.create();
@@ -158,11 +161,12 @@ export class StompMatchSocket extends MatchSocket {
     const matchId = this.activeMatchId;
     const key = this.activeKey;
     if (!matchId || !key || this.snapshotRequest || this.fatalErrorReported) return;
-    this.snapshotRequest = this.api.matchSnapshot(matchId, key).subscribe({
+    this.snapshotRequest = this.api.matchSnapshot(matchId, key).pipe(timeout(SNAPSHOT_TIMEOUT_MS)).subscribe({
       next: (update) => {
         this.snapshotRequest = null;
+        this.transientErrorReported = false;
         if (!this.followupPending) this.cancelSnapshotTimer();
-        if (this.isMatchUpdate(update)) this.acceptUpdate(update);
+        if (this.isMatchUpdate(update)) this.acceptUpdate(update, false);
         else this.reportFatal('MALFORMED_MESSAGE', {});
       },
       error: (error: unknown) => {
@@ -187,7 +191,7 @@ export class StompMatchSocket extends MatchSocket {
       if (!this.currentUpdate()) this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
       return;
     }
-    if (error.failure === 'NETWORK' || error.status >= 500) {
+    if (error.failure === 'NETWORK' || error.status >= 500 || error.status === 408 || error.status === 429) {
       this.reportTransientError();
       this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
       return;
@@ -226,7 +230,7 @@ export class StompMatchSocket extends MatchSocket {
       this.reportMalformedFrame();
       return;
     }
-    this.acceptUpdate(parsed);
+    this.acceptUpdate(parsed, true);
   }
 
   private receiveMessage(frame: IMessage): void {
@@ -258,8 +262,11 @@ export class StompMatchSocket extends MatchSocket {
 
   private receiveStompError(frame: IFrame): void {
     const message = frame.headers['message'];
-    const code: RoomErrorCode = message === 'INVALID_KEY' ? 'INVALID_KEY' : 'MALFORMED_MESSAGE';
-    this.reportFatal(code, {}, code === 'INVALID_KEY');
+    if (message === 'INVALID_KEY') {
+      this.reportFatal('INVALID_KEY', {}, true);
+      return;
+    }
+    this.reportTransientError();
   }
 
   private reportFatal(code: RoomErrorCode, details: Record<string, unknown>, invalidKey = false): void {
@@ -275,7 +282,7 @@ export class StompMatchSocket extends MatchSocket {
   private reportTransientError(): void {
     if (this.transientErrorReported) return;
     this.transientErrorReported = true;
-    this.messageSubject.next({ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} });
+    this.messageSubject.next({ type: 'ERROR', code: 'CONNECTION_LOST', details: {} });
   }
 
   private reportMalformedFrame(): void {
@@ -284,11 +291,15 @@ export class StompMatchSocket extends MatchSocket {
     this.messageSubject.next({ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} });
   }
 
-  private acceptUpdate(update: MatchUpdate): void {
+  private acceptUpdate(update: MatchUpdate, deliverEvents: boolean): void {
     const currentVersion = this.currentUpdate()?.view.version ?? -1;
+    if (update.view.version > currentVersion) this.currentUpdate.set(update);
+    // Snapshots refresh the view but do not consume event delivery; a same-version push may still carry events.
+    if (deliverEvents && update.view.version > this.lastEventVersion) {
+      this.lastEventVersion = update.view.version;
+      this.updateSubject.next(update);
+    }
     if (update.view.version <= currentVersion) return;
-    this.currentUpdate.set(update);
-    this.updateSubject.next(update);
     if (!this.followupPending) this.cancelSnapshotTimer();
     this.snapshotRequest?.unsubscribe();
     this.snapshotRequest = null;
