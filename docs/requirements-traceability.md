@@ -105,7 +105,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | EX-10 | 3D con Three.js (cartas, apertura de sobres, avatar) | frontend | Pendiente |
 | EX-11 | Despliegue público y versionado de releases | infra | Pendiente |
 | EX-12 | Expansiones adicionales y Megaevolución | catalog, engine | Pendiente |
-| EX-13 | Acabados de carta por fusión de repetidas, 5 niveles, y descarte de sobrantes ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)) | store, frontend | Pendiente |
+| EX-13 | Acabados de carta por fusión de repetidas, 5 niveles, y descarte de sobrantes ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)) | store, decks, game, frontend | Pendiente |
 | EX-14 | Partidas contra bots en tres niveles (fácil, medio, difícil) | game, engine | Pendiente |
 | EX-15 | Amigos: lista con estado (en línea, en partida, desconectado) y chat privado | users, frontend | Pendiente |
 | EX-16 | Modo rendimiento: opción en Ajustes que quita todas las animaciones | frontend | Pendiente |

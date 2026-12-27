@@ -81,7 +81,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 ## EP-08 Tablero y UI (v0.4)
 - TT-08-01 · Rediseño visual y sistema de diseño (el anterior fue rechazado) · 8 · Must
 - HU-08-01 · Lobby: crear y unirse a partidas · 5 · Must
-- HU-08-02 · Tablero por zonas con datos en vivo (HP, daño, energías, condiciones, Premios); la parte HU-08-02a incluye `GET /api/cards?ids=` y `/api/cards/{id}/image` · 13 · Must
+- HU-08-02 · Tablero por zonas con datos en vivo (HP, daño, energías, condiciones, Premios); la parte HU-08-02a incluye `GET /api/cards?ids=` y `/api/cards/{id}/image`, y deja lugar para el marco de las EX (ADR-016) · 13 · Must
 - HU-08-03 · Drag & drop de cartas con selección de objetivo · 13 · Must
 - HU-08-04 · Panel de acciones con motivos de bloqueo · 5 · Must
 - HU-08-05 · Log de acciones y notificaciones · 5 · Must
@@ -122,7 +122,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 ## EP-13 3D, avatar y extras (v1.x)
 A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
 
-- HU-13-01 · Llevar al componente de carta el diseño elegido de los 5 niveles de acabado ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
+- HU-13-01 · Llevar al componente de carta el diseño elegido de los 5 niveles de acabado, comprobando que el marco de las EX no tape las etiquetas, los HP ni la Herramienta ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
 
 **EX-14 — Partidas contra bots** · a estimar · Could
 - Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.

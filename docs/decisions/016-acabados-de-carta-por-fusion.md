@@ -16,14 +16,15 @@ Cada copia de una carta **de Pokémon** de la colección puede subir por **cinco
 
 ### Reglas
 - El acabado es **solo cosmético**: no cambia HP, daño, reglas ni emparejamiento. El `engine` no lo conoce.
-- Solo se gastan copias por encima de la **cuarta** de esa carta. Fusionar nunca deja al jugador con menos de 4. Con exactamente 4 copias no se puede fusionar: hace falta al menos una sobrante. Así, un mazo guardado nunca pierde cartas por una fusión.
+- Solo se gastan copias por encima de la **cuarta** de esa carta. Fusionar nunca deja al jugador con menos de 4. Con exactamente 4 copias no se puede fusionar: hace falta al menos una sobrante.
+- **Nunca se gasta ni se descarta una copia que use un mazo guardado.** Las copias que se consumen salen solo de las que no usa ningún mazo. Si no alcanzan, la fusión o el descarte se rechaza y la interfaz dice qué mazo las usa. Así, un mazo guardado nunca queda incompleto por una fusión o un descarte.
 - **El nivel es de cada copia.** Al fusionar, el jugador elige cuál de las 4 copias que conserva sube de nivel; las otras no cambian. Puede tener, por ejemplo, un Pikachu Oro y tres originales. Para subir las 4 hay que fusionar para cada una.
 - **Cada nivel desbloqueado es un ítem distinto en la colección.** Las copias de una carta se agrupan por el nivel que desbloquearon, no por el que muestran, así que una copia mejorada nunca cae entre las sobrantes. Las que no tienen nivel, sobrantes incluidas, forman el ítem de la versión normal. Si las 4 copias tienen niveles diferentes, la carta ocupa hasta 5 ítems: uno por cada copia y otro con las sobrantes.
-- Al armar el mazo se elige de qué ítem sale cada copia. El límite de 4 con el mismo nombre se cuenta sumando todos los ítems.
+- Al armar el mazo, las copias con nivel se eligen **una por una**: cada una tiene identificador propio, y en la partida se ve el nivel que esa copia tenga elegido para mostrar. Las copias normales son intercambiables y se cuentan por cantidad. El límite de 4 con el mismo nombre se cuenta sumando todas.
 - En cada copia, el jugador puede mostrar cualquier nivel que esa copia ya haya desbloqueado, incluido el original. Cambiar lo que muestra no la cambia de ítem.
 - **Solo se fusionan las cartas de Pokémon** (120 de las 146 de `xy1`). Las de Entrenador y las de Energía, básicas o especiales, no tienen niveles ni marco.
 - **La Energía básica es ilimitada:** todo jugador la tiene sin contarla como copias, así que no se compra, no se fusiona ni se descarta, y un mazo puede llevar las que quiera.
-- Las copias sobrantes de cualquier otra carta, de Pokémon o no, **se pueden descartar**. Descartar es opcional y definitivo, así que se pide confirmación. Igual que la fusión, nunca deja al jugador con menos de 4 copias.
+- Las copias sobrantes de cualquier otra carta, de Pokémon o no, **se pueden descartar**. Descartar es opcional y definitivo, así que se pide confirmación. Igual que la fusión, nunca deja al jugador con menos de 4 copias ni toca copias que use un mazo guardado. Este mínimo de 4 vale para la fusión y el descarte: otras salidas de copias, como el mercado ([ADR-023](023-mercado-entre-jugadores.md)), tienen sus propias reglas.
 - **Fusionar no es obligatorio.** Las sobrantes de un Pokémon se pueden descartar directamente, aunque alcancen para subir de nivel y sin haberlo fusionado antes. Descartar sobrantes no cambia el nivel de las copias que se conservan.
 - Los niveles se identifican por número (1 a 5) en datos y código, para que los nombres y el diseño puedan cambiar sin migraciones. El jugador ve estos nombres: **Bronce, Plata, Oro, Diamante y Ascendido**.
 
@@ -73,23 +74,25 @@ Reglas del diseño:
 - La imagen oficial no se modifica: los efectos son capas encima. Las puntas que la carta corta en el borde se completan con dibujo propio, fuera de la carta.
 - **Solo en las EX y solo en el nivel 5**, el Pokémon sobresale del marco. Requiere un recorte por carta, ya probado en las 14.
 - En las EX el marco va por fuera de la carta, porque su ilustración llega hasta el borde. En las demás va por dentro y cubre el borde amarillo impreso. Una EX con marco, en cualquiera de los cinco niveles, ocupa cerca de un 9% más de ancho y un 6% más de alto. En el nivel 5, lo que sobresale del marco necesita además un poco más de espacio alrededor. La colección y el tablero deben contemplarlo.
-- La franja de luz del nivel 5 pasa por encima de toda la carta, incluido lo que sobresale. No se usa brillo holográfico.
+- La franja de luz del nivel 5 pasa por encima de toda la carta, incluido lo que sobresale. Es translúcida: donde cruza el nombre, los HP, los ataques, las etiquetas de condición, la Herramienta o los íconos de Energía, el texto y los íconos mantienen un contraste de al menos 4.5:1 (WCAG AA). No se usa brillo holográfico.
 - El nivel no se distingue solo por el color: lleva una gema por nivel.
-- Los acabados son estéticos: no dicen nada del estado de la partida. Las condiciones especiales se muestran como etiquetas ([ADR-022](022-condiciones-como-etiquetas.md)), y ese ADR solo prohíbe efectos que indiquen un estado. Por eso la franja de luz y el marco pueden ir sobre la carta, siempre que no tapen el nombre, los HP, los ataques, las etiquetas de condición ni la Herramienta.
-- Un Pokémon EX sin marco propio, por ejemplo de otra expansión, usa un marco genérico de nivel 5.
+- Los acabados son estéticos: no dicen nada del estado de la partida. Las condiciones especiales se muestran como etiquetas ([ADR-022](022-condiciones-como-etiquetas.md)), y ese ADR solo prohíbe efectos que indiquen un estado. Por eso la franja de luz y el marco pueden ir sobre la carta, siempre que no tapen el nombre, los HP, los ataques, las etiquetas de condición, la Herramienta ni los íconos de Energía. "Tapar" quiere decir superponer algo opaco o bajar el contraste por debajo de 4.5:1: el marco y lo que sobresale nunca se superponen a esas zonas, y la franja solo pasa translúcida.
+- **Reemplaza en parte al [ADR-022](022-condiciones-como-etiquetas.md)** en dos puntos, como el ADR-022 hizo con el ADR-015: "la carta no lleva ningún efecto encima" pasa a ser "no lleva ningún efecto que indique un estado", y "el tablero no necesita lugar extra alrededor del Activo" deja de valer para las EX con marco, que ocupan más (ver abajo). Las condiciones siguen siendo solo etiquetas.
+- Un Pokémon EX sin marco propio, por ejemplo de una expansión nueva mientras no se dibuja el suyo, usa un marco genérico de nivel 5.
 
 Rendimiento:
 - En el tablero solo se anima el Pokémon Activo y en la colección, la carta bajo el mouse. En la maqueta, diez cartas de nivel 5 animadas a la vez bajaron de 60 a 29 cuadros por segundo en una PC.
 - Los recortes y las texturas quietas se guardan como imágenes (WebP), no se calculan en el navegador.
-- Se respeta `prefers-reduced-motion`: el marco se muestra quieto.
+- El marco se muestra quieto, sin franja de luz ni brillo, con `prefers-reduced-motion`, con el modo rendimiento y con las animaciones de carta apagadas.
 - No hay destellos en toda la carta, por las personas fotosensibles.
 
 ### Datos y consistencia
 - Módulo `store`. Tabla `card_finishes`: una fila por cada copia con nivel, con identificador propio, usuario, carta, nivel desbloqueado y nivel mostrado. Hasta 4 filas por usuario y carta; las copias originales no tienen fila.
 - La fusión recibe la copia elegida, descuenta las sobrantes de `owned_cards` y sube el nivel de esa copia en **una transacción**, con clave de idempotencia para que un doble clic no fusione dos veces.
-- `deck_cards` (módulo `decks`) guarda qué copias con nivel usa el mazo. `store` no escribe en esa tabla: al subir una copia publica el evento de aplicación `CardCopyUpgraded`, y `decks` lo atiende con un listener síncrono dentro de la misma transacción de la fusión. Si la copia era una normal que un mazo necesita, el mazo pasa a usar esa misma copia con su nivel nuevo y no queda inválido; si algo falla, no se aplica nada. Es un evento y no una llamada porque `decks` ya depende de `store` para saber qué copias tiene el jugador, y una llamada en sentido contrario formaría un ciclo entre módulos.
-- Descartar también descuenta de `owned_cards` en una transacción y con clave de idempotencia. El servidor valida el mínimo de 4.
-- El acabado viaja junto a la carta como dato de presentación. Del rival solo se envía el de cartas ya visibles, nunca el de su mano, mazo o Premios.
+- `deck_cards` (módulo `decks`) guarda qué copias con nivel usa el mazo, por su identificador, y cuántas normales. `store` no escribe en esa tabla: al subir una copia publica el evento de aplicación `CardCopyUpgraded`, y `decks` lo atiende con un listener síncrono dentro de la misma transacción de la fusión. Si la copia era una normal que un mazo usaba, el mazo pasa a usar esa misma copia con su nivel nuevo; si algo falla, no se aplica nada. Es un evento y no una llamada porque `decks` ya depende de `store` para saber qué copias tiene el jugador, y una llamada en sentido contrario formaría un ciclo entre módulos.
+- **Copias reservadas por los mazos.** Al guardar o borrar un mazo, `decks` le informa a `store`, por su interfaz pública, qué copias de cada carta usa (las copias con nivel por identificador y cuántas normales). `store` guarda por carta el máximo que usa cualquier mazo del jugador, y al fusionar o descartar solo consume copias por encima de esa reserva. Así el chequeo queda dentro de `store` y la dependencia sigue yendo solo de `decks` a `store`, sin ciclo.
+- Descartar también descuenta de `owned_cards` en una transacción y con clave de idempotencia. El servidor valida el mínimo de 4 y que no se toquen copias en uso.
+- **Cómo sabe la partida qué carta es cuál:** al crear la partida, `game` arma el mazo desde `deck_cards` y guarda, fuera del `engine`, qué instancia de carta corresponde a qué copia con nivel y qué nivel muestra. El `engine` sigue trabajando solo con el `cardId`. El acabado viaja junto a la carta como dato de presentación. Del rival solo se envía el de cartas ya visibles, nunca el de su mano, mazo o Premios.
 
 ## Alternativas consideradas
 - **Cambiar el fondo de la ilustración:** cada carta es una sola imagen, habría que recortar las 146 y modificar arte oficial.
@@ -104,7 +107,8 @@ Rendimiento:
 - Llegar al nivel 5 puede pedir muchas copias, según las cantidades que se definan. Llevar las 4 copias a ese nivel cuesta cuatro veces lo que cuesta una. Puede hacer falta otra vía además de los sobres.
 - La fusión se puede construir y probar sin esperar el diseño visual.
 - Las sobrantes de Entrenador y de Energía especial solo se pueden conservar o descartar.
-- Cada expansión nueva pide un marco y un recorte por cada Pokémon EX. Las demás cartas ya quedan cubiertas por su tipo, salvo Dragón, que `xy1` no trae.
+- Cada expansión nueva pide un marco y un recorte por cada Pokémon EX; mientras no estén, esas EX usan el marco genérico. Las demás cartas ya quedan cubiertas por su tipo, salvo Dragón, que `xy1` no trae.
+- El tablero (HU-08-02a) y el componente de carta (HU-13-01) tienen que comprobar que el marco de las EX no tape las etiquetas de condición, los HP ni la Herramienta, y dejar el espacio extra que ocupan.
 - El diseño debe convivir con la dirección visual aprobada ([ADR-015](015-direccion-visual-arena-de-batalla.md)).
 
 ## Por definir
