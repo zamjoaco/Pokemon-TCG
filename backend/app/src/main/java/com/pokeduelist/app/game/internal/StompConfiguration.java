@@ -16,6 +16,8 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @EnableWebSocketMessageBroker
 class StompConfiguration implements WebSocketMessageBrokerConfigurer {
 
+    static final String USER_PREFIX = "/user";
+
     private static final long HEARTBEAT_MILLIS = 10_000;
 
     private final StompGuard guard;
@@ -40,7 +42,7 @@ class StompConfiguration implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
         registry.setApplicationDestinationPrefixes("/app");
-        registry.setUserDestinationPrefix("/user");
+        registry.setUserDestinationPrefix(USER_PREFIX);
         registry.enableSimpleBroker("/queue")
                 .setTaskScheduler(heartbeats)
                 .setHeartbeatValue(new long[] {HEARTBEAT_MILLIS, HEARTBEAT_MILLIS});

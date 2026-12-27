@@ -2,6 +2,8 @@ package com.pokeduelist.app.game.internal;
 
 import com.pokeduelist.app.game.GameErrorCode;
 import com.pokeduelist.app.game.PlayerKeys;
+import java.util.Set;
+import java.util.function.Predicate;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageDeliveryException;
@@ -19,6 +21,14 @@ class StompGuard implements ChannelInterceptor {
 
     static final String KEY_HEADER = "playerKey";
 
+    /**
+     * Compared as a whole, never by prefix: the broker reads a subscription as a pattern, so a prefix would let a
+     * client match the queues of every other session.
+     */
+    private static final Set<String> SUBSCRIPTIONS = Set.of(
+            StompConfiguration.USER_PREFIX + MatchStompController.UPDATES,
+            StompConfiguration.USER_PREFIX + MatchStompController.ERRORS);
+
     private final PlayerKeys keys;
 
     StompGuard(PlayerKeys keys) {
@@ -33,9 +43,9 @@ class StompGuard implements ChannelInterceptor {
         }
         switch (frame.getMessageType()) {
             case CONNECT -> authenticate(frame);
-            case SUBSCRIBE -> requireDestination(frame, "/user/queue/");
+            case SUBSCRIBE -> requireDestination(frame, SUBSCRIPTIONS::contains);
             // Otherwise a client could send straight to the broker and forge a message to the opponent.
-            case MESSAGE -> requireDestination(frame, "/app/");
+            case MESSAGE -> requireDestination(frame, destination -> destination.startsWith("/app/"));
             default -> {
             }
         }
@@ -50,9 +60,9 @@ class StompGuard implements ChannelInterceptor {
                 .orElseThrow(() -> new MessageDeliveryException(GameErrorCode.INVALID_KEY.name())));
     }
 
-    private static void requireDestination(StompHeaderAccessor frame, String prefix) {
+    private static void requireDestination(StompHeaderAccessor frame, Predicate<String> allowed) {
         String destination = frame.getDestination();
-        if (frame.getUser() == null || destination == null || !destination.startsWith(prefix)) {
+        if (frame.getUser() == null || destination == null || !allowed.test(destination)) {
             throw new MessageDeliveryException("Destination not allowed");
         }
     }

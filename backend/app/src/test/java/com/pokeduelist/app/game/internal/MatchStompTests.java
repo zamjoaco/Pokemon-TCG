@@ -136,6 +136,24 @@ class MatchStompTests {
     }
 
     @Test
+    void aPatternSubscriptionReceivesNothingFromAnotherMatch() throws Exception {
+        Table table = startedMatch();
+        Client outsider = connect(createRoom());
+
+        outsider.session.subscribe("/user/queue/{x:.*)|(.*}", outsider);
+        for (Client sender : List.of(table.host, table.guest)) {
+            sender.command(table.matchId, opening(sender));
+            table.host.nextUpdate();
+            table.guest.nextUpdate();
+        }
+
+        // Frames arrive in order, so a leaked update would come before the end of the connection.
+        assertThat(outsider.next().kind()).isEqualTo("ERROR");
+        assertThat(outsider.next().kind()).isEqualTo("CLOSED");
+        assertThat(outsider.received).isEmpty();
+    }
+
+    @Test
     void aClientCannotSendToTheQueuesOfTheOpponent() throws Exception {
         Table table = startedMatch();
 

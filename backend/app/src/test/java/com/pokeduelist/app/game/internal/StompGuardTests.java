@@ -8,6 +8,8 @@ import com.pokeduelist.engine.model.MatchId;
 import com.pokeduelist.engine.model.PlayerId;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageDeliveryException;
 import org.springframework.messaging.simp.stomp.StompCommand;
@@ -42,6 +44,31 @@ class StompGuardTests {
             assertThatThrownBy(() -> guard.preSend(message(frame), null))
                     .isInstanceOf(MessageDeliveryException.class);
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/user/queue/match", "/user/queue/errors"})
+    void theQueuesOfTheContractAreAccepted(String destination) {
+        Message<byte[]> subscribe = subscribe(destination);
+
+        assertThat(guard.preSend(subscribe, null)).isSameAs(subscribe);
+    }
+
+    /** The broker reads a subscription as a pattern, so one that is not exact could match other sessions. */
+    @ParameterizedTest
+    @ValueSource(strings = {"/user/queue/{x:.*)|(.*}", "/user/queue/**", "/user/queue/match/extra",
+            "/user/queue/matc*", "/user/queue/"})
+    void anyOtherSubscriptionIsRefused(String destination) {
+        assertThatThrownBy(() -> guard.preSend(subscribe(destination), null))
+                .isInstanceOf(MessageDeliveryException.class)
+                .hasMessage("Destination not allowed");
+    }
+
+    private static Message<byte[]> subscribe(String destination) {
+        var frame = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        frame.setUser(new SeatPrincipal(SEAT));
+        frame.setDestination(destination);
+        return message(frame);
     }
 
     private static Message<byte[]> connect(String key) {

@@ -24,8 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Controller
 class MatchStompController {
 
-    private static final String UPDATES = "/queue/match";
-    private static final String ERRORS = "/queue/errors";
+    static final String UPDATES = "/queue/match";
+    static final String ERRORS = "/queue/errors";
 
     private final MatchService matches;
     private final SimpMessagingTemplate messages;
