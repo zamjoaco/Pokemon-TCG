@@ -335,9 +335,21 @@
   }
 
   /* ---------- Exchanges ---------- */
+  // A dialog can outlive its listing: check again before anything changes hands.
+  function refused(l, price) {
+    settle(); // closes it here if its time ran out since the last tick
+    var why = l.status !== 'active' ? 'That listing has closed. Nothing was charged or traded.'
+      : l.kind === 'auction' && l.bid >= price ? 'Bids reached the buy out price. Nothing was charged.' : '';
+    if (!why) return false;
+    paint();
+    PD.toast(why, 'error');
+    return true;
+  }
+
   function buyNow(l, price) {
     var name = card(l.card).name;
     confirm('Confirm purchase', 'Buy ' + name + (l.qty > 1 ? ' ×' + l.qty : '') + ' from ' + l.seller + ' for ' + fmt(price) + ' coins?', 'Buy for ' + fmt(price) + ' coins', function () {
+      if (refused(l, price)) return;
       var mine = pending(l.id);
       if (mine) release(mine, 'withdrawn');
       var held = l.bidder === 'me' ? l.bid : 0;
@@ -353,6 +365,7 @@
   function tradeNow(l) {
     var give = card(l.want).name, get = card(l.card).name;
     confirm('Confirm trade', 'Give your ' + give + ' to ' + l.seller + ' and receive ' + get + '? This cannot be undone.', 'Trade ' + give, function () {
+      if (refused(l)) return;
       var mine = pending(l.id);
       if (mine) release(mine, 'withdrawn');
       move(l.want, -1);
@@ -526,6 +539,7 @@
       (o.coins ? ' After the ' + Math.round(FEE * 100) + '% fee you receive ' + fmt(gain) + ' coins.' : '') +
       (l.offers.length > 1 ? ' The other offers are rejected.' : '');
     confirm('Accept this offer', text, 'Accept offer', function () {
+      if (refused(l)) return;
       pay(-gain);
       o.cards.forEach(function (id) { move(id, 1); });
       l.status = 'sold';
@@ -698,6 +712,7 @@
       actions: [
         { label: 'Cancel' },
         { label: 'Send offer', variant: 'primary', onClick: function (close) {
+          if (refused(l)) { close(); return; }
           if (!draft.coins && !draft.cards.length) { error.textContent = 'Add coins or a card before sending.'; return; }
           if (draft.coins > coins()) { error.textContent = shop.shortMessage(draft.coins); return; }
           pay(draft.coins);
