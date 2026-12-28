@@ -188,6 +188,8 @@ export class StompMatchSocket extends MatchSocket {
       return;
     }
     if (error.failure === 'MATCH_NOT_STARTED') {
+      // The server answered: a later outage is a new one and has to be reported again.
+      this.transientErrorReported = false;
       if (!this.currentUpdate()) this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
       return;
     }

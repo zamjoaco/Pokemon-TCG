@@ -257,6 +257,25 @@ describe('StompMatchSocket', () => {
     expect(messages).toEqual([{ type: 'ERROR', code: 'CONNECTION_LOST', details: {} }]);
   });
 
+  it('reports a second outage after a MATCH_NOT_STARTED answer', async () => {
+    vi.useFakeTimers();
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    const lost = { type: 'ERROR', code: 'CONNECTION_LOST', details: {} };
+    socket.connect('m1', 'secret');
+    factory.clients[0]!.connect();
+    http.expectOne('/api/matches/m1').flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(messages).toEqual([lost]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
+      status: 409,
+      statusText: 'Conflict',
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(messages).toEqual([lost, lost]);
+  });
+
   it.each([408, 429])('retries snapshot HTTP %s responses', async (status) => {
     vi.useFakeTimers();
     socket.connect('m1', 'secret');

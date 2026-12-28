@@ -190,7 +190,7 @@ El robo del turno no es un comando: lo hace el engine.
 
 Después de cada cambio, cada jugador recibe **un solo mensaje** con su vista (`PlayerView`), sus acciones (`legalActions`) y los eventos que puede ver (`GameEvent.visibleTo`). `GET /api/matches/{matchId}` devuelve lo mismo con `events: []`.
 
-**Regla de versión:** el cliente ignora un `MATCH_UPDATE` cuyo `view.version` no sea mayor que el que ya tiene. Cubre también la entrega fuera de orden y la carrera entre suscribirse y pedir el `GET`.
+**Regla de versión:** vale para la vista, no para los eventos. El cliente solo reemplaza su vista (y sus `actions`) si el `view.version` que llega es mayor que el que ya tiene, así que la vista nunca retrocede. Cubre también la entrega fuera de orden y la carrera entre suscribirse y pedir el `GET`. Los `events` de un `MATCH_UPDATE` recibido por STOMP se procesan una vez aunque la vista no sea más nueva: el `GET` pudo traer antes esa misma versión, o una posterior, sin eventos. El `GET` nunca aporta eventos, tampoco en la primera vista de quien se une o recarga la página.
 
 Ejemplo para `p1`, en su turno, justo después de unir una Energía:
 
