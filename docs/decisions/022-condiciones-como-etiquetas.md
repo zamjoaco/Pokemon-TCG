@@ -1,6 +1,6 @@
 ---
 tags: [adr]
-status: propuesta
+status: aceptada
 date: 2026-12-25
 ---
 
@@ -35,4 +35,4 @@ El detalle está en [`DESIGN.md`](../../DESIGN.md) y la referencia navegable en 
 - RF-07d se cumple con marcadores. La fila de la matriz pasa a decir "condiciones (etiquetas)".
 - El tablero Angular (HU-08-02a) no necesita lugar extra alrededor del Activo ni transformaciones sobre la carta.
 - Se pierde la convención del juego de cartas físico de girar la carta. La reemplazan la etiqueta con ícono y el registro de la partida, que anota cada condición y su daño.
-- Queda aceptada por ambos integrantes cuando se apruebe el PR #114.
+- Aceptada por ambos integrantes con la aprobación del PR #114.
