@@ -8,6 +8,8 @@ import { PlayerSession } from './rooms/player-session';
 import { SessionStoragePlayerSession } from './rooms/session-storage-player-session';
 import { MatchSocket } from './match-socket/match-socket';
 import { MatchStompClientFactory, RxMatchStompClientFactory, StompMatchSocket } from './match-socket/stomp-match-socket';
+import { CardCatalog } from './cards/card-catalog';
+import { HttpCardCatalog } from './cards/http-card-catalog';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -18,5 +20,6 @@ export const appConfig: ApplicationConfig = {
     { provide: PlayerSession, useClass: SessionStoragePlayerSession },
     { provide: MatchStompClientFactory, useClass: RxMatchStompClientFactory },
     { provide: MatchSocket, useClass: StompMatchSocket },
+    { provide: CardCatalog, useClass: HttpCardCatalog },
   ],
 };
