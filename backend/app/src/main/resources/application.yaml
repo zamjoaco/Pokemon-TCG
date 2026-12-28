@@ -29,3 +29,7 @@ catalog:
     bucket: card-images
 server:
   port: 8081
+game:
+  websocket:
+    # Comma separated origins that may open /ws. Default: the Angular dev server.
+    allowed-origins: http://localhost:4200
