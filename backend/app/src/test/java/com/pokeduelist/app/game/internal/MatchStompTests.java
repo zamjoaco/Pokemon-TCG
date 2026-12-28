@@ -179,6 +179,30 @@ class MatchStompTests {
     }
 
     @Test
+    void guestGetsVisibleStartEventsOnItsFirstSubscriptionAfterTheMatchStarted() throws Exception {
+        JsonNode room = createRoom();
+        JsonNode guestAdmission = join(room);
+        Client guest = connect(guestAdmission);
+        guest.session.subscribe("/user/queue/match", guest);
+        assertThat(subscriptions.handled.poll(WAIT_SECONDS, TimeUnit.SECONDS)).isEqualTo("/user/queue/match");
+
+        JsonNode update = guest.nextUpdate();
+        JsonNode events = update.get("events");
+        assertThat(events).extracting(event -> event.get("type").stringValue())
+                .contains("GAME_STARTED", "CARDS_DRAWN");
+        assertThat(events).filteredOn(event -> "GAME_STARTED".equals(event.get("type").stringValue())).hasSize(1);
+        assertThat(events).filteredOn(event -> "CARDS_DRAWN".equals(event.get("type").stringValue())
+                && "p2".equals(event.get("actor").stringValue()))
+                .allSatisfy(event -> assertThat(event.get("payload").has("cards")).isTrue());
+        assertThat(events).filteredOn(event -> "MULLIGAN_DECLARED".equals(event.get("type").stringValue())
+                && "p1".equals(event.get("actor").stringValue())).hasSizeLessThanOrEqualTo(1);
+        List<Long> sequences = new ArrayList<>();
+        events.forEach(event -> sequences.add(event.get("seq").longValue()));
+        assertThat(sequences).isSorted().doesNotHaveDuplicates();
+        assertThat(guest.received.poll(300, TimeUnit.MILLISECONDS)).isNull();
+    }
+
+    @Test
     void everyCommandSendsEachPlayerOneUpdateWithTheirOwnView() throws Exception {
         Table table = startedMatch();
 
@@ -386,6 +410,8 @@ class MatchStompTests {
             client.session.subscribe(queue, client);
             assertThat(subscriptions.handled.poll(WAIT_SECONDS, TimeUnit.SECONDS)).isEqualTo(queue);
         }
+        // A player already in a started match gets the one-time snapshot on its first subscription.
+        client.received.poll(200, TimeUnit.MILLISECONDS);
         return client;
     }
 

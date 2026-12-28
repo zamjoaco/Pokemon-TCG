@@ -40,7 +40,7 @@ La clave secreta viaja en el header `X-Player-Key`. **Nunca en la URL** (quedar�
 | `POST /api/rooms` | — | Crear sala |
 | `POST /api/rooms/{code}/join` | — | Unirse con el código |
 | `GET /api/matches/{matchId}` | `X-Player-Key` | Vista actual (carga inicial y recarga de página) |
-| `GET /api/cards?ids=xy1-1,xy1-133` | — | Datos públicos de cartas del catálogo |
+| `GET /api/cards?ids=xy1-1,xy1-133` | — | Datos públicos de cartas del catálogo (hasta 100 ids) |
 | `GET /api/cards/{id}/image?size=small\|large` | — | Imagen de una carta |
 
 ### Crear sala
@@ -116,6 +116,8 @@ La vista solo trae `instanceId` y `cardId`; para dibujarlas el cliente pide los 
 
 `imageUrl` es la ruta sin query: el cliente le agrega `size`. `GET /api/cards/{id}/image?size=small|large` usa `small` por defecto (~245×342, para el tablero); `large` (~734×1024) es para el zoom. `app` transmite la imagen desde Garage con `Cache-Control: public, max-age=31536000, immutable`.
 
+La lista de ids debe tener entre 1 y 100 valores separados por comas. Los ids desconocidos se omiten; una lista ausente, vacía, con un valor vacío o por encima del límite responde `400` con `{ "code": "INVALID_CARD_IDS", "details": {} }`. Un tamaño de imagen distinto de `small` o `large` responde `400` con `{ "code": "INVALID_IMAGE_SIZE", "details": {} }`; una carta desconocida o una imagen ausente responde `404` con `{ "code": "CARD_NOT_FOUND", "details": {} }`. Las imágenes PNG se transmiten desde Garage.
+
 ## 3. STOMP
 
 Lo implementa HU-07-03a. Sin autenticación de usuarios: solo la clave.
@@ -131,6 +133,8 @@ Lo implementa HU-07-03a. Sin autenticación de usuarios: solo la clave.
 El servidor deriva el jugador de la clave y **solo acepta suscripciones a `/user/queue/match` y `/user/queue/errors`, comparadas exactas**. Cualquier otro destino, también un patrón o una ruta más larga, se rechaza con `ERROR` y cierra la conexión: el broker interpreta los destinos de suscripción como patrones, así que un prefijo permitiría leer las colas de otras sesiones. Así cada jugador solo recibe lo suyo.
 
 Si un jugador abre la partida en dos pestañas con la misma clave, las dos reciben los `MATCH_UPDATE`; los `REJECTED` y `ERROR` de un comando le llegan solo a la conexión que lo mandó.
+
+Al completar la primera suscripción de un jugador a `/user/queue/match`, el servidor envía un `MATCH_UPDATE` con la vista y las acciones actuales, además de todos los eventos visibles para ese jugador publicados desde el inicio antes de la suscripción, en orden y una sola vez. Esto cubre al jugador que se une después de que `start` publicó los eventos iniciales; los comandos aceptados después de suscribirse siguen enviando actualizaciones normales.
 
 En `/app/matches/{matchId}/commands` el servidor comprueba que `matchId` sea la partida de la clave; si no, responde un `ERROR` con código `INVALID_KEY` en `/user/queue/errors` y no aplica el comando.
 
