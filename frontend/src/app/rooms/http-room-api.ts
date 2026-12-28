@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, throwError } from 'rxjs';
-import { Admission, MatchState, RoomError, normalizeRoomCode, parseServerError } from './room.models';
+import { catchError, Observable, throwError } from 'rxjs';
+import { Admission, RoomError, normalizeRoomCode, parseServerError } from './room.models';
 import { RoomApi } from './room-api';
 import type { MatchUpdate } from '../match-socket/match.models';
 
@@ -30,23 +30,6 @@ export class HttpRoomApi extends RoomApi {
     return this.http
       .post<Admission>(`/api/rooms/${normalized}/join`, null)
       .pipe(catchError((error: unknown) => throwError(() => toRoomError(error))));
-  }
-
-  override matchState(matchId: string, key: string): Observable<MatchState> {
-    const headers = new HttpHeaders({ 'X-Player-Key': key });
-    return this.http.get<unknown>(`/api/matches/${encodeURIComponent(matchId)}`, { headers }).pipe(
-      map(() => 'STARTED' as const),
-      catchError((error: unknown) => {
-        if (
-          error instanceof HttpErrorResponse &&
-          error.status === 409 &&
-          parseServerError(error.error)?.code === 'MATCH_NOT_STARTED'
-        ) {
-          return ['WAITING' as const];
-        }
-        return throwError(() => toRoomError(error));
-      }),
-    );
   }
 
   override matchSnapshot(matchId: string, key: string): Observable<MatchUpdate> {
