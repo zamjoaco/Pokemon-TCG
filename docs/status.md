@@ -18,13 +18,13 @@ updated: 2026-12-26
 - Ajustes del prototipo agrupados en General, Sonido y Animaciones, con un modo rendimiento (EX-16) que quita todas las animaciones y los fondos en movimiento. El idioma usa el mismo selector que el lobby. Falta llevarlo al frontend real.
 - Colección del prototipo: la vista Grid es un scroll con todo el set y filtros fijos; la vista Binder es un álbum paginado sobre la mesa; con filtros muestra solo las cartas que coinciden, desde la primera hoja.
 - Lobby del prototipo rehecho: una barra con modo, mazo y jugar; salas solo por código; partidas contra bots en tres niveles (EX-14).
-- Tablero del prototipo rehecho sobre una arena animada (`board.html`), con una distribución nueva ajustada a ese fondo. Las condiciones especiales pasan a ser etiquetas y la carta ya no gira ([ADR-022](decisions/022-condiciones-como-etiquetas.md), en propuesta).
+- Tablero del prototipo rehecho sobre una arena animada (`board.html`), con una distribución nueva ajustada a ese fondo. Las condiciones especiales pasan a ser etiquetas y la carta ya no gira ([ADR-022](decisions/022-condiciones-como-etiquetas.md), aceptada).
 - Arena de Ranked en el prototipo (`board-ranked.html`, EX-17): se rompe en cinco etapas según los turnos o los Premios tomados. Cambiar cada 4 turnos es provisorio, hasta tener partidas reales para medir.
 - Repo configurado: `.gitignore` con secretos, protección de `main` y `develop`, check de flujo de ramas.
 - Tablero de GitHub cargado: milestones v0.1 a v1.0 y v1.x, labels, plantillas de issue, un issue por cada ítem del backlog (84) y el Project "PokéDuelist" con columnas, campos (Sprint, Puntos, Carril, Prioridad, Épica) e iteraciones Sprint 0 a 3. Sprints 0 a 3 asignados según el [plan de sprints](backlog/sprints.md).
 
 - Proceso Scrum definido (sprints de 1 semana, 5 h por persona) y backlog inicial con 13 épicas: ver [`proceso/scrum.md`](proceso/scrum.md) y [`backlog/`](backlog/README.md).
-- Definido que cada carta tendrá 5 niveles de acabado por fusión de repetidas. El diseño visual queda para más adelante; hay una maqueta de referencia (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
+- Definidos los 5 niveles de acabado de las cartas de Pokémon por fusión de repetidas: Bronce, Plata, Oro, Diamante y Ascendido. El diseño visual ya se eligió sobre una maqueta (ver [ADR-016](decisions/016-acabados-de-carta-por-fusion.md)). La maqueta no se versiona porque incluye imágenes oficiales.
 - **Sprint 0** (PRs #90, #91 y #92, issues #3 a #6):
   - Build Maven multi-módulo (`engine`, `app`, `gateway`) sobre Spring Boot 4.1.1, con el wrapper verificado por checksum. Versiones compatibles en [ADR-017](decisions/017-versiones-verificadas-boot-4-1.md).
   - `infra/docker-compose.yml` con PostgreSQL para desarrollo local (puerto solo en `127.0.0.1`).
@@ -47,7 +47,7 @@ updated: 2026-12-26
 - Los ADR en estado `propuesta`: 008 (persistencia), 009 (STOMP), 010 (auth y gateway), 011 (modos de mazo), 012 (hosting), 013 (observabilidad), 017 (versiones verificadas), 018 (salas solo por código), 019 (CI por rutas), 020 (scroll en la grid de la colección) y 021 (Garage en lugar de MinIO).
 - Aprobación de esta documentación por ambos integrantes antes de empezar a construir.
 - ADR-010 suma la sesión en el navegador (cookies, rotación, CSRF y WebSocket), en `propuesta`.
-- ADR-016 (acabados de carta) en `propuesta`: falta calibrar los costos. El aspecto de los niveles se define más adelante.
+- ADR-016 (acabados de carta) en `propuesta`: falta calibrar cuántas copias pide cada nivel según la rareza (TT-09-01). El aspecto de los niveles ya está elegido.
 
 ## Próximos pasos
 1. Revisión y aprobación de la documentación por las dos personas del equipo.
