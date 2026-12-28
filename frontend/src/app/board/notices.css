@@ -1,0 +1,90 @@
+.notices {
+  position: absolute;
+  /* Up to the opponent's Active, so its HP is never covered. */
+  left: 284px;
+  right: 590px;
+  top: calc(10px - var(--rise));
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.group {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.notice {
+  padding: 2px var(--space-4);
+  font: 800 1rem/26px var(--font-display);
+  background: rgb(11 13 17 / 0.93);
+  border-radius: 2px;
+  box-shadow: var(--shadow-md);
+  animation: notice-in var(--dur-base) var(--ease-out);
+}
+
+.notice--problem {
+  background: var(--berry);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-distance));
+  }
+}
+
+/* Damage jumps off the card that took it. */
+.hit {
+  position: absolute;
+  left: 460px;
+  top: 400px;
+  font: italic 800 4rem/1 var(--font-display);
+  color: #fff;
+  -webkit-text-stroke: 10px var(--on-accent);
+  paint-order: stroke fill;
+  animation: hit 1.2s var(--ease-out) both;
+}
+
+.hit--foe {
+  left: 780px;
+  top: 180px;
+}
+
+@keyframes hit {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-10deg);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.12) rotate(-6deg);
+  }
+  30%,
+  75% {
+    opacity: 1;
+    transform: rotate(-6deg);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-6deg);
+  }
+}
+
+@keyframes hit-fade {
+  from,
+  to {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hit {
+    animation-name: hit-fade;
+  }
+}
