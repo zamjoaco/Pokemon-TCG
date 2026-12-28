@@ -122,7 +122,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 ## EP-13 3D, avatar y extras (v1.x)
 A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
 
-- HU-13-01 · Llevar al componente de carta el diseño elegido de los 5 niveles de acabado, comprobando que el marco de las EX no tape las etiquetas, los HP ni la Herramienta ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
+- HU-13-01 · Llevar al componente de carta el diseño elegido de los 5 niveles de acabado, comprobando que el marco de las EX no tape las etiquetas, los HP, la Herramienta ni los íconos de Energía ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
 
 **EX-14 — Partidas contra bots** · a estimar · Could
 - Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.
