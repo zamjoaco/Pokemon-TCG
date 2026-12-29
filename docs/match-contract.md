@@ -39,7 +39,7 @@ La clave secreta viaja en el header `X-Player-Key`. **Nunca en la URL** (quedar�
 |---|---|---|
 | `POST /api/rooms` | — | Crear sala |
 | `POST /api/rooms/{code}/join` | — | Unirse con el código |
-| `GET /api/matches/{matchId}` | `X-Player-Key` | Vista actual (carga inicial y recarga de página) |
+| `GET /api/matches/{matchId}?afterSeq=N` | `X-Player-Key` | Vista actual y eventos que faltan (carga inicial, recarga y huecos) |
 | `GET /api/cards?ids=xy1-1,xy1-133` | — | Datos públicos de cartas del catálogo (hasta 100 ids) |
 | `GET /api/cards/{id}/image?size=small\|large` | — | Imagen de una carta |
 
@@ -134,7 +134,7 @@ El servidor deriva el jugador de la clave y **solo acepta suscripciones a `/user
 
 Si un jugador abre la partida en dos pestañas con la misma clave, las dos reciben los `MATCH_UPDATE`; los `REJECTED` y `ERROR` de un comando le llegan solo a la conexión que lo mandó.
 
-Al completar la primera suscripción de un jugador a `/user/queue/match`, el servidor envía un `MATCH_UPDATE` con la vista y las acciones actuales, además de todos los eventos visibles para ese jugador publicados desde el inicio antes de la suscripción, en orden y una sola vez. Esto cubre al jugador que se une después de que `start` publicó los eventos iniciales; los comandos aceptados después de suscribirse siguen enviando actualizaciones normales.
+Los mensajes por STOMP no traen eventos viejos: un jugador que se suscribe tarde, o que pierde la conexión, recupera lo que le falta con `GET /api/matches/{matchId}?afterSeq=N` (§5, "Eventos perdidos").
 
 En `/app/matches/{matchId}/commands` el servidor comprueba que `matchId` sea la partida de la clave; si no, responde un `ERROR` con código `INVALID_KEY` en `/user/queue/errors` y no aplica el comando.
 
@@ -188,9 +188,15 @@ El robo del turno no es un comando: lo hace el engine.
 
 ## 5. `MATCH_UPDATE`: vista, acciones y eventos
 
-Después de cada cambio, cada jugador recibe **un solo mensaje** con su vista (`PlayerView`), sus acciones (`legalActions`) y los eventos que puede ver (`GameEvent.visibleTo`). `GET /api/matches/{matchId}` devuelve lo mismo con `events: []`.
+Después de cada cambio, cada jugador recibe **un solo mensaje** con su vista (`PlayerView`), sus acciones (`legalActions`) y los eventos que puede ver (`GameEvent.visibleTo`). `GET /api/matches/{matchId}` devuelve lo mismo, con los eventos que faltan según `afterSeq` (ver "Eventos perdidos").
 
-**Regla de versión:** vale para la vista, no para los eventos. El cliente solo reemplaza su vista (y sus `actions`) si el `view.version` que llega es mayor que el que ya tiene, así que la vista nunca retrocede. Cubre también la entrega fuera de orden y la carrera entre suscribirse y pedir el `GET`. Los `events` de un `MATCH_UPDATE` recibido por STOMP se procesan una vez aunque la vista no sea más nueva: el `GET` pudo traer antes esa misma versión, o una posterior, sin eventos. El `GET` nunca aporta eventos, tampoco en la primera vista de quien se une o recarga la página.
+**Regla de versión:** vale para la vista, no para los eventos. El cliente solo reemplaza su vista (y sus `actions`) si el `view.version` que llega es mayor que el que ya tiene, así que la vista nunca retrocede. Cubre también la entrega fuera de orden y la carrera entre suscribirse y pedir el `GET`.
+
+**Eventos perdidos:** los eventos se identifican por `seq` y se procesan una sola vez, en orden de `seq`.
+- El servidor guarda los eventos de cada partida en memoria. `GET /api/matches/{matchId}?afterSeq=N` devuelve la vista actual y todos los eventos que ese jugador puede ver con `seq` mayor que `N`, en orden. Sin `afterSeq` devuelve todos los de la partida, así que una recarga de página arma el registro completo. `afterSeq` que no sea un entero ≥ -1 responde `400` con `MALFORMED_MESSAGE`.
+- Cada comando aceptado sube `view.version` en 1 y cada jugador recibe un `MATCH_UPDATE` por versión. El cliente recuerda el último `seq` que procesó y la última versión que le llegó por STOMP. Si llega una versión mayor que la última más 1, se perdió al menos un mensaje: pide el `GET` con su último `seq` y procesa lo que falta antes de seguir. Los huecos se detectan por versión, no por `seq`, porque un jugador puede no ver todos los eventos (`OWNER_ONLY`).
+- Un evento con `seq` menor o igual al último procesado se ignora. Al conectar y al reconectar, el cliente pide el `GET` con su último `seq` (o sin `afterSeq` si todavía no tiene ninguno).
+- Los eventos recuperados por el `GET` van directo al registro, sin animaciones, con un solo aviso que dice cuántos fueron y nombra los importantes (fuera de combate, Premios, fin de la partida). Solo se animan los que llegan en vivo.
 
 Ejemplo para `p1`, en su turno, justo después de unir una Energía:
 
