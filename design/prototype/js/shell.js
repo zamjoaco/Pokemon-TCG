@@ -271,7 +271,9 @@
   /* ---------- Settings ---------- */
   // ponytail: the mock only stores language and volume; they get wired in the real frontend.
   PD.settings = function () {
-    return Object.assign({ language: 'en', music: 60, effects: 80, animations: true, performance: false }, PD.store.get('settings', {}));
+    // The 3D trainers start off on touch screens: they have not been measured on a phone yet.
+    return Object.assign({ language: 'en', music: 60, effects: 80, animations: true, performance: false,
+      trainers3d: !window.matchMedia('(pointer: coarse)').matches }, PD.store.get('settings', {}));
   };
 
   /* ---------- Motion ---------- */
@@ -328,6 +330,8 @@
         PD.store.set('settings', next);
         applyPerformance();
         paintCardMotion();
+        paintTrainers();
+        window.dispatchEvent(new CustomEvent('pd:settings', { detail: next }));
         if (onChange) onChange(next);
       });
       row.append(text, control);
@@ -373,6 +377,21 @@
       cards.note.textContent = saved.performance ? 'Off while performance mode is on.' : 'Cards travel across the match board.';
     }
     paintCardMotion();
+
+    // The match board says how the 3D is doing (loading, failed, turned off because it was slow...).
+    var trainers = field(motion, '3D trainers', checkbox(), 'trainers3d', 'checked', ' ');
+    function paintTrainers() {
+      var saved = PD.settings();
+      var state = PD.trainers3dState ? PD.trainers3dState() : { available: true, on: saved.trainers3d, note: '' };
+      trainers.control.disabled = saved.performance || !state.available;
+      trainers.control.checked = !saved.performance && state.available && state.on;
+      trainers.note.textContent = saved.performance ? 'Off while performance mode is on.'
+        : state.note || 'Trainers and their platforms in 3D during a match.';
+    }
+    paintTrainers();
+    // While the settings are open, the board may finish loading or switch to 2D.
+    function repaint() { if (trainers.control.isConnected) paintTrainers(); else document.removeEventListener('pd:trainers3d', repaint); }
+    document.addEventListener('pd:trainers3d', repaint);
   };
 
   function logOut() { PD.go('index.html'); }

@@ -216,7 +216,8 @@ A fixed 1310x714 scene without the sidebar, scaled to the window, over an animat
 - **Once per turn:** above End turn, a line says whether you still have your Energy, Supporter and Retreat. A used one gets a check and is struck through. On the opponent's turn the button says "Their turn".
 - **Stadium:** the slot is visible only when a Stadium is in play or a dragged card can be dropped there.
 - **Card menu:** the actions of the card; viewing it is an eye icon.
-- **Settings:** a gear opens the same settings as the sidebar, plus surrender.
+- **Trainers:** each player stands on a stone platform outside the arena circle. They are 3D by default (ADR-024): the match starts with the 2D figures and fades to 3D once it is ready. The 2D figures come back on their own when there is no WebGL, the 3D does not load, the graphics context is lost or the match runs under 45 frames per second; touch screens and performance mode stay in 2D. The 3D never covers the cards.
+- **Settings:** a gear opens the same settings as the sidebar, plus surrender. "3D trainers" sits in Animations and says why it is off when it cannot be used.
 
 ## Motion
 
@@ -244,7 +245,7 @@ Short and decelerating (`cubic-bezier(0.23, 1, 0.32, 1)`, 140 to 320ms). The bin
 - Real card art (placeholders until the XY1 import).
 - The admin panels in this direction.
 - Store prices and pack odds: the prototype uses placeholders.
-- The trainers on the board (flat stand-ins for the customizable 3D models).
+- The final look of the board trainers: the 3D trial uses one made in code (ADR-024).
 - Google sign-in on the login screen: the button is visual only until it is decided (issue #93).
 - Ranked matches: optional in the base spec (RF-03h) and planned for v1.x; the lobby already shows the mode.
 - The deck builder layout, which only changed color: it keeps two panels with inner scroll.

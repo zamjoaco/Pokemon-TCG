@@ -120,7 +120,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 - TT-12-02 · Swagger/OpenAPI y manual de despliegue · 5 · Must
 
 ## EP-13 3D, avatar y extras (v1.x)
-A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
+A estimar después de v1.0: apertura de sobres en 3D, entrenadores del tablero en 3D con respaldo en 2D ([ADR-024](../decisions/024-entrenadores-en-3d-con-respaldo-2d.md)), avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
 
 - HU-13-01 · Llevar al componente de carta el diseño elegido de los 5 niveles de acabado, comprobando que el marco de las EX no tape el nombre, los HP, los ataques, las etiquetas de condición, la Herramienta ni los íconos de Energía ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
 
