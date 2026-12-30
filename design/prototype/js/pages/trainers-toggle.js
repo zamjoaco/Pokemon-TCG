@@ -1,46 +1,74 @@
 /*
- * Prototype only: switches the trainers of the board between the 2D figures and the 3D trial.
- * The 3D (js/pages/trainers-3d.js, built from trainers-3d/) is downloaded the first time it is asked for.
+ * Prototype only: the board trainers start in 2D and switch to the 3D trial once it is ready.
+ * The 3D (js/pages/trainers-3d.js, built from trainers-3d/) is the default of a match; the 2D figures
+ * stay when it is turned off in Settings, cannot start, does not load or makes the match slow.
  */
 (function () {
   'use strict';
 
-  var viewport = document.querySelector('.bd-viewport');
-  var tools = document.createElement('div');
-  tools.className = 't3d-tools';
-  tools.innerHTML = '<div class="t3d-bar" role="group" aria-label="Trainers"><span>Trainers</span>' +
-    '<button type="button" value="2d" aria-pressed="true">2D</button><button type="button" value="3d" aria-pressed="false">3D</button></div>';
-  viewport.append(tools);
-
-  function mark(on) {
-    tools.querySelectorAll('button').forEach(function (button) { button.setAttribute('aria-pressed', String((button.value === '3d') === on)); });
+  function hasWebGL() {
+    try { var probe = document.createElement('canvas'); return !!(probe.getContext('webgl2') || probe.getContext('webgl')); }
+    catch (error) { return false; }
   }
+
+  var NOTES = {
+    loading: 'Loading the 3D trainers\u2026',
+    failed: 'The 3D did not load. Check the box to try again.',
+    lost: 'The graphics card paused the 3D. It comes back on its own.',
+    slow: 'Turned off because the match was running slow.',
+    unavailable: 'This browser cannot show 3D, so the trainers stay in 2D.'
+  };
+  var state = { available: hasWebGL(), on: false, loading: false, note: '' };
+  if (!state.available) state.note = NOTES.unavailable;
+  // The settings ask for it to paint the 3D option.
+  PD.trainers3dState = function () { return { available: state.available, on: state.on || state.loading, note: state.note }; };
+
+  function tell() { document.dispatchEvent(new CustomEvent('pd:trainers3d', { detail: { on: state.on } })); }
 
   var loading = null;
   function load() {
-    loading = loading || new Promise(function (done) {
+    loading = loading || new Promise(function (done, fail) {
       var script = document.createElement('script');
       script.src = 'js/pages/trainers-3d.js';
-      script.onload = script.onerror = done;
+      script.onload = done;
+      // Not cached as a failure: the next try asks for the file again.
+      script.onerror = function () { script.remove(); loading = null; fail(); };
       document.body.append(script);
     });
     return loading;
   }
 
-  var wanted = false;
-  tools.addEventListener('click', function (event) {
-    var button = event.target.closest('button');
-    if (!button) return;
-    wanted = button.value === '3d';
-    mark(wanted);
-    if (!wanted) { if (PD.trainers3d) PD.trainers3d.show(false); return; }
+  function apply() {
+    var settings = PD.settings();
+    var wanted = settings.trainers3d && !settings.performance && state.available;
+    if (PD.trainers3d) { PD.trainers3d.show(wanted); return; }
+    if (!wanted || state.loading) return;
+    state.loading = true;
+    state.note = NOTES.loading;
+    tell();
     load().then(function () {
-      if (PD.trainers3d) { PD.trainers3d.show(wanted); return; }
-      mark(false); // no WebGL, or the file did not load
-      PD.toast('3D is not available in this browser.');
+      if (!PD.trainers3d) { state.loading = false; state.available = false; state.note = NOTES.unavailable; tell(); return; }
+      PD.trainers3d.ready.then(function () { state.loading = false; apply(); });
+    }, function () {
+      state.loading = false;
+      state.note = NOTES.failed;
+      tell();
     });
-  });
+  }
 
-  // The 3D can also turn itself off: performance mode, or the graphics card dropped it
-  document.addEventListener('pd:trainers3d', function (event) { mark(event.detail); });
+  // The 3D reports every change, and why it turned itself off.
+  document.addEventListener('pd:trainers3d', function (event) {
+    if (!('reason' in event.detail)) return; // our own notice
+    state.on = event.detail.on;
+    state.note = NOTES[event.detail.reason] || '';
+    if (event.detail.reason !== 'slow') return;
+    var settings = PD.settings();
+    settings.trainers3d = false; // a slow computer stays in 2D on the next match too
+    PD.store.set('settings', settings);
+    PD.toast('Switched the trainers to 2D so the match runs smoothly. You can turn 3D back on in Settings.');
+  });
+  window.addEventListener('pd:settings', apply);
+
+  // After the board has drawn, so the first frames of the match are not held up.
+  (window.requestIdleCallback || function (run) { setTimeout(run, 300); })(apply, { timeout: 1500 });
 })();

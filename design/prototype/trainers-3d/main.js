@@ -15,19 +15,33 @@ canvas.className = 't3d';
 canvas.setAttribute('aria-hidden', 'true');
 viewport.append(canvas);
 
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-renderer.setClearColor(0, 0);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.autoClear = false;
+// Without WebGL nothing is built: the board keeps the 2D figures and the page stays clean.
+let renderer = null;
+function createRenderer() {
+  try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); }
+  catch { canvas.remove(); return false; }
+  renderer.setClearColor(0, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.autoClear = false;
+  return true;
+}
 
 /* ---------- Platform ---------- */
+// The stone and its cracks are the same for both platforms: painted once, and only the materials go per platform.
+let sheets = null;
+const stoneSheets = () => sheets ??= {
+  lower: [Stone.lowerSide(), sideCracks(13)], upper: [Stone.upperSide(), sideCracks(47)],
+  top: [Stone.top(), topCracks()], tread: [Stone.tread(), stepCracks(31)], riser: [Stone.step(), stepCracks(58)]
+};
+
 function buildPlatform() {
   const group = new THREE.Group();
   const ink = outlineMaterial(0.014);
-  const painted = (map, cracks, shade = 0xffffff) => crackable(toon(shade, { map }), cracks);
-  const top = painted(Stone.top(), topCracks()), tread = painted(Stone.tread(), stepCracks(31)), riser = painted(Stone.step(), stepCracks(58), 0xc9ced2);
-  const stone = [painted(Stone.lowerSide(), sideCracks(13)), painted(Stone.upperSide(), sideCracks(47)), top, tread, riser];
+  const sheet = stoneSheets();
+  const painted = ([map, cracks], shade = 0xffffff) => crackable(toon(shade, { map }), cracks);
+  const top = painted(sheet.top), tread = painted(sheet.tread), riser = painted(sheet.riser, 0xc9ced2);
+  const stone = [painted(sheet.lower), painted(sheet.upper), top, tread, riser];
   const crease = new LineMaterial({ color: 0x23272d, linewidth: 0.017, worldUnits: true });
   const tier = (radius, height, y, sides) => part(group, new THREE.CylinderGeometry(radius, radius, height, 8).toNonIndexed(), [sides, top, top], ink, [0, y, 0], [0, Math.PI / 8, 0]);
   for (const mesh of [tier(1.18, 0.24, 0.12, stone[0]), tier(0.93, 0.26, 0.37, stone[1])]) { mesh.geometry.computeVertexNormals(); }
@@ -85,10 +99,11 @@ function createActor(name, { colors, pitch, facing, turn, size }) {
 }
 
 // You stand with your back to us, turned to the rival; the rival looks back at you.
-const actors = {
+let actors = null;
+const createActors = () => ({
   me: createActor('me', { colors: { vest: 0xbd4433, pants: 0x6c9fb6, hair: 0x5a4034, strap: 0xd2a448, pack: 0xa07a46 }, pitch: 0.42, facing: Math.PI - 0.5, turn: -0.12, size: 0.96 }),
   foe: createActor('foe', { colors: { vest: 0x44709f, pants: 0x6a6c7c, hair: 0x3d3338, strap: 0xc9c8c2, pack: 0x858a90 }, pitch: 0.34, facing: -0.42, turn: 0.14, size: 0.79 })
-};
+});
 
 /* ---------- Placing: the 3D platform takes the box of the 2D one, which board.js already keeps off the circle ---------- */
 const corner = new THREE.Vector3();
@@ -176,8 +191,23 @@ const CAP = 1000 / 30 - 4; // the figures move slowly: 30 per second look the sa
 
 const isQuiet = () => viewport.classList.contains('no-motion') || PD.reducedMotion.matches;
 
+// Slow-match check: from half a second after the first frame, the page must keep 45 frames per second
+// on average for 3 seconds; if not, the board goes back to 2D. Hiding the tab starts the count again.
+const WATCH = { delay: 500, length: 3000, fps: 45 };
+let watch = null;
+function watched(now) {
+  if (!watch || !watch.from || now < watch.from) return false;
+  watch.frames++;
+  if (now - watch.from < WATCH.length) return false;
+  const slow = watch.frames / ((now - watch.from) / 1000) < WATCH.fps;
+  watch = null;
+  if (slow) show(false, 'slow');
+  return slow;
+}
+
 function draw(now) {
   frame = requestAnimationFrame(draw);
+  if (watched(now)) return;
   const quiet = isQuiet();
   if (quiet && !still) return;
   const quake = follow();
@@ -200,27 +230,47 @@ function draw(now) {
     renderer.setScissor(x, window.innerHeight - y - h, w, h);
     renderer.render(actor.scene, actor.camera);
   }
+  if (watch && !watch.from) { watch.from = performance.now() + WATCH.delay; watch.frames = 0; }
 }
 
 // Performance mode always shows the 2D figures: on a slow computer the 3D keeps the browser busy.
-function show(next) {
-  next = next && !document.documentElement.hasAttribute('data-performance') && !renderer.getContext().isContextLost();
+// The reason says why it is off (lost, slow) so the settings can tell the player.
+let wanted = false;
+function show(next, reason = '') {
+  if (!reason) wanted = next;
+  const lost = renderer.getContext().isContextLost();
+  next = next && !document.documentElement.hasAttribute('data-performance') && !lost;
   if (next !== on) {
     on = next;
     viewport.classList.toggle('is-3d', on);
     cancelAnimationFrame(frame);
+    watch = on ? {} : null;
     if (on) { layout(); frame = requestAnimationFrame(draw); }
   }
-  document.dispatchEvent(new CustomEvent('pd:trainers3d', { detail: on }));
+  document.dispatchEvent(new CustomEvent('pd:trainers3d', { detail: { on, reason: reason || (wanted && lost ? 'lost' : '') } }));
 }
-new MutationObserver(() => { if (on) show(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-performance'] });
-canvas.addEventListener('webglcontextlost', () => show(false));
+// The graphics card dropped the 3D: the 2D figures cover at once, and the 3D comes back when it is restored.
+canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); if (on) show(false, 'lost'); });
+document.addEventListener('visibilitychange', () => { if (watch) watch = {}; });
+canvas.addEventListener('webglcontextrestored', () => { if (wanted) show(true); });
 
 window.addEventListener('resize', () => { if (on) layout(); });
 document.addEventListener('pd:attack', (event) => { if (on && !isQuiet()) actors[event.detail.side].trainer.command(); });
 new MutationObserver(() => { still = true; }).observe(viewport, { attributes: true, attributeFilter: ['data-stage', 'class'] });
-// Same hint as the 2D figure: the rival opens the profile
-viewport.addEventListener('pointerover', (event) => { actors.foe.trainer.ink.color.set(event.target.closest('.bd-rival') ? 0xff6a3a : BROWN_INK); still = true; });
+// Same hint as the 2D figure: the rival lights up on hover and on keyboard focus, and opens the profile
+function hint() {
+  if (!actors) return;
+  const rival = viewport.querySelector('.bd-rival');
+  const lit = !!rival && (rival.matches(':hover') || rival.matches(':focus-visible'));
+  actors.foe.trainer.ink.color.set(lit ? 0xff6a3a : BROWN_INK);
+  still = true;
+}
+for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout']) viewport.addEventListener(type, () => requestAnimationFrame(hint));
 
-light(0);
-PD.trainers3d = { show, actors, arena };
+if (createRenderer()) {
+  actors = createActors();
+  light(0);
+  // The shaders compile in the background before the first 3D frame, so the board does not freeze on it.
+  const ready = Promise.all(Object.values(actors).map((actor) => renderer.compileAsync(actor.scene, actor.camera))).catch(() => {});
+  PD.trainers3d = { show, ready, get actors() { return actors; }, arena };
+}

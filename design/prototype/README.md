@@ -27,7 +27,7 @@ The 3D trial uses Three.js (MIT); the notice is in `LICENSE-three.txt`.
 | `img/arena.svg` | Source art of that video. No page loads it: animating it live keeps the browser's main thread busy |
 | `board-ranked.html`, `js/pages/board-ranked.js`, `css/pages/board-ranked.css` | Ranked match: the arena breaks down in five stages, by turns or Prizes taken, whichever is further along |
 | `trainers-3d/`, `js/pages/trainers-3d.js` | Trial of the board trainers and platforms in 3D (Three.js): source and committed bundle. After a change in the source, run `npm ci && npm run build` inside `trainers-3d/` |
-| `js/pages/trainers-toggle.js`, `css/pages/trainers-3d.css` | **Trainers** bar of the board: 2D by default, and it downloads the 3D the first time it is chosen |
+| `js/pages/trainers-toggle.js`, `css/pages/trainers-3d.css` | Board trainers: the match starts in 2D and switches to the 3D once it has downloaded and compiled; back to 2D when it fails or runs slow (ADR-024). The "3D trainers" setting turns it off |
 | `media/arena-ranked-*.mp4`, `img/arena-ranked-*-still.webp` | Each Ranked stage: its change, the loop that follows, and a still for reduced motion |
 | `media/lobby-*.mp4`, `media/lobby-*-poster.jpg`, `js/pages/lobby-video.js` | Lobby video backdrops for Quick, Ranked and Friend (H.264, no audio; Ranked uncompressed to keep its detail), their first frames, and the script that loads and plays only the selected one and handles the pause button |
 | `_foundation-demo.html` | Every component on one page |
