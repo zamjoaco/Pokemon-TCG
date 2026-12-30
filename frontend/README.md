@@ -33,6 +33,6 @@ Then run `npm run e2e` in `frontend/`. It builds and starts the backend (port `8
 
 `npx playwright show-report` opens the last HTML report, with a trace of each failed test.
 
-The full match test (`e2e/match.spec.ts`) is marked `test.fixme`: no match can start until the demo decks exist (#106). Remove the mark when they do.
+The full match test (`e2e/match.spec.ts`) plays the demo decks by clicks until one player wins, so it takes longer than the others.
 
 In CI, the `e2e` job runs every night and on demand (`workflow_dispatch`), never on pull requests.

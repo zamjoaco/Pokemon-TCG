@@ -42,9 +42,9 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-06c | Notificaciones de eventos relevantes | game | E2E | En revisión (avisos por evento y un solo aviso para los recuperados, HU-08-02a) |
 | RF-06d | Reconexión robusta | game | Integración | En curso (heartbeats, reconexión automática y recarga de la vista al reconectar, HU-07-03a; falta probarla de punta a punta, HU-12-02a) |
 | RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; lobby y espera en el frontend, HU-08-01a; E2E de Playwright contra `app` para crear la sala, unirse y los errores del código, HU-12-02a) |
-| RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | En revisión (HU-08-02a; el E2E de la partida completa, HU-12-02a, está escrito y en pausa hasta los mazos de demostración, #106) |
+| RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | En revisión (HU-08-02a; con el E2E de la partida completa, HU-12-02a) |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
-| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | En revisión (HU-08-02a; el E2E de la partida completa, HU-12-02a, está escrito y en pausa hasta los mazos de demostración, #106) |
+| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | En revisión (HU-08-02a; con el E2E de la partida completa, HU-12-02a) |
 | RF-07e | Panel de acciones según fase y flags | frontend | E2E | En revisión (acciones de `legalActions` con su motivo, HU-08-02a; la línea de una vez por turno solo muestra la Energía) |
 | RF-07f | Log de acciones visible | frontend | E2E | En revisión (registro por turno, HU-08-02a) |
 | RF-07g | Notificaciones visuales | frontend | E2E | Pendiente |
@@ -67,7 +67,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RNF-03b | JaCoCo ≥ 80% global | build | Gate de CI | Pendiente |
 | RNF-03c | >90% en RuleValidator, DamageCalculator, StatusEffectManager | engine | Gate de CI | En curso (`RuleValidator` y `DamageCalculator` por encima del 90 % según JaCoCo; falta `StatusEffectManager` y el gate en CI) |
 | RNF-03d | Integración: partida completa, mulligan, evolución, knockout, victoria | game | Testcontainers | Pendiente |
-| RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | En curso (HU-12-02a: Playwright en `frontend/e2e`, con el lobby y la sala; la partida completa espera los mazos de demostración, #106; corre cada noche y a mano, no en los PR. Crear el mazo llega con el constructor) |
+| RNF-03e | E2E: crear mazo, unirse a partida, ejecutar un turno | frontend | Playwright | En curso (HU-12-02a: Playwright en `frontend/e2e`, con el lobby, la sala y la partida completa hasta que alguien gana; corre cada noche y a mano, no en los PR. Crear el mazo llega con el constructor) |
 | RNF-04 | Patrones State, Strategy, Chain of Responsibility, Observer, Repository, Facade (+ propios) | engine, game | Review + ADRs | En curso (Facade `GameEngine`, TT-05-02) |
 | RNF-04b | Engine independiente del transporte (inversión de dependencias) | engine | ArchUnit | En curso (frontera verificada con `EngineBoundaryTest`, TT-01-05; el adaptador de `game` usa solo la API pública del engine, probado en `MatchesTests`, TT-07-01; falta el transporte) |
 | RNF-05a | Sin librerías con vulnerabilidades críticas/altas | build | Dependabot + escaneo | Pendiente |

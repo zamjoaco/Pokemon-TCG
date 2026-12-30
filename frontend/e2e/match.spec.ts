@@ -4,8 +4,7 @@ import { createRoom, enterCode, expect, test } from './players';
 /** With 60-card decks one player runs out of cards well before this. */
 const MAX_MOVES = 200;
 
-// No match can start until the demo decks exist: joining a room answers HTTP 500 (#106).
-test.fixme('two players play a match until one wins', async ({ host, guest }) => {
+test('two players play a match until one wins', async ({ host, guest }) => {
   test.setTimeout(10 * 60_000);
   // On its first start the backend is still importing the cards when it begins to answer.
   await expect

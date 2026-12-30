@@ -35,13 +35,7 @@ export default defineConfig({
         `${mvnw} -B -q -pl backend/app -am -Dmaven.test.skip=true clean package && ` +
         `${java} -cp "backend/app/target/*" org.springframework.boot.loader.launch.JarLauncher`,
       cwd: root,
-      // `app` has no data source of its own yet; the defaults are the ones of `.env.example`.
-      env: {
-        SPRING_DATASOURCE_URL: `jdbc:postgresql://127.0.0.1:${env['POSTGRES_PORT'] ?? 5432}/${env['POSTGRES_DB'] ?? 'pokeduelist'}`,
-        SPRING_DATASOURCE_USERNAME: env['POSTGRES_USER'] ?? 'pokeduelist',
-        SPRING_DATASOURCE_PASSWORD: env['POSTGRES_PASSWORD'] ?? 'change-me',
-        LOGGING_LEVEL_ROOT: 'warn',
-      },
+      env: { LOGGING_LEVEL_ROOT: 'warn' },
       stdout: 'pipe',
       url: 'http://localhost:8081/api/cards?ids=xy1-1',
       timeout: 300_000,
