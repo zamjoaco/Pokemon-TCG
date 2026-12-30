@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +44,6 @@ class Matches implements MatchService {
     private static final Logger LOG = LoggerFactory.getLogger(Matches.class);
 
     private final Map<MatchId, Match> matches = new ConcurrentHashMap<>();
-    private final Set<Subscription> earlySubscriptions = ConcurrentHashMap.newKeySet();
     private final SecureRandom seeds = new SecureRandom();
     private final DemoDecks decks;
     private final ApplicationEventPublisher publisher;
@@ -63,11 +62,6 @@ class Matches implements MatchService {
             throw new IllegalStateException("the engine did not start match " + matchId.value());
         }
         var match = new Match(engine, started.state());
-        for (PlayerId player : List.of(HOST, GUEST)) {
-            if (earlySubscriptions.remove(new Subscription(matchId, player))) {
-                match.subscribed.add(player);
-            }
-        }
         synchronized (match) {
             if (matches.putIfAbsent(matchId, match) != null) {
                 throw new IllegalStateException("match already started: " + matchId.value());
@@ -95,31 +89,19 @@ class Matches implements MatchService {
 
     @Override
     public MatchUpdate current(MatchId matchId, PlayerId player) {
+        return current(matchId, player, OptionalLong.empty());
+    }
+
+    @Override
+    public MatchUpdate current(MatchId matchId, PlayerId player, OptionalLong afterSeq) {
         Match match = find(matchId);
         synchronized (match) {
-            return updateFor(match, player, List.of());
+            List<GameEvent> events = match.events.stream()
+                    .filter(event -> afterSeq.isEmpty() || event.seq() > afterSeq.getAsLong())
+                    .map(event -> event.visibleTo(player)).flatMap(Optional::stream).toList();
+            return updateForVisible(match, player, events);
         }
     }
-
-    /** Returns a one-time catch-up update for events published before this player's first match subscription. */
-    Optional<MatchUpdate> firstSubscription(MatchId matchId, PlayerId player) {
-        Match match = matches.get(matchId);
-        if (match == null) {
-            earlySubscriptions.add(new Subscription(matchId, player));
-            return Optional.empty();
-        }
-        synchronized (match) {
-            if (match.subscribed.contains(player)) {
-                return Optional.empty();
-            }
-            match.subscribed.add(player);
-            List<GameEvent> pending = List.copyOf(match.pendingEvents.get(player));
-            match.pendingEvents.get(player).clear();
-            return Optional.of(updateFor(match, player, pending));
-        }
-    }
-
-    private record Subscription(MatchId matchId, PlayerId player) { }
 
     /** The complete state, which never leaves the module: tests check the messages against it. */
     GameState state(MatchId matchId) {
@@ -138,13 +120,11 @@ class Matches implements MatchService {
     }
 
     private void publish(Match match, List<GameEvent> events) {
+        match.events.addAll(events);
         for (PlayerId player : List.of(match.state.first().id(), match.state.second().id())) {
             try {
                 List<GameEvent> visible = events.stream().map(event -> event.visibleTo(player))
                         .flatMap(Optional::stream).toList();
-                if (!match.subscribed.contains(player)) {
-                    match.pendingEvents.get(player).addAll(visible);
-                }
                 MatchUpdate update = updateForVisible(match, player, visible);
                 publisher.publishEvent(new MatchUpdated(match.state.matchId(), player, update));
             } catch (RuntimeException e) {
@@ -153,11 +133,6 @@ class Matches implements MatchService {
                 LOG.error("Could not deliver an update of match {}", match.state.matchId().value(), e);
             }
         }
-    }
-
-    private static MatchUpdate updateFor(Match match, PlayerId player, List<GameEvent> events) {
-        return updateForVisible(match, player,
-                events.stream().map(event -> event.visibleTo(player)).flatMap(Optional::stream).toList());
     }
 
     private static MatchUpdate updateForVisible(Match match, PlayerId player, List<GameEvent> events) {
@@ -171,15 +146,12 @@ class Matches implements MatchService {
     private static final class Match {
 
         private final GameEngine engine;
-        private final Map<PlayerId, List<GameEvent>> pendingEvents = new ConcurrentHashMap<>();
-        private final Set<PlayerId> subscribed = ConcurrentHashMap.newKeySet();
+        private final List<GameEvent> events = new ArrayList<>();
         private GameState state;
 
         private Match(GameEngine engine, GameState state) {
             this.engine = engine;
             this.state = state;
-            pendingEvents.put(HOST, new ArrayList<>());
-            pendingEvents.put(GUEST, new ArrayList<>());
         }
     }
 }
