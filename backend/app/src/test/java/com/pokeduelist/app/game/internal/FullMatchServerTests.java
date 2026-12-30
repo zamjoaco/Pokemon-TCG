@@ -167,9 +167,14 @@ class FullMatchServerTests {
             if (reloadEveryStep) {
                 for (var player : keys.entrySet()) {
                     JsonNode reloaded = body(get("/api/matches/" + matchId.value())
-                            .header("X-Player-Key", player.getValue()));
+                            .header("X-Player-Key", player.getValue()).param("afterSeq", Long.toString(Long.MAX_VALUE)));
                     assertThat(reloaded.get("events")).isEmpty();
                     assertMessage(reloaded, player.getKey(), matches.state(matchId));
+                    // The whole stored history, filtered for this player
+                    JsonNode history = body(get("/api/matches/" + matchId.value())
+                            .header("X-Player-Key", player.getValue()));
+                    assertThat(history.get("events")).isNotEmpty();
+                    assertMessage(history, player.getKey(), matches.state(matchId));
                 }
             }
         }

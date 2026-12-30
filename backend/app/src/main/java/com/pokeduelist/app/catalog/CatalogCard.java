@@ -15,6 +15,7 @@ public record CatalogCard(
         List<String> subtypes,
         Integer hp,
         List<String> types,
+        List<String> retreatCost,
         List<String> abilities,
         List<Attack> attacks,
         List<TypeValue> weaknesses,

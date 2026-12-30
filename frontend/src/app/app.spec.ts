@@ -3,6 +3,9 @@ import { provideRouter, Router } from '@angular/router';
 import { NEVER } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
+import { FakeCardCatalog, FakeMatchSocket } from './board/testing/fakes';
+import { CardCatalog } from './cards/card-catalog';
+import { MatchSocket } from './match-socket/match-socket';
 import { PlayerSession } from './rooms/player-session';
 import { RoomApi } from './rooms/room-api';
 
@@ -15,8 +18,10 @@ describe('App', () => {
         provideRouter(routes),
         {
           provide: RoomApi,
-          useValue: { createRoom: () => NEVER, joinRoom: () => NEVER, matchState: () => NEVER },
+          useValue: { createRoom: () => NEVER, joinRoom: () => NEVER },
         },
+        { provide: MatchSocket, useClass: FakeMatchSocket },
+        { provide: CardCatalog, useClass: FakeCardCatalog },
         {
           provide: PlayerSession,
           useValue: { save: vi.fn(), find: () => admission, clear: vi.fn() },

@@ -1,0 +1,224 @@
+<app-arena
+  [wide]="layout().wide"
+  [moving]="!reducedMotion()"
+  [paused]="backdropPaused()"
+  (pausedChange)="backdropPaused.set($event)"
+/>
+
+<div
+  class="scene"
+  [class.is-targeting]="targets().size > 0 || benchPicks()"
+  [attr.aria-busy]="busy()"
+  [attr.inert]="view().result ? '' : null"
+>
+  <h1 class="pd-sr-only">Match</h1>
+
+  <!-- Opponent -->
+  <app-plate
+    class="plate plate--foe"
+    [foe]="true"
+    [prizes]="view().turn ? view().opponent.prizeCount : null"
+    [turn]="!!view().turn && !myTurn()"
+  />
+  <app-piles
+    class="piles piles--foe"
+    [foe]="true"
+    [deck]="view().opponent.deckCount"
+    [discard]="view().opponent.discard.length"
+  />
+  <div class="foe-hand">
+    @for (offset of foeHand(); track offset) {
+      <i class="back" [style.--k]="offset"></i>
+    }
+    <span>Opponent's hand: {{ view().opponent.handCount }}</span>
+  </div>
+  <div class="bench bench--foe" role="group" aria-label="Opponent's Bench">
+    <span class="bench__label">Opponent's Bench</span>
+    @for (spot of spots; track spot) {
+      @if (view().opponent.bench[spot]; as pokemon) {
+        <app-pokemon [pokemon]="pokemon" [foe]="true" (pick)="pressPokemon(pokemon)" />
+      } @else if (spot < view().opponent.faceDownCount - 1) {
+        <div class="slot back" role="img" aria-label="Face-down card"></div>
+      } @else {
+        <div class="slot"></div>
+      }
+    }
+  </div>
+  @if (view().opponent.active; as pokemon) {
+    <app-pokemon
+      class="active active--foe"
+      [pokemon]="pokemon"
+      [foe]="true"
+      [active]="true"
+      (pick)="pressPokemon(pokemon)"
+    />
+  } @else if (view().opponent.faceDownCount) {
+    <div
+      class="active active--foe face-down back"
+      role="img"
+      aria-label="Opponent's Active Pokémon, face down"
+    ></div>
+  }
+
+  @if (view().stadium; as stadium) {
+    <button
+      type="button"
+      class="stadium"
+      [attr.aria-label]="'Stadium: ' + cards.name(stadium.card.instanceId)"
+      (click)="zoomed.set(stadium.card.cardId)"
+    >
+      <app-card-image [cardId]="stadium.card.cardId" />
+      <span>Stadium</span>
+    </button>
+  }
+
+  <!-- You -->
+  @if (view().own.active; as pokemon) {
+    <app-pokemon
+      class="active active--me"
+      [pokemon]="pokemon"
+      [active]="true"
+      [target]="isTarget(pokemon)"
+      [ready]="canAttack() && !targets().size"
+      (pick)="pressPokemon(pokemon)"
+    />
+  }
+  <div #ownBench class="bench bench--me" role="group" aria-label="Your Bench">
+    <span class="bench__label">Your Bench</span>
+    @for (spot of spots; track spot) {
+      @if (view().own.bench[spot]; as pokemon) {
+        <app-pokemon
+          [pokemon]="pokemon"
+          [target]="isTarget(pokemon)"
+          (pick)="pressPokemon(pokemon)"
+        />
+      } @else if (canPlace()) {
+        <button
+          type="button"
+          class="slot slot--free"
+          aria-label="Free Bench spot: choose a Basic Pokémon from your hand"
+          [attr.aria-pressed]="!!benchPicks()"
+          (click)="pressFreeSpot()"
+        >
+          <app-icon name="plus" />
+        </button>
+      } @else {
+        <div class="slot"></div>
+      }
+    }
+  </div>
+  <app-piles
+    class="piles piles--me"
+    [deck]="view().own.deckCount"
+    [discard]="view().own.discard.length"
+  />
+  <app-plate
+    class="plate plate--me"
+    [prizes]="view().turn ? view().own.prizeCount : null"
+    [turn]="myTurn()"
+  />
+
+  <app-hand
+    class="hand"
+    [cards]="view().own.hand"
+    [picks]="benchPicks()"
+    [held]="menu()?.step?.kind === 'hand-menu'"
+    [folded]="targets().size > 0"
+    (pick)="pressHandCard($event)"
+  />
+
+  <!-- Controls -->
+  <div class="hud">
+    <app-turn-panel [turn]="view().turn" [me]="me()" [log]="feed.log()" [(open)]="logOpen" />
+    <app-match-settings
+      [canConcede]="!!concede()"
+      [canPause]="!reducedMotion()"
+      [paused]="backdropPaused()"
+      (pausedChange)="pauseBackdrop($event)"
+      [(open)]="settingsOpen"
+      (concede)="concedeMatch()"
+    />
+  </div>
+
+  @if (view().turn; as turn) {
+    <div class="end">
+      @if (myTurn()) {
+        <p class="once" [class.is-used]="turn.flags.energyAttached">
+          @if (turn.flags.energyAttached) {
+            <app-icon name="check" />
+          }
+          <span>Energy</span>
+          <small>{{ turn.flags.energyAttached ? 'used' : 'not used yet' }}</small>
+        </p>
+      }
+      <button
+        #endButton
+        type="button"
+        class="pd-btn pd-btn--primary"
+        [attr.aria-disabled]="!endTurn() || endReason() || busy() ? 'true' : null"
+        (click)="pressEndTurn()"
+      >
+        {{ busy() ? 'Sending…' : myTurn() ? 'End turn' : 'Their turn' }}
+      </button>
+      @if (endReason(); as reason) {
+        <p class="end__reason">{{ reason }}</p>
+      }
+    </div>
+  }
+
+  <p class="prompt" role="status" [class.is-empty]="!prompt()">
+    {{ prompt() }}
+    @if (cancellable()) {
+      <button type="button" class="pd-btn pd-btn--sm" (click)="cancel()">Cancel</button>
+    }
+  </p>
+
+  @if (choosingOpening()) {
+    <app-opening
+      class="panel"
+      [hand]="view().own.hand"
+      [busy]="busy()"
+      (confirm)="send($event)"
+      (view)="zoomed.set($event)"
+    />
+  }
+  @if (extraDraws(); as options) {
+    <section class="panel draws" aria-labelledby="draws-title">
+      <h2 id="draws-title">Draw extra cards?</h2>
+      <p>Your opponent had no Basic Pokémon in their first hand, so you may draw.</p>
+      <div class="draws__options">
+        @for (option of options; track option) {
+          <button type="button" class="pd-btn" [disabled]="busy()" (click)="draw(option)">
+            {{
+              option === '0'
+                ? "Don't draw"
+                : 'Draw ' + option + (option === '1' ? ' card' : ' cards')
+            }}
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  @if (menu(); as open) {
+    <app-card-menu
+      class="menu"
+      [class.menu--active]="open.step.kind === 'active-menu'"
+      [style.left.px]="open.step.kind === 'hand-menu' ? open.step.x : null"
+      [subject]="open.subject"
+      [title]="open.title"
+      [entries]="open.entries"
+      (view)="viewCard(open.cardId)"
+    />
+  }
+</div>
+
+<app-notices class="scene overlay" [me]="me()" [reconnecting]="reconnecting()" />
+
+@if (view().result; as result) {
+  <app-result [result]="result" [me]="me()" />
+}
+@if (zoomed(); as cardId) {
+  <app-card-zoom [cardId]="cardId" (closed)="zoomed.set(null)" />
+}
+<p class="rotate">Turn your device sideways to see the cards larger.</p>

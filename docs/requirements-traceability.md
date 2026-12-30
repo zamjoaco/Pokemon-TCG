@@ -38,15 +38,15 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-05b | Reconstrucción completa sin pérdida | game | Integración | Pendiente |
 | RF-05c | Log inmutable con turno, jugador, acción y resultado | game | Integración | Pendiente |
 | RF-06a | WebSocket bidireccional | game | Integración | En revisión (STOMP en `game` y cliente `MatchSocket` en Angular, HU-07-03a; contrato en [match-contract](match-contract.md)) |
-| RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | En curso (cada jugador recibe su vista tras cada comando, HU-07-03a; falta mostrarla en el tablero, HU-08-02a) |
-| RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
+| RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | En revisión (cada jugador recibe su vista tras cada comando, HU-07-03a; el tablero la muestra, HU-08-02a) |
+| RF-06c | Notificaciones de eventos relevantes | game | E2E | En revisión (avisos por evento y un solo aviso para los recuperados, HU-08-02a) |
 | RF-06d | Reconexión robusta | game | Integración | En curso (heartbeats, reconexión automática y recarga de la vista al reconectar, HU-07-03a; falta probarla de punta a punta, HU-12-02a) |
 | RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; lobby y espera en el frontend, HU-08-01a; falta el E2E contra `app`, HU-12-02a) |
-| RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
+| RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | En revisión (HU-08-02a; falta el E2E, HU-12-02a) |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
-| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
-| RF-07e | Panel de acciones según fase y flags | frontend | E2E | Pendiente |
-| RF-07f | Log de acciones visible | frontend | E2E | Pendiente |
+| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | En revisión (HU-08-02a; falta el E2E, HU-12-02a) |
+| RF-07e | Panel de acciones según fase y flags | frontend | E2E | En revisión (acciones de `legalActions` con su motivo, HU-08-02a; la línea de una vez por turno solo muestra la Energía) |
+| RF-07f | Log de acciones visible | frontend | E2E | En revisión (registro por turno, HU-08-02a) |
 | RF-07g | Notificaciones visuales | frontend | E2E | Pendiente |
 | RF-07h | Habilidades usables desde el tablero | frontend, engine | E2E | Pendiente |
 | RF-07i | (Opcional) Animaciones | frontend | Revisión visual | Pendiente |

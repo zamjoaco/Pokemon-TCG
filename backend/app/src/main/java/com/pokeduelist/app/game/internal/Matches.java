@@ -20,9 +20,11 @@ import com.pokeduelist.engine.model.GameState;
 import com.pokeduelist.engine.model.MatchId;
 import com.pokeduelist.engine.model.PlayerId;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,9 +89,17 @@ class Matches implements MatchService {
 
     @Override
     public MatchUpdate current(MatchId matchId, PlayerId player) {
+        return current(matchId, player, OptionalLong.empty());
+    }
+
+    @Override
+    public MatchUpdate current(MatchId matchId, PlayerId player, OptionalLong afterSeq) {
         Match match = find(matchId);
         synchronized (match) {
-            return updateFor(match, player, List.of());
+            List<GameEvent> events = match.events.stream()
+                    .filter(event -> afterSeq.isEmpty() || event.seq() > afterSeq.getAsLong())
+                    .map(event -> event.visibleTo(player)).flatMap(Optional::stream).toList();
+            return updateForVisible(match, player, events);
         }
     }
 
@@ -110,9 +120,12 @@ class Matches implements MatchService {
     }
 
     private void publish(Match match, List<GameEvent> events) {
+        match.events.addAll(events);
         for (PlayerId player : List.of(match.state.first().id(), match.state.second().id())) {
             try {
-                MatchUpdate update = updateFor(match, player, events);
+                List<GameEvent> visible = events.stream().map(event -> event.visibleTo(player))
+                        .flatMap(Optional::stream).toList();
+                MatchUpdate update = updateForVisible(match, player, visible);
                 publisher.publishEvent(new MatchUpdated(match.state.matchId(), player, update));
             } catch (RuntimeException e) {
                 // The command is already applied: failing to build or deliver an update must not look like a failed
@@ -122,17 +135,18 @@ class Matches implements MatchService {
         }
     }
 
-    private static MatchUpdate updateFor(Match match, PlayerId player, List<GameEvent> events) {
+    private static MatchUpdate updateForVisible(Match match, PlayerId player, List<GameEvent> events) {
         return new MatchUpdate(
                 match.engine.view(match.state, player),
                 match.engine.legalActions(match.state, player),
-                events.stream().map(event -> event.visibleTo(player)).flatMap(Optional::stream).toList());
+                events);
     }
 
     /** {@code state} is guarded by the monitor of the instance. */
     private static final class Match {
 
         private final GameEngine engine;
+        private final List<GameEvent> events = new ArrayList<>();
         private GameState state;
 
         private Match(GameEngine engine, GameState state) {
