@@ -25,6 +25,7 @@ Reglas de trabajo en [`../proceso/scrum.md`](../proceso/scrum.md). Requisitos en
 | EP-11 | Observabilidad y despliegue | EX-02, EX-08, EX-11 | Should | v0.6 | B | 30 |
 | EP-12 | Calidad: tests e integración | RNF-03 | Must | transversal | A y B | 25 |
 | EP-13 | 3D, avatar y extras | EX-10, EX-12, EX-13 (visual), EX-14, RF-02op | Could | v1.x | A y B | a estimar |
+| EP-14 | Mercado entre jugadores | EX-18 | Could | v1.x | B | 37 |
 
 ## Estimación honesta
 Suma aproximada de v1.0 (EP-01 a EP-12): **unos 500 puntos**. Con 10 puntos por sprint son **unos 50 sprints (cerca de un año)**. Son números gruesos y se corrigen con la velocidad real a partir del Sprint 3.

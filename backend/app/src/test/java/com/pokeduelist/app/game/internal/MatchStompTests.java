@@ -386,6 +386,8 @@ class MatchStompTests {
             client.session.subscribe(queue, client);
             assertThat(subscriptions.handled.poll(WAIT_SECONDS, TimeUnit.SECONDS)).isEqualTo(queue);
         }
+        // The server sends nothing on subscribe: a player already in a started match recovers the snapshot
+        // through the REST match endpoint.
         return client;
     }
 

@@ -67,9 +67,6 @@ export class RoomError extends Error {
   }
 }
 
-/** Whether the second player has joined. */
-export type MatchState = 'WAITING' | 'STARTED';
-
 /** Codes have 6 characters and no 0/O or 1/I/L. */
 export const ROOM_CODE_PATTERN = /^[A-HJKMNP-Z2-9]{6}$/;
 

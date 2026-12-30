@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market · PokéDuelist</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/friends.css">
+  <link rel="stylesheet" href="css/pages/store.css">
+  <link rel="stylesheet" href="css/pages/market.css">
+</head>
+<body data-shell>
+  <main class="pd-main">
+    <div class="pd-head st-head">
+      <h1 class="pd-page-title">Market</h1>
+      <div class="pd-tablist" role="tablist" aria-label="Market sections">
+        <button type="button" class="pd-tab" role="tab" id="t-browse" aria-controls="m-browse" aria-selected="true">Browse</button>
+        <button type="button" class="pd-tab" role="tab" id="t-selling" aria-controls="m-selling">My listings <span class="pd-badge" id="selling-count" hidden></span></button>
+        <button type="button" class="pd-tab" role="tab" id="t-offers" aria-controls="m-offers">My offers <span class="pd-badge" id="offers-count" hidden></span></button>
+      </div>
+      <div class="pd-head__end st-headend">
+        <p class="st-balance" id="balance"></p>
+        <button type="button" class="st-reset" id="reset" title="Restore the demo market, store and coins">Reset demo</button>
+        <button type="button" class="pd-btn pd-btn--sm" id="sell">Sell a card</button>
+      </div>
+    </div>
+
+    <section class="pd-tabpanel st-view mk-view" role="tabpanel" id="m-browse" aria-labelledby="t-browse">
+      <div class="st-browse">
+        <div class="st-filters" role="search" aria-label="Filter listings">
+          <div id="f-mode"></div>
+          <div class="shop-types" id="f-types" role="group" aria-label="Types"></div>
+          <div class="st-search">
+            <label class="pd-sr-only" for="f-name">Search by name</label>
+            <input class="pd-input" id="f-name" type="search" placeholder="Search by name" autocomplete="off" maxlength="60">
+          </div>
+        </div>
+        <ul class="st-grid mk-grid" id="listings"></ul>
+        <p class="pd-muted" id="listings-none" hidden>No listing matches those filters. Clear one to see more.</p>
+        <div class="st-foot">
+          <label class="st-check"><input type="checkbox" id="f-missing"> Only cards I don't own</label>
+          <div id="pager"></div>
+        </div>
+      </div>
+      <aside class="st-counter mk-counter" id="listing" aria-label="Selected listing"></aside>
+    </section>
+
+    <section class="pd-tabpanel st-view mk-view" role="tabpanel" id="m-selling" aria-labelledby="t-selling" hidden>
+      <div class="st-browse">
+        <ul class="mk-rows" id="selling"></ul>
+        <div class="st-foot"><p class="pd-muted mk-hint">A listed card leaves your collection until it sells or you take it back.</p><div id="selling-pager"></div></div>
+      </div>
+      <aside class="st-counter mk-counter" id="mine" aria-label="Selected listing of yours"></aside>
+    </section>
+
+    <section class="pd-tabpanel st-view mk-view" role="tabpanel" id="m-offers" aria-labelledby="t-offers" hidden>
+      <div class="st-browse">
+        <ul class="mk-rows" id="offers"></ul>
+        <div class="st-foot"><p class="pd-muted mk-hint">What you put up stays set aside until the offer ends.</p><div id="offers-pager"></div></div>
+      </div>
+      <aside class="st-counter mk-counter" id="offer" aria-label="Selected offer"></aside>
+    </section>
+  </main>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/friends.js"></script>
+  <script src="js/pages/store-common.js"></script>
+  <script src="js/pages/market.js"></script>
+</body>
+</html>

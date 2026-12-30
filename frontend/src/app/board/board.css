@@ -1,0 +1,331 @@
+/* A fixed 1310x714 scene over the arena, scaled to the window by boardLayout. */
+:host {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.scene {
+  /* The controls use the room around the scene, up to a limit so they never drift away. */
+  --rise: min(var(--edge, 0px), 110px);
+  --out: min(var(--side, 0px), 200px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1310px;
+  height: 714px;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+}
+
+.scene > * {
+  position: absolute;
+}
+
+/* Players: theirs top right, yours bottom left. */
+.plate--foe {
+  right: 16px;
+  top: calc(12px - var(--rise));
+}
+
+.plate--me {
+  left: calc(16px - var(--out));
+  bottom: calc(16px - var(--edge, 0px));
+}
+
+.piles--foe {
+  left: 940px;
+  top: 264px;
+}
+
+.piles--me {
+  left: 254px;
+  top: 380px;
+}
+
+.back {
+  border: 2px solid #eef0f4;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle, #eef0f4 0 4px, transparent 5px),
+    linear-gradient(135deg, var(--ember) 0 50%, #7a2416 50%);
+}
+
+.foe-hand {
+  left: 928px;
+  top: 126px;
+  width: 190px;
+  height: 82px;
+}
+
+.foe-hand i {
+  position: absolute;
+  left: 78px;
+  top: 4px;
+  width: 34px;
+  height: 48px;
+  box-shadow: -1px 1px 4px rgb(0 0 0 / 0.5);
+  transform: translateX(calc(var(--k) * 14px)) rotate(calc(var(--k) * 2deg));
+}
+
+.foe-hand span {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  padding: 0 8px;
+  font-size: 0.75rem;
+  line-height: 18px;
+  white-space: nowrap;
+  background: rgb(11 13 17 / 0.85);
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+/* The Actives mirror each other through the center of the field. */
+.active--foe {
+  left: 730px;
+  bottom: 380px;
+}
+
+.active--me {
+  left: 410px;
+  top: 346px;
+}
+
+.face-down {
+  width: 170px;
+  height: 237px;
+  border-width: 5px;
+  border-radius: 8px;
+}
+
+.bench {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.bench--foe {
+  left: 272px;
+  top: 126px;
+}
+
+.bench--me {
+  left: 640px;
+  top: 468px;
+}
+
+.bench__label {
+  position: absolute;
+  left: 0;
+  top: -39px;
+  padding: 0 8px;
+  font: 800 0.8125rem/20px var(--font-display);
+  text-transform: uppercase;
+  background: #1d4a70;
+  border-radius: 2px;
+}
+
+.bench--foe .bench__label {
+  background: #6b2618;
+}
+
+.slot {
+  width: 80px;
+  height: 112px;
+  border: 2px solid rgb(233 230 222 / 0.2);
+  border-radius: 6px;
+}
+
+.slot:not(.back) {
+  background: rgb(11 13 17 / 0.45);
+}
+
+.bench--foe .slot {
+  width: 72px;
+  height: 100px;
+}
+
+.slot--free {
+  --icon-size: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-color: rgb(233 230 222 / 0.5);
+  box-shadow: inset 0 3px 12px rgb(0 0 0 / 0.67);
+}
+
+.slot--free:is(:hover, [aria-pressed='true']) {
+  background: rgb(181 154 98 / 0.4);
+  border-color: var(--sun);
+}
+
+.stadium {
+  left: 619px;
+  top: 296px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 72px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.stadium span {
+  padding: 0 8px;
+  font-size: 0.75rem;
+  background: rgb(11 13 17 / 0.85);
+}
+
+:is(.slot, .stadium):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--on-accent);
+}
+
+.hand {
+  left: 274px;
+  right: 226px;
+  bottom: calc(-1 * var(--edge, 0px));
+  z-index: 10;
+}
+
+/* Choosing: the rest goes dark but stays solid, so the floor does not show through the cards. */
+.is-targeting app-pokemon:not(.is-target),
+.is-targeting .hand:not(.is-picking) {
+  filter: brightness(0.42) saturate(0.7);
+}
+
+.hud {
+  left: calc(16px - var(--out));
+  top: calc(16px - var(--rise));
+  z-index: 16;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.end {
+  right: calc(16px - var(--out));
+  bottom: calc(16px - var(--edge, 0px));
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  width: 200px;
+}
+
+.end .pd-btn {
+  padding-inline: var(--space-3);
+}
+
+.end .pd-btn:focus-visible {
+  outline-color: #fff;
+}
+
+.once,
+.end__reason {
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  line-height: 26px;
+  background: rgb(11 13 17 / 0.85);
+  border-radius: 2px;
+}
+
+.once {
+  --icon-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.once small {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+
+.once.is-used {
+  color: var(--ink-soft);
+}
+
+.once.is-used span {
+  text-decoration: line-through;
+}
+
+.prompt {
+  left: 704px;
+  top: 380px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 4px 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--sun);
+  clip-path: var(--clip-cut);
+}
+
+/* It stays in the page so that screen readers announce its text. */
+.prompt.is-empty {
+  visibility: hidden;
+}
+
+.panel {
+  left: 50%;
+  top: 122px;
+  z-index: 8;
+  width: max-content;
+  max-width: 940px;
+  translate: -50%;
+}
+
+.draws {
+  top: 220px;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: rgb(21 23 25 / 0.95);
+  border-top: 3px solid var(--ember);
+  box-shadow: var(--shadow-lg);
+}
+
+.draws__options {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.menu {
+  z-index: 20;
+  bottom: calc(214px + min(27px, var(--edge, 0px)));
+}
+
+.menu--active {
+  left: 592px;
+  top: 350px;
+  bottom: auto;
+}
+
+.overlay {
+  z-index: 12;
+  pointer-events: none;
+}
+
+.rotate {
+  display: none;
+}
+
+/* Portrait: the scene shrinks to the width, so say how to see it better. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .rotate {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 16px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: var(--space-2) var(--space-4);
+    background: var(--surface);
+    translate: -50%;
+  }
+}

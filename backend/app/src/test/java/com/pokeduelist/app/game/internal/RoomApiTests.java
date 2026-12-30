@@ -9,6 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.pokeduelist.app.TestcontainersConfiguration;
 import com.pokeduelist.app.game.DemoDecks;
+import com.pokeduelist.app.game.MatchService;
+import com.pokeduelist.engine.api.Command;
+import com.pokeduelist.engine.model.MatchId;
+import com.pokeduelist.engine.model.PlayerId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +45,9 @@ class RoomApiTests {
     @Autowired
     private JsonMapper json;
 
+    @Autowired
+    private MatchService matches;
+
     private MockMvc mvc;
 
     @BeforeEach
@@ -49,7 +56,7 @@ class RoomApiTests {
     }
 
     @Test
-    void twoPlayersSeeTheirOwnViewOnly() throws Exception {
+    void lateGuestRecoversVisibleEventsAndCanContinueAfterASequence() throws Exception {
         JsonNode host = admission("/api/rooms", 201);
 
         mvc.perform(view(host, host.get("key").stringValue()))
@@ -71,7 +78,40 @@ class RoomApiTests {
                     .andExpect(jsonPath("$.view.own.prizes").doesNotExist())
                     .andExpect(jsonPath("$.view.opponent.handCount").value(7))
                     .andExpect(jsonPath("$.view.opponent.hand").doesNotExist())
-                    .andExpect(jsonPath("$.events").isEmpty());
+                    .andExpect(jsonPath("$.events").isArray());
+        }
+
+        String guestKey = guest.get("key").stringValue();
+        var recovered = mvc.perform(view(guest, guestKey))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.events[?(@.type == 'GAME_STARTED')]").exists())
+                .andExpect(jsonPath("$.events[?(@.type == 'CARDS_DRAWN' && @.actor == 'p2')].payload.cards").exists())
+                .andExpect(jsonPath("$.events[?(@.type == 'CARDS_DRAWN' && @.actor == 'p1')].payload.cards").doesNotExist())
+                .andExpect(jsonPath("$.events[?(@.type == 'CARDS_DRAWN' && @.actor == 'p1')].payload.count").value(7))
+                .andReturn().getResponse().getContentAsString();
+        JsonNode initial = json.readTree(recovered);
+        long lastSequence = initial.get("events").get(initial.get("events").size() - 1).get("seq").longValue();
+
+        matches.submit(new MatchId(guest.get("matchId").stringValue()), new PlayerId("p2"), new Command.Concede());
+        mvc.perform(get("/api/matches/" + guest.get("matchId").stringValue())
+                        .header("X-Player-Key", guestKey).param("afterSeq", Long.toString(lastSequence)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.events").isArray())
+                .andExpect(jsonPath("$.events.length()").value(1))
+                .andExpect(jsonPath("$.events[0].type").value("GAME_ENDED"));
+    }
+
+    @Test
+    void rejectsMalformedAfterSequence() throws Exception {
+        JsonNode host = admission("/api/rooms", 201);
+        admission("/api/rooms/" + host.get("code").stringValue() + "/join", 200);
+
+        for (String value : new String[] {"-2", "not-a-number", "1.5"}) {
+            mvc.perform(get("/api/matches/" + host.get("matchId").stringValue())
+                            .header("X-Player-Key", host.get("key").stringValue()).param("afterSeq", value))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.type").value("ERROR"))
+                    .andExpect(jsonPath("$.code").value("MALFORMED_MESSAGE"));
         }
     }
 

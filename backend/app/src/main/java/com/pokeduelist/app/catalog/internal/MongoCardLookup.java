@@ -22,7 +22,7 @@ class MongoCardLookup implements CardLookup {
 
     private static CatalogCard toCatalogCard(Card card) {
         return new CatalogCard(card.id(), card.name(), CatalogCard.Supertype.valueOf(card.supertype().name()),
-                card.subtypes(), card.hp(), card.types(),
+                card.subtypes(), card.hp(), card.types(), card.retreatCost(),
                 card.abilities().stream().map(Card.Ability::name).toList(),
                 card.attacks().stream()
                         .map(attack -> new CatalogCard.Attack(

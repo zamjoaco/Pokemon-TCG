@@ -137,7 +137,7 @@ Numbers that change use tabular figures.
 
 ## Layout
 
-- **Shell:** a 72px icon rail that opens to 224px over the page on hover or keyboard focus, with no collapse button; a bottom bar at 700px and below. The player block at the foot is the only way into the profile; under it, a settings gear and, once open, log out (always shown on touch; inside settings on the bottom bar).
+- **Shell:** a 72px icon rail that opens to 224px over the page on hover or keyboard focus, with no collapse button; a bottom bar at 700px and below (icons only at 440px and below, with the names kept for screen readers). The player block at the foot is the only way into the profile; under it, a settings gear and, once open, log out (always shown on touch; inside settings on the bottom bar).
 - **Friends:** a sidebar button, not a page, with the unread count on it. It opens a 320px drawer beside the rail (full width on phones) over the page. The list shows each friend's state by color, shape and words: online (dot), in a match (diamond), offline (ring, dimmed). Choosing a friend swaps the list for the chat in the same drawer. Send is a plain button, so the page keeps its one ember action.
 - **Content:** max width 1280px, padding 24px 32px.
 - **Heading line:** title, related status and controls share one row. No row exists only to hold a button.
@@ -186,6 +186,16 @@ One tab per job: Packs, Cards, Card backs and My packs. The balance sits in the 
 - **Card backs:** a named, priced grid; the counter has the fan preview and applies one back to all decks or one per deck, with the same deck picker as the lobby.
 - **Buying:** purchases of 600 coins or more ask for confirmation. What is bought or pulled counts as owned on every page.
 - **My packs:** two modes, switched on the heading line. "One kind" shows each stored pack on its own tile, grouped in arena and type packs, with its count, in even rows that stretch to fill the width so no slot is left empty; choosing one puts it on a narrow counter with how many to open, the chance of each rarity it can give for that amount, and the open button. "Mega opening" sets how many of each kind go in, beside the same list. Odds are by rarity only, never per card, and stay small. The result is saved before anything animates.
+
+## Market
+
+Players sell, trade and auction cards to each other. Three tabs: Browse, My listings and My offers. The balance on the heading line also says how much is set aside. It follows the store: choose on the left, act on the counter on the right, one ember action.
+
+- **Browse:** a priced showcase, ten listings a page. Under each card, what it takes: a price and "Buy now", a card name and "Trade", or the current bid with its time left. An auction also carries a gavel, and in its last two minutes the time turns ember and says "Ending".
+- **Counter:** the card and who sells it side by side, then the terms. A trade shows the card asked for and how many the player has. Make an offer is secondary; Message is a text link.
+- **My listings and My offers:** a row list, with offers to accept or reject and withdrawals on the counter.
+- **Saying what is at stake:** the fee and what the seller receives before publishing or accepting, why a card cannot be listed or offered (a finish level, or the deck that uses it), and a confirmation before anything that cannot be undone (buying, trading, accepting, taking back a listing that has offers). A bid needs none: it comes back if outbid.
+- **Phones:** the counter sits under the list and scrolls into view when something is chosen.
 
 ## Match board
 

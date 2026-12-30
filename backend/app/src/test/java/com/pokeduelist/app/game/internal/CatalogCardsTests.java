@@ -97,7 +97,7 @@ class CatalogCardsTests {
     void refusesDamageAndModifiersTheEngineCannotApply(String damage, String weakness, String resistance,
             String problem) {
         var card = new CatalogCard("x-1", "Testmon", CatalogCard.Supertype.POKEMON, List.of("Basic"), 60,
-                List.of("Grass"), List.of(), List.of(new CatalogCard.Attack("Hit", List.of("Grass"), damage, null)),
+                List.of("Grass"), List.of(), List.of(), List.of(new CatalogCard.Attack("Hit", List.of("Grass"), damage, null)),
                 List.of(new CatalogCard.TypeValue("Fire", weakness)),
                 List.of(new CatalogCard.TypeValue("Water", resistance)));
         CardLookup lookup = ids -> List.of(card);
@@ -115,7 +115,7 @@ class CatalogCardsTests {
     void refusesEvolutions(String subtype, String other) {
         var subtypes = other == null ? List.of(subtype) : List.of(subtype, other);
         var card = new CatalogCard("x-2", "Testmon", CatalogCard.Supertype.POKEMON, subtypes, 90,
-                List.of("Grass"), List.of(), List.of(), List.of(), List.of());
+                List.of("Grass"), List.of(), List.of(), List.of(), List.of(), List.of());
         CardLookup lookup = ids -> List.of(card);
 
         assertThatThrownBy(() -> new CatalogCards(lookup).load(List.of(new CardId("x-2"))))
@@ -125,7 +125,7 @@ class CatalogCardsTests {
     @Test
     void refusesUnknownSpecialEnergies() {
         var rainbow = new CatalogCard("xy1-131", "Rainbow Energy", CatalogCard.Supertype.ENERGY, List.of("Special"),
-                null, List.of(), List.of(), List.of(), List.of(), List.of());
+                null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         CardLookup lookup = ids -> List.of(rainbow);
 
         assertThatThrownBy(() -> new CatalogCards(lookup).load(List.of(new CardId("xy1-131"))))

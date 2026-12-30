@@ -1,0 +1,145 @@
+:host {
+  --card-w: 80px;
+  --type-size: 19px;
+  display: grid;
+  grid-template-columns: var(--card-w);
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  width: var(--card-w);
+  transition: filter var(--dur-base) var(--ease-out);
+}
+
+:host(.is-foe) {
+  --card-w: 72px;
+}
+
+:host(.is-active) {
+  --card-w: 170px;
+  --type-size: 24px;
+}
+
+/* The card stands on the floor: a shadow under it, none around it. */
+.card {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 14px 14px -6px rgb(0 0 0 / 0.67);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--on-accent);
+}
+
+:host(.is-ready) .card:not(:focus-visible) {
+  box-shadow:
+    0 0 0 4px var(--ember-hi),
+    0 16px 18px -4px rgb(0 0 0 / 0.8);
+}
+
+:host(.is-target) .card:not(:focus-visible) {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.energy {
+  position: absolute;
+  top: -15px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.67));
+}
+
+.energy > * + * {
+  margin-left: -5px;
+}
+
+.info {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 1px 6px 5px;
+  background: rgb(11 13 17 / 0.85);
+  border-radius: 3px;
+}
+
+/* Grows with its tags: three conditions fit in one line. */
+:host(.is-active) .info {
+  width: max-content;
+  min-width: 100%;
+  max-width: 270px;
+}
+
+/* Theirs reads from the far side: HP above the card, Energy on the edge that faces yours. */
+:host(.is-active.is-foe) .info {
+  order: -1;
+}
+
+:host(.is-active.is-foe) .energy {
+  top: auto;
+  bottom: -15px;
+}
+
+.hp {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: 800 0.9375rem/1.3 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+:host(.is-active) .hp {
+  font-size: 1.125rem;
+}
+
+.bar {
+  height: 5px;
+  background: rgb(0 0 0 / 0.67);
+}
+
+:host(.is-active) .bar {
+  height: 7px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--leaf);
+  transition: width var(--dur-pop) var(--ease-out);
+}
+
+.bar.is-low i {
+  background: var(--ember-hi);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.tag {
+  --icon-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  border-radius: 2px;
+}
+
+.tag--condition {
+  color: var(--on-accent);
+  background: var(--type-color);
+}

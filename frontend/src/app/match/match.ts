@@ -1,73 +1,92 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  catchError,
-  EMPTY,
-  exhaustMap,
-  map,
-  Observable,
-  of,
-  switchMap,
-  takeWhile,
-  timeout,
-  timer,
-} from 'rxjs';
+import { Board } from '../board/board';
+import { BoardCards } from '../board/board-cards';
+import { MatchFeed } from '../board/match-feed';
+import { MatchSocket } from '../match-socket/match-socket';
 import { PlayerSession } from '../rooms/player-session';
-import { RoomApi } from '../rooms/room-api';
-import { Admission, MatchState, RoomError } from '../rooms/room.models';
+import { Admission } from '../rooms/room.models';
 
-const POLL_MS = 2000;
-/** A request that hangs longer than this counts as a failed poll, so the next tick can retry. */
-const POLL_TIMEOUT_MS = 5000;
 const COPY_FEEDBACK_MS = 2000;
 
-type PollResult = MatchState | 'REJECTED' | 'UNREACHABLE';
-
-/**
- * Waiting room of a match. Placeholder: the board (HU-08-02a) replaces the STARTED view and the
- * STOMP subscription (HU-07-03a) replaces the polling.
- */
+/** The page of one match: the waiting room until there is a view, then the board. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [Board, RouterLink],
+  // Here and not in the board: the feed has to be listening before the socket connects.
+  providers: [BoardCards, MatchFeed],
   selector: 'app-match',
   styleUrl: './match.css',
   templateUrl: './match.html',
 })
 export class Match {
-  private readonly api = inject(RoomApi);
+  private readonly socket = inject(MatchSocket);
   private readonly session = inject(PlayerSession);
   private readonly router = inject(Router);
+  protected readonly feed = inject(MatchFeed);
 
   private readonly codeElement = viewChild<ElementRef<HTMLElement>>('codeText');
 
   /** What the page may show. The key stays out of it. */
-  protected readonly room = signal<Pick<Admission, 'code' | 'playerId'> | null>(null);
-  /** LOADING until the first answer, so a started match never flashes the waiting screen. */
-  protected readonly state = signal<MatchState | 'REJECTED' | 'LOADING'>('LOADING');
-  protected readonly reconnecting = signal(false);
+  protected readonly room = signal<Pick<Admission, 'code' | 'matchId' | 'playerId'> | null>(null);
+  protected readonly update = this.socket.update;
+  private readonly wasConnected = signal(false);
+  /** The socket gave up for a reason other than the key, so there is nothing to wait for. */
+  private readonly failed = signal(false);
+
+  protected readonly state = computed(() => {
+    if (this.socket.connectionState() === 'invalid key') return 'REJECTED';
+    if (this.failed()) return 'FAILED';
+    if (this.update()) return 'STARTED';
+    // Only once the server says so: a reload of a running match must not flash the waiting room.
+    // The match starts when the guest joins, so a guest never waits for an opponent.
+    return this.socket.notStarted() && this.room()?.playerId !== 'p2' ? 'WAITING' : 'LOADING';
+  });
+  protected readonly reconnecting = computed(
+    () => this.wasConnected() && this.socket.connectionState() !== 'connected',
+  );
   protected readonly copyResult = signal<'' | 'Copied' | 'Copy failed'>('');
 
   private copyTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     inject(ActivatedRoute)
-      .paramMap.pipe(
-        map((params) => params.get('matchId') ?? ''),
-        switchMap((matchId) => this.follow(matchId)),
-        takeUntilDestroyed(),
-      )
-      .subscribe((result) => this.show(result));
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.copyTimer));
+      .paramMap.pipe(takeUntilDestroyed())
+      .subscribe((params) => this.open(params.get('matchId') ?? ''));
+
+    this.socket.messages$.pipe(takeUntilDestroyed()).subscribe((message) => {
+      // Fatal errors close the connection before they are reported; the others arrive while it is open.
+      const closed = this.socket.connectionState() === 'disconnected';
+      if (message.type === 'ERROR' && message.code !== 'CONNECTION_LOST' && closed) {
+        this.failed.set(true);
+      }
+    });
+
+    effect(() => {
+      const state = this.socket.connectionState();
+      untracked(() => {
+        if (state === 'connected') this.wasConnected.set(true);
+        const room = this.room();
+        if (state === 'invalid key' && room) this.session.clear(room.matchId);
+      });
+    });
+
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.copyTimer);
+      this.socket.disconnect();
+    });
   }
 
   protected async copyCode(code: string): Promise<void> {
@@ -83,47 +102,18 @@ export class Match {
     this.copyTimer = setTimeout(() => this.copyResult.set(''), COPY_FEEDBACK_MS);
   }
 
-  /** Polls until the match starts or the server rejects the key. */
-  private follow(matchId: string): Observable<PollResult> {
-    this.state.set('LOADING');
-    this.reconnecting.set(false);
+  private open(matchId: string): void {
+    this.socket.disconnect();
+    this.feed.reset();
+    this.wasConnected.set(false);
+    this.failed.set(false);
     const admission = this.session.find(matchId);
-    this.room.set(admission && { code: admission.code, playerId: admission.playerId });
+    this.room.set(admission && { code: admission.code, matchId, playerId: admission.playerId });
     if (!admission) {
       void this.router.navigate(['/'], { replaceUrl: true });
-      return EMPTY;
+      return;
     }
-    return timer(0, POLL_MS).pipe(
-      // Not switchMap: it would cancel every answer that takes longer than the interval.
-      exhaustMap(() => this.poll(admission)),
-      takeWhile((result) => result === 'WAITING' || result === 'UNREACHABLE', true),
-      map((result) => {
-        if (result === 'REJECTED') {
-          this.session.clear(matchId);
-        }
-        return result;
-      }),
-    );
-  }
-
-  private poll({ matchId, key }: Admission): Observable<PollResult> {
-    return this.api.matchState(matchId, key).pipe(
-      timeout(POLL_TIMEOUT_MS),
-      catchError((error: unknown) =>
-        of<PollResult>(
-          error instanceof RoomError && error.failure === 'INVALID_KEY'
-            ? 'REJECTED'
-            : 'UNREACHABLE',
-        ),
-      ),
-    );
-  }
-
-  private show(result: PollResult): void {
-    this.reconnecting.set(result === 'UNREACHABLE');
-    if (result !== 'UNREACHABLE') {
-      this.state.set(result);
-    }
+    this.socket.connect(matchId, admission.key);
   }
 
   private selectCode(): void {

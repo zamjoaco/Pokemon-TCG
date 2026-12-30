@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, brief]
 status: borrador
-updated: 2026-12-21
+updated: 2026-12-26
 ---
 
 # Brief — PokéDuelist
@@ -29,7 +29,7 @@ El proyecto es voluntario y sin fecha de entrega. Por eso los requisitos opciona
 Ver [roadmap](roadmap.md). En resumen: todo lo obligatorio del documento base, autenticación y roles, economía y tienda básicas, observabilidad y despliegue público.
 
 ## Después de la 1.0 (1.x)
-Avatar y modelado 3D, animaciones avanzadas, chat, ranking e historial extendido, expansiones adicionales, Megaevoluciones.
+Avatar y modelado 3D, animaciones avanzadas, chat, ranking e historial extendido, expansiones adicionales, Megaevoluciones y mercado entre jugadores ([ADR-023](decisions/023-mercado-entre-jugadores.md)).
 
 ## No-objetivos
 - Aplicación móvil nativa (se cubre escritorio y tablet).

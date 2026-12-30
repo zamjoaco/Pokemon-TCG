@@ -28,7 +28,7 @@ frontend/         Angular app
 infra/            docker-compose, nginx, prometheus, grafana
 docs/             project documentation (Spanish)
 ```
-Modules in `app`: `auth`, `users`, `catalog`, `decks`, `game`, `economy`, `store`, `moderation`, `admin`.
+Modules in `app`: `auth`, `users`, `catalog`, `decks`, `game`, `economy`, `store`, `market` (after v1.0, ADR-023), `moderation`, `admin`.
 Modules talk through public interfaces or application events only. No cross-module access to repositories.
 
 ## Hard rules

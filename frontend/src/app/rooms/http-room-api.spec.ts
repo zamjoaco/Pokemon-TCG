@@ -31,26 +31,12 @@ describe('HttpRoomApi', () => {
     req.flush(admission);
     expect(await result).toEqual(admission);
   });
-  it('maps a 200 match state to STARTED and sends the key only in its header', async () => {
-    const result = firstValueFrom(api.matchState('m1', 'secret'));
-    const req = http.expectOne('/api/matches/m1');
-    expect(req.request.headers.get('X-Player-Key')).toBe('secret');
-    expect(req.request.urlWithParams).not.toContain('secret');
-    req.flush({});
-    expect(await result).toBe('STARTED');
-  });
-  it('maps MATCH_NOT_STARTED to WAITING', async () => {
-    const result = firstValueFrom(api.matchState('m1', 'secret'));
-    http
-      .expectOne('/api/matches/m1')
-      .flush({ type: 'ERROR', code: 'MATCH_NOT_STARTED' }, { status: 409, statusText: 'Conflict' });
-    expect(await result).toBe('WAITING');
-  });
   it('loads a match snapshot with the player key header', async () => {
     const result = firstValueFrom(api.matchSnapshot('m1', 'secret'));
     const req = http.expectOne('/api/matches/m1');
     expect(req.request.method).toBe('GET');
     expect(req.request.headers.get('X-Player-Key')).toBe('secret');
+    expect(req.request.urlWithParams).not.toContain('secret');
     const snapshot = {
       type: 'MATCH_UPDATE',
       view: { version: 3 },
@@ -59,6 +45,17 @@ describe('HttpRoomApi', () => {
     };
     req.flush(snapshot);
     expect(await result).toEqual(snapshot);
+  });
+  it('asks only for the events after a seq, including seq 0', () => {
+    api.matchSnapshot('m1', 'secret', 0).subscribe();
+    http.expectOne('/api/matches/m1?afterSeq=0').flush({});
+  });
+  it('reports a match that has not started as MATCH_NOT_STARTED', async () => {
+    const result = firstValueFrom(api.matchSnapshot('m1', 'secret'));
+    http
+      .expectOne('/api/matches/m1')
+      .flush({ type: 'ERROR', code: 'MATCH_NOT_STARTED' }, { status: 409, statusText: 'Conflict' });
+    await expect(result).rejects.toMatchObject({ failure: 'MATCH_NOT_STARTED', status: 409 });
   });
   it('preserves a validated server error on match snapshot failure', async () => {
     const result = firstValueFrom(api.matchSnapshot('m1', 'secret'));

@@ -71,12 +71,19 @@ class FakeStompFactory extends MatchStompClientFactory {
   }
 }
 
-function update(version: number): MatchUpdate {
+function update(version: number, ...seqs: number[]): MatchUpdate {
   return {
     type: 'MATCH_UPDATE',
     view: { version } as MatchUpdate['view'],
     actions: [],
-    events: [],
+    events: seqs.map((seq) => ({
+      seq,
+      turn: 1,
+      actor: 'p1',
+      type: 'TURN_STARTED',
+      visibility: 'PUBLIC',
+      payload: {},
+    })),
   };
 }
 
@@ -114,16 +121,129 @@ describe('StompMatchSocket', () => {
     vi.useRealTimers();
   });
 
-  it('accepts strictly newer versions and emits every accepted update', () => {
-    const received: number[] = [];
-    socket.updates$.subscribe((value) => received.push(value.view.version));
+  /** What `updates$` emits, as [recovered or live, ...seqs]. */
+  function deliveries(): (string | number)[][] {
+    const received: (string | number)[][] = [];
+    socket.updates$.subscribe(({ update: { events }, recovered }) =>
+      received.push([recovered ? 'recovered' : 'live', ...events.map((event) => event.seq)]),
+    );
+    return received;
+  }
+
+  /** Connected, with versions 0 to 2 and events 0 to 5 already recovered. */
+  function connected(): FakeStompClient {
     socket.connect('m1', 'secret');
     const client = factory.clients[0]!;
-    client.matchFrames.next(frame(update(4)));
-    client.matchFrames.next(frame(update(3)));
-    client.matchFrames.next(frame(update(5)));
-    expect(socket.update()?.view.version).toBe(5);
-    expect(received).toEqual([4, 5]);
+    client.connect();
+    http.expectOne('/api/matches/m1').flush(update(2, 0, 1, 2, 3, 4, 5));
+    return client;
+  }
+
+  it('delivers pushed updates in order without asking for a snapshot', () => {
+    const received = deliveries();
+    socket.connect('m1', 'secret');
+    const client = factory.clients[0]!;
+    client.matchFrames.next(frame(update(0, 0, 1)));
+    client.matchFrames.next(frame(update(1, 2)));
+    client.matchFrames.next(frame(update(1, 2)));
+    client.matchFrames.next(frame(update(0, 0, 1)));
+    expect(socket.update()?.view.version).toBe(1);
+    expect(received).toEqual([['live', 0, 1], ['live', 2]]);
+  });
+
+  it('recovers the whole match on the first connection and ignores repeated events', () => {
+    const received = deliveries();
+    const client = connected();
+    client.matchFrames.next(frame(update(2, 4, 5)));
+    client.matchFrames.next(frame(update(3, 5, 6)));
+    expect(received).toEqual([['recovered', 0, 1, 2, 3, 4, 5], ['live', 6]]);
+  });
+
+  it('recovers a version gap with one GET, then delivers the update that revealed it', () => {
+    const received = deliveries();
+    const client = connected();
+    client.matchFrames.next(frame(update(5, 9, 10)));
+    client.matchFrames.next(frame(update(7, 12)));
+    expect(socket.update()?.view.version).toBe(7);
+    expect(received).toHaveLength(1);
+
+    http.expectOne('/api/matches/m1?afterSeq=5').flush(update(7, 12, 11, 10, 9, 8, 6));
+    client.matchFrames.next(frame(update(8, 13)));
+    expect(received.slice(1)).toEqual([
+      ['recovered', 6, 8],
+      ['live', 9, 10],
+      ['recovered', 11],
+      ['live', 12],
+      ['live', 13],
+    ]);
+  });
+
+  it('needs no recovery when the missing update was only late', () => {
+    const received = deliveries();
+    const client = connected();
+    client.matchFrames.next(frame(update(4, 7)));
+    const pending = http.expectOne('/api/matches/m1?afterSeq=5');
+    client.matchFrames.next(frame(update(3, 6)));
+    expect(pending.cancelled).toBe(true);
+    client.matchFrames.next(frame(update(3, 6)));
+    expect(socket.update()?.view.version).toBe(4);
+    expect(received.slice(1)).toEqual([['live', 6], ['live', 7]]);
+  });
+
+  it('ignores a late update that the recovery already covered', () => {
+    const received = deliveries();
+    const client = connected();
+    client.matchFrames.next(frame(update(4, 7)));
+    http.expectOne('/api/matches/m1?afterSeq=5').flush(update(4, 6, 7));
+    client.matchFrames.next(frame(update(3, 6)));
+    expect(received.slice(1)).toEqual([['recovered', 6], ['live', 7]]);
+  });
+
+  it('retries a failed recovery without overlapping requests', async () => {
+    vi.useFakeTimers();
+    const received = deliveries();
+    const client = connected();
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1?afterSeq=5').flush(update(2));
+
+    client.matchFrames.next(frame(update(4, 7)));
+    http
+      .expectOne('/api/matches/m1?afterSeq=5')
+      .flush({}, { status: 503, statusText: 'Unavailable' });
+    client.matchFrames.next(frame(update(6, 9)));
+    http.expectNone('/api/matches/m1?afterSeq=5');
+    await vi.advanceTimersByTimeAsync(2_000);
+    // Older than the last pushed update: what it covers is delivered and the rest is asked again.
+    http.expectOne('/api/matches/m1?afterSeq=5').flush(update(4, 6, 7));
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1?afterSeq=7').flush(update(6, 8, 9));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(received.slice(1)).toEqual([
+      ['recovered', 6],
+      ['live', 7],
+      ['recovered', 8],
+      ['live', 9],
+    ]);
+  });
+
+  it('asks for the events after the last one when it reconnects', () => {
+    const received = deliveries();
+    const client = connected();
+    client.matchFrames.next(frame(update(3, 6)));
+    client.connectionState$.next(RxStompState.CLOSED);
+    client.connect();
+    http.expectOne('/api/matches/m1?afterSeq=6').flush(update(5, 7, 8));
+    client.matchFrames.next(frame(update(6, 9)));
+    expect(received.slice(1)).toEqual([['live', 6], ['recovered', 7, 8], ['live', 9]]);
+  });
+
+  it('starts another match from its first event', () => {
+    connected();
+    socket.connect('m2', 'secret');
+    factory.clients[1]!.connect();
+    const received = deliveries();
+    http.expectOne('/api/matches/m2').flush(update(0, 0));
+    expect(received).toEqual([['recovered', 0]]);
   });
 
   it('routes REJECTED and ERROR application messages', () => {
@@ -195,7 +315,7 @@ describe('StompMatchSocket', () => {
     socket.connect('m1', 'secret');
     const client = factory.clients[0]!;
     client.connect();
-    http.expectOne('/api/matches/m1').flush(update(5));
+    http.expectOne('/api/matches/m1').flush(update(7));
     client.matchFrames.next(frame(update(8)));
     await vi.advanceTimersByTimeAsync(2_000);
     http.expectOne('/api/matches/m1').flush(update(7));
@@ -209,11 +329,13 @@ describe('StompMatchSocket', () => {
     socket.connect('m1', 'secret');
     const client = factory.clients[0]!;
     client.connect();
+    expect(socket.notStarted()).toBe(false);
     http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
       status: 409,
       statusText: 'Conflict',
     });
     expect(messages).toEqual([]);
+    expect(socket.notStarted()).toBe(true);
     await vi.advanceTimersByTimeAsync(2_000);
     http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
       status: 409,
@@ -235,11 +357,11 @@ describe('StompMatchSocket', () => {
     });
     await vi.advanceTimersByTimeAsync(2_000);
     const pending = http.expectOne('/api/matches/m1');
-    client.matchFrames.next(frame(update(4)));
+    client.matchFrames.next(frame(update(0)));
     expect(pending.cancelled).toBe(true);
     await vi.advanceTimersByTimeAsync(4_000);
     http.expectNone('/api/matches/m1');
-    expect(socket.update()?.view.version).toBe(4);
+    expect(socket.update()?.view.version).toBe(0);
   });
 
   it('retries network and 5xx failures, reporting each transient failure only once', async () => {
@@ -255,6 +377,25 @@ describe('StompMatchSocket', () => {
     http.expectOne('/api/matches/m1').flush(update(3));
     expect(socket.update()?.view.version).toBe(3);
     expect(messages).toEqual([{ type: 'ERROR', code: 'CONNECTION_LOST', details: {} }]);
+  });
+
+  it('reports a second outage after a MATCH_NOT_STARTED answer', async () => {
+    vi.useFakeTimers();
+    const messages: unknown[] = [];
+    socket.messages$.subscribe((message) => messages.push(message));
+    const lost = { type: 'ERROR', code: 'CONNECTION_LOST', details: {} };
+    socket.connect('m1', 'secret');
+    factory.clients[0]!.connect();
+    http.expectOne('/api/matches/m1').flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(messages).toEqual([lost]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
+      status: 409,
+      statusText: 'Conflict',
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    http.expectOne('/api/matches/m1').flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(messages).toEqual([lost, lost]);
   });
 
   it.each([408, 429])('retries snapshot HTTP %s responses', async (status) => {
@@ -277,19 +418,6 @@ describe('StompMatchSocket', () => {
     await vi.advanceTimersByTimeAsync(2_000);
     http.expectOne('/api/matches/m1').flush(update(1));
     expect(socket.update()?.view.version).toBe(1);
-  });
-
-  it('delivers same-version pushed events after a snapshot has updated the view', () => {
-    const received: MatchUpdate[] = [];
-    socket.updates$.subscribe((value) => received.push(value));
-    socket.connect('m1', 'secret');
-    factory.clients[0]!.connect();
-    http.expectOne('/api/matches/m1').flush(update(7));
-    const pushed = { ...update(7), events: [{ seq: 1, turn: 1, actor: 'p1', type: 'TURN_STARTED', visibility: 'PUBLIC' as const, payload: {} }] };
-    factory.clients[0]!.matchFrames.next(frame(pushed));
-    factory.clients[0]!.matchFrames.next(frame(pushed));
-    expect(socket.update()?.view.version).toBe(7);
-    expect(received).toEqual([pushed]);
   });
 
   it('retries a transient GET failure after reconnect even when a view already exists', async () => {

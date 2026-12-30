@@ -13,7 +13,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 
 | ID | Requisito | Módulo | Verificación | Estado |
 |---|---|---|---|---|
-| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | Hecho en engine (mulligan y robos extra en `MulliganTest`; colocación, Premios y moneda en `OpeningTest`, HU-05-01); `game` la ejecuta a través del engine (`FullMatchServerTests`); faltan los mazos de demostración |
+| RF-01a | Preparación: 7 cartas, mulligan, Activo y hasta 5 en Banca, 6 Premios, moneda inicial | engine, game | Unit + integración (mulligan múltiple) | Hecho en engine (mulligan y robos extra en `MulliganTest`; colocación, Premios y moneda en `OpeningTest`, HU-05-01); `game` la ejecuta a través del engine (`FullMatchServerTests`) y reparte los dos mazos de demostración al unirse a la sala (`CatalogDemoDecksTests`, TT-04-01) |
 | RF-01b | Turno: robo, acciones (Banca, evolución, energía, Entrenador, retirada, Habilidades), ataque | engine | Unit RuleValidator/TurnManager | En curso (robo, primer turno sin robar, `EndTurn` y derrota por mazo vacío en `TurnTest`, HU-05-02; Básicos a la Banca y 1 Energía por turno en `MainPhaseTest`, HU-05-03a) |
 | RF-01c | Secuencia de ataque de 7 pasos | engine | Unit + integración | En curso (cadena de pasos con energía y daño, debilidad y resistencia en `AttackTest`, HU-05-06a; faltan los pasos de efectos) |
 | RF-01d | Knockout: descarte, Premios (2 si EX), reemplazo del Activo | engine | Integración (knockout) | Hecho en engine (descarte, 1 o 2 Premios y reemplazo con `PROMOTE_ACTIVE` en `KnockoutTest`, HU-05-09) |
@@ -38,15 +38,15 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-05b | Reconstrucción completa sin pérdida | game | Integración | Pendiente |
 | RF-05c | Log inmutable con turno, jugador, acción y resultado | game | Integración | Pendiente |
 | RF-06a | WebSocket bidireccional | game | Integración | En revisión (STOMP en `game` y cliente `MatchSocket` en Angular, HU-07-03a; contrato en [match-contract](match-contract.md)) |
-| RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | En curso (cada jugador recibe su vista tras cada comando, HU-07-03a; falta mostrarla en el tablero, HU-08-02a) |
-| RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
+| RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | En revisión (cada jugador recibe su vista tras cada comando, HU-07-03a; el tablero la muestra, HU-08-02a) |
+| RF-06c | Notificaciones de eventos relevantes | game | E2E | En revisión (avisos por evento y un solo aviso para los recuperados, HU-08-02a) |
 | RF-06d | Reconexión robusta | game | Integración | En curso (heartbeats, reconexión automática y recarga de la vista al reconectar, HU-07-03a; falta probarla de punta a punta, HU-12-02a) |
 | RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; lobby y espera en el frontend, HU-08-01a; falta el E2E contra `app`, HU-12-02a) |
-| RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
+| RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | En revisión (HU-08-02a; falta el E2E, HU-12-02a) |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
-| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | Pendiente |
-| RF-07e | Panel de acciones según fase y flags | frontend | E2E | Pendiente |
-| RF-07f | Log de acciones visible | frontend | E2E | Pendiente |
+| RF-07d | HP, daño, energías, Herramienta, condiciones (etiquetas, ADR-022), Premios, mano rival (cantidad) | frontend | E2E | En revisión (HU-08-02a; falta el E2E, HU-12-02a) |
+| RF-07e | Panel de acciones según fase y flags | frontend | E2E | En revisión (acciones de `legalActions` con su motivo, HU-08-02a; la línea de una vez por turno solo muestra la Energía) |
+| RF-07f | Log de acciones visible | frontend | E2E | En revisión (registro por turno, HU-08-02a) |
 | RF-07g | Notificaciones visuales | frontend | E2E | Pendiente |
 | RF-07h | Habilidades usables desde el tablero | frontend, engine | E2E | Pendiente |
 | RF-07i | (Opcional) Animaciones | frontend | Revisión visual | Pendiente |
@@ -110,3 +110,4 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | EX-15 | Amigos: lista con estado (en línea, en partida, desconectado) y chat privado | users, frontend | Pendiente |
 | EX-16 | Modo rendimiento: opción en Ajustes que quita todas las animaciones | frontend | Pendiente |
 | EX-17 | Arena de Ranked que se rompe en cinco etapas durante la partida | frontend | En curso (prototipo en `board-ranked.html`) |
+| EX-18 | Mercado entre jugadores: venta, canje, contraofertas y subastas con «comprar ya» como techo; solo salen copias sin nivel y que ningún mazo guardado use ([ADR-023](decisions/023-mercado-entre-jugadores.md)) | market, store, frontend | Pendiente (prototipo en `market.html`) |

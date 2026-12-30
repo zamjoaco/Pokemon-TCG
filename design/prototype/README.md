@@ -22,6 +22,7 @@ The 3D trial uses Three.js (MIT); the notice is in `LICENSE-three.txt`.
 | `js/friends.js`, `css/friends.css` | Friends drawer opened from the sidebar: list with presence and one chat per friend. Replies are canned. Load after `shell.js` and `components.css` on every page with a sidebar |
 | `board.html`, `js/pages/board.js`, `css/pages/board.css`, `css/pages/board-arena.css` | Match board with a scripted demo duel (no sidebar). Only enough rules to show the states |
 | `store.html`, `js/pages/store.js`, `js/pages/store-common.js`, `css/pages/store.css` | Store: packs, single cards, card backs, stored packs and the mega opening. `store-common.js` holds the catalog, odds, purchases and opening; draws run in the browser only for the demo |
+| `market.html`, `js/pages/market.js`, `css/pages/market.css` | Market between players: sales, trades, auctions, counter-offers and a seller chat. Reuses `store.css` and `store-common.js`. State in `pd:market`; what it holds is subtracted from the collection and the balance |
 | `media/arena-loop.mp4`, `img/arena-still.webp` | Animated board backdrop (16 s loop, H.264, no audio) and its still for loading and reduced motion |
 | `img/platform-me.svg`, `img/platform-foe.svg` | Stone platform under each trainer. Provisional, like the trainers |
 | `img/arena.svg` | Source art of that video. No page loads it: animating it live keeps the browser's main thread busy |
@@ -71,7 +72,7 @@ call `PD.initTabs()` there if it uses tabs.
 | `PD.renderCard(card, {size, owned, missing, draggable, interactive}) -> HTMLElement` | `size`: `'sm'`, `'md'` (default), `'lg'`. `<button>` unless `interactive: false`. No click handler attached. Drag data is `text/plain` = card id |
 | `PD.openCardModal(card) -> {el, close()}` | Large tilting card with attacks |
 | `PD.openModal({title, body, actions, className, onClose}) -> {el, close()}` | `body`: Node or plain string. `actions`: `[{label, variant, onClick(close)}]` |
-| `PD.icon(name) -> SVGElement` | Type names, `trainer`, `lobby`, `collection`, `decks`, `profile`, `store`, `coin`, `search`, `close`, `lock`, `check`, `plus`, `minus`, `circle`, `diamond`, `eye`, `gear` |
+| `PD.icon(name) -> SVGElement` | Type names, `trainer`, `lobby`, `collection`, `decks`, `profile`, `store`, `coin`, `search`, `close`, `lock`, `check`, `plus`, `minus`, `circle`, `diamond`, `eye`, `gear`, `market`, `gavel`, `clock` |
 | `PD.typeIcon(type, size?) -> HTMLElement` | Round labelled type badge; `size` in px |
 | `PD.pickOption(value, name, lead, note?) -> HTMLOptionElement` | Option with an icon and a second line for `select.pick` (lobby mode and deck, store card backs); plain text where the browser cannot style selects |
 | `PD.avatar(key, size?) -> HTMLElement` | `ember`, `ripple`, `sprout`, `volt`, `dusk` |

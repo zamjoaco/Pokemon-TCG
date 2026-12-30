@@ -5,8 +5,8 @@ import com.pokeduelist.engine.model.CardId;
 import java.util.List;
 
 /**
- * The two decks of the MVP and the card definitions the engine needs to play them (TT-04-01). Provide a bean of
- * this type to make matches startable.
+ * The two decks of the MVP and the card definitions the engine needs to play them (TT-04-01). Another bean of
+ * this type replaces the default ones.
  */
 public interface DemoDecks {
 
