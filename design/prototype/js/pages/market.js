@@ -35,13 +35,16 @@
 
   // What may be listed or offered (ADR-023): copies with no finish level that no saved deck
   // uses. Decks share copies, so the one using most of a card sets how many stay.
-  function holding(id) {
+  // `extra` counts copies a pending offer of mine holds and would give back.
+  // shortcut: sample decks do not say which copies they use, so a levelled copy in a deck counts twice.
+  // The real rule is normal copies minus the most any collection deck uses of them.
+  function holding(id, extra) {
     var most = 0, decks = [], why = [];
     PD.getDecks().forEach(function (deck) {
       var n = deck.cardIds.filter(function (c) { return c === id; }).length;
       if (n > most) { most = n; decks = [deck.name]; } else if (n && n === most) decks.push(deck.name);
     });
-    var have = owned(id), levelled = Math.min(LEVELLED[id] || 0, have);
+    var have = owned(id) + (extra || 0), levelled = Math.min(LEVELLED[id] || 0, have);
     if (most) why.push('used by ' + (decks.length > 2 ? decks[0] + ' and ' + (decks.length - 1) + ' more decks' : decks.join(' and ')));
     if (levelled) why.push(levelled < have ? levelled + ' with a finish level' : have === 1 ? 'has a finish level' : 'all have a finish level');
     return { free: Math.max(0, have - levelled - most), why: why.join(' · ') };
@@ -88,16 +91,21 @@
       auction('me', 'Rhyhorn', 100, 260, 'Ari', 4, 5 * HOUR),
       listing('me', 'Snorlax', 'sale', { price: 300, status: 'sold', note: 'Theo bought it. You received 285 coins after the fee.' })
     ];
-    var greninja = listings[6];
-    state = {
-      delta: {},
-      listings: listings,
-      offers: [{ id: 'p1', listing: greninja.id, coins: 400, cards: [cardId('Pikachu')], status: 'waiting' }]
-    };
-    // What the player has listed or offered is already set aside.
-    listings.forEach(function (l) { if (l.seller === 'me' && l.status === 'active') move(l.card, -l.qty); });
-    move(cardId('Pikachu'), -1);
-    pay(400);
+    var greninja = listings[6], pikachu = cardId('Pikachu');
+    state = { delta: {}, listings: [], offers: [] };
+    // What the player has listed or offered is already set aside. The store or a deck may have
+    // taken the coins or the copies before the first visit: the demo only uses what is spare.
+    state.listings = listings.filter(function (l) {
+      if (l.seller !== 'me' || l.status !== 'active') return true;
+      if (free(l.card) < l.qty) return false;
+      move(l.card, -l.qty);
+      return true;
+    });
+    if (coins() >= 400 && free(pikachu)) {
+      state.offers.push({ id: 'p1', listing: greninja.id, coins: 400, cards: [pikachu], status: 'waiting' });
+      move(pikachu, -1);
+      pay(400);
+    }
     save();
   }
 
@@ -112,6 +120,8 @@
   function pending(listingId) {
     return state.offers.filter(function (o) { return o.listing === listingId && o.status === 'waiting'; })[0];
   }
+  // Copies of a card that an offer of mine is holding.
+  function offered(offer, id) { return offer ? offer.cards.filter(function (c) { return c === id; }).length : 0; }
   // Gives back what an offer had set aside.
   function release(offer, status) {
     offer.status = status;
@@ -285,15 +295,17 @@
     var mine = pending(l.id);
     if (l.kind === 'auction') paintBidding(box, l);
     else {
+      // Buying or trading withdraws my own offer first, so what it holds counts as available.
       if (l.kind === 'sale') {
-        var short = l.price > coins();
-        box.appendChild(lines([['Price', shop.priceTag(l.price)]].concat(short ? [] : [['Balance after', fmt(coins() - l.price)]])));
-        if (short) box.appendChild(el('p', 'shop-reason', shop.shortMessage(l.price)));
+        var back = mine ? mine.coins : 0;
+        var short = l.price - back > coins();
+        box.appendChild(lines([['Price', shop.priceTag(l.price)]].concat(short ? [] : [['Balance after', fmt(coins() + back - l.price)]])));
+        if (short) box.appendChild(el('p', 'shop-reason', shop.shortMessage(l.price - back)));
         var buy = action('Buy now', 'pd-btn--primary pd-btn--lg', function () { buyNow(l, l.price); });
         buy.setAttribute('aria-disabled', String(short));
         box.appendChild(buy);
       } else {
-        var want = card(l.want), has = owned(l.want), give = holding(l.want);
+        var want = card(l.want), held = offered(mine, l.want), has = owned(l.want) + held, give = holding(l.want, held);
         var wanted = el('div', 'mk-wanted'), text = el('span');
         text.append(el('small', null, 'The seller asks for'), el('strong', null, want.name), el('small', null, 'You have ' + has));
         wanted.append(thumb(l.want), text);
@@ -384,11 +396,16 @@
 
   function buyNow(l, price) {
     var name = card(l.card).name;
-    confirm('Confirm purchase', 'Buy ' + name + (l.qty > 1 ? ' ×' + l.qty : '') + ' from ' + l.seller + ' for ' + fmt(price) + ' coins?', 'Buy for ' + fmt(price) + ' coins', function () {
+    var text = 'Buy ' + name + (l.qty > 1 ? ' ×' + l.qty : '') + ' from ' + l.seller + ' for ' + fmt(price) + ' coins?' +
+      (pending(l.id) ? ' Your offer on it is withdrawn.' : '');
+    confirm('Confirm purchase', text, 'Buy for ' + fmt(price) + ' coins', function () {
       if (refused(l)) return;
       var mine = pending(l.id);
-      if (mine) release(mine, 'withdrawn');
       var held = l.bidder === 'me' ? l.bid : 0;
+      // The coins may have been spent in another tab while the dialog was open.
+      var missing = price - held - (mine ? mine.coins : 0);
+      if (missing > coins()) { paint(); PD.toast(shop.shortMessage(missing), 'error'); return; }
+      if (mine) release(mine, 'withdrawn');
       pay(price - held);
       move(l.card, l.qty);
       l.status = 'sold';
@@ -402,11 +419,13 @@
 
   function tradeNow(l) {
     var give = card(l.want).name, get = card(l.card).name;
-    confirm('Confirm trade', 'Give your ' + give + ' to ' + l.seller + ' and receive ' + get + '? This cannot be undone.', 'Trade ' + give, function () {
+    var text = 'Give your ' + give + ' to ' + l.seller + ' and receive ' + get + '?' +
+      (pending(l.id) ? ' Your offer on it is withdrawn.' : '') + ' This cannot be undone.';
+    confirm('Confirm trade', text, 'Trade ' + give, function () {
       if (refused(l)) return;
-      // A deck saved in another tab may have taken the copy meanwhile.
-      if (!free(l.want)) { paint(); PD.toast('Your ' + give + ' cannot be traded now. Nothing was traded.', 'error'); return; }
       var mine = pending(l.id);
+      // A deck saved in another tab may have taken the copy meanwhile.
+      if (!holding(l.want, offered(mine, l.want)).free) { paint(); PD.toast('Your ' + give + ' cannot be traded now. Nothing was traded.', 'error'); return; }
       if (mine) release(mine, 'withdrawn');
       move(l.want, -1);
       move(l.card, l.qty);
@@ -422,8 +441,12 @@
     if (l.status !== 'active' || now >= l.endsAt) { PD.toast('That auction is over.', 'error'); return; }
     // A bid that reaches the buy out price is a purchase.
     if (l.buyout && value >= l.buyout) { buyNow(l, l.buyout); return; }
+    // The second click of a double click lands on "Raise my bid" and would outbid myself.
+    if (l.bidder === 'me' && now - l.bidAt < 600) return;
     var held = l.bidder === 'me' ? l.bid : 0;
+    if (value - held > coins()) { paint(); PD.toast(shop.shortMessage(value - held), 'error'); return; }
     pay(value - held);
+    l.bidAt = now;
     l.bid = value;
     l.myBid = value;
     l.bidder = 'me';
@@ -438,7 +461,8 @@
   }
 
   function outbid(l) {
-    if (l.status !== 'active' || l.bidder !== 'me' || l.answered || Date.now() >= l.endsAt) return;
+    // After "Reset demo" the timer still holds the old listing.
+    if (find(l.id) !== l || l.status !== 'active' || l.bidder !== 'me' || l.answered || Date.now() >= l.endsAt) return;
     var rival = l.seller === 'Theo' ? 'Kai' : 'Theo';
     // The demo rival never bids up to the buy out price.
     if (l.buyout && l.bid + step(l.bid) >= l.buyout) return;
@@ -603,12 +627,19 @@
   }
 
   function takeBack(l) {
-    move(l.card, l.qty);
-    l.status = 'cancelled';
-    l.offers = [];
-    save();
-    paint();
-    PD.toast(card(l.card).name + ' is back in your collection.', 'info');
+    var name = card(l.card).name;
+    function run() {
+      if (refused(l)) return;
+      move(l.card, l.qty);
+      l.status = 'cancelled';
+      l.offers = [];
+      save();
+      paint();
+      PD.toast(name + ' is back in your collection.', 'info');
+    }
+    if (!l.offers.length) { run(); return; }
+    // The offers cannot be brought back, so ask first.
+    confirm('Take it back', 'Take back ' + name + '? ' + plural(l.offers.length, 'offer') + ' will be rejected. This cannot be undone.', 'Take it back', run);
   }
 
   /* Offers sent and auctions bid on, together: both have something of mine set aside. */
@@ -751,10 +782,17 @@
       numberField('Coins', 0, function (value) { draft.coins = value; refresh(); }), add, chosenList, summary, error);
     refresh();
 
+    var sent = false;
     PD.openModal({
       title: 'Make an offer',
       body: body,
       className: 'mk-modal',
+      // Repaint once focus is back on "Make an offer", so it moves to the chosen card.
+      onClose: function () {
+        if (!sent) return;
+        paint();
+        PD.toast('Offer sent to ' + l.seller + '.', 'success');
+      },
       actions: [
         { label: 'Cancel' },
         { label: 'Send offer', variant: 'primary', onClick: function (close) {
@@ -765,9 +803,8 @@
           draft.cards.forEach(function (id) { move(id, -1); });
           state.offers.unshift({ id: 'p' + Date.now(), listing: l.id, coins: draft.coins, cards: draft.cards, status: 'waiting' });
           save();
+          sent = true;
           close();
-          paint();
-          PD.toast('Offer sent to ' + l.seller + '.', 'success');
         } }
       ]
     });
@@ -879,7 +916,7 @@
   var talks = {};
   function chat(l) {
     var seller = l.seller;
-    var talk = talks[seller] = talks[seller] || [];
+    var talk = talks[l.id] = talks[l.id] || []; // the chat belongs to the listing (ADR-023)
     var body = el('div', 'mk-form');
     var log = el('ul', 'mk-chat');
     log.setAttribute('aria-live', 'polite');
@@ -990,12 +1027,12 @@
   });
   $('sell').addEventListener('click', sellForm);
   $('reset').addEventListener('click', function () {
-    PD.store.remove('market');
-    PD.syncCollection();
-    PD.setProfile({ coins: PD.data.profile.coins });
+    shop.reset();
     seed();
     paint();
   });
+  // Another tab changed the market: this one would write its old copy over it.
+  window.addEventListener('storage', function (event) { if (event.key === 'pd:market') location.reload(); });
 
   settle();
   paint();

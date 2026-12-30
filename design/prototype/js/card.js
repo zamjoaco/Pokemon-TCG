@@ -291,6 +291,7 @@
         var button = el('button', 'pd-btn pd-btn--' + (action.variant || 'secondary'), action.label);
         button.type = 'button';
         button.addEventListener('click', function () {
+          if (closed) return; // a double click must not run the action again while the dialog fades out
           if (action.onClick) action.onClick(close);
           else close();
         });

@@ -194,7 +194,7 @@ Players sell, trade and auction cards to each other. Three tabs: Browse, My list
 - **Browse:** a priced showcase, ten listings a page. Under each card, what it takes: a price and "Buy now", a card name and "Trade", or the current bid with its time left. An auction also carries a gavel, and in its last two minutes the time turns ember and says "Ending".
 - **Counter:** the card and who sells it side by side, then the terms. A trade shows the card asked for and how many the player has. Make an offer is secondary; Message is a text link.
 - **My listings and My offers:** a row list, with offers to accept or reject and withdrawals on the counter.
-- **Saying what is at stake:** the fee and what the seller receives before publishing or accepting, why a card cannot be listed or offered (a finish level, or the deck that uses it), and a confirmation before anything that cannot be undone (buying, trading, accepting). A bid needs none: it comes back if outbid.
+- **Saying what is at stake:** the fee and what the seller receives before publishing or accepting, why a card cannot be listed or offered (a finish level, or the deck that uses it), and a confirmation before anything that cannot be undone (buying, trading, accepting, taking back a listing that has offers). A bid needs none: it comes back if outbid.
 - **Phones:** the counter sits under the list and scrolls into view when something is chosen.
 
 ## Match board

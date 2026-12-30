@@ -71,6 +71,7 @@ Los números (comisión, incrementos, duraciones, límites) son valores iniciale
 - Restringir las cartas del mazo inicial y las regaladas, ni pedir partidas jugadas.
 - Retirar publicaciones como gestor, ni aplicar un baneo.
 - Reportar y bloquear en el chat: solo muestran el aviso.
+- Leer ni responder mensajes desde «Mis publicaciones»: el chat solo se abre desde la publicación de otro.
 - Dar un plazo propio a las ofertas: terminan cuando termina la publicación.
 - Distinguir los modos de mazo: todos los mazos guardados reservan copias.
 

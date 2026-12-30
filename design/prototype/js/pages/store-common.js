@@ -143,7 +143,9 @@
     return Object.keys(stash).reduce(function (sum, id) { return sum + stash[id]; }, 0);
   };
   function spend(amount) { PD.setProfile({ coins: shop.coins() - amount }); }
+  // The store and the market share coins and cards, so a demo reset clears both.
   shop.reset = function () {
+    PD.store.remove('market');
     PD.store.remove('shop');
     PD.syncCollection();
     PD.setProfile({ coins: PD.data.profile.coins });
