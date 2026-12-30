@@ -34,7 +34,7 @@ class MatchesTests {
     private static final MatchId ID = new MatchId("m-1");
 
     private final List<MatchUpdated> published = new CopyOnWriteArrayList<>();
-    private final Matches matches = new Matches(Optional.of(new TestDecks()), event -> published.add((MatchUpdated) event));
+    private final Matches matches = new Matches(new TestDecks(), event -> published.add((MatchUpdated) event));
 
     @Test
     void publishesToEachPlayerOnlyWhatTheyMaySee() {
@@ -94,7 +94,7 @@ class MatchesTests {
 
     @Test
     void aFailingListenerDoesNotUndoOrHideTheCommand() {
-        var failing = new Matches(Optional.of(new TestDecks()), event -> {
+        var failing = new Matches(new TestDecks(), event -> {
             throw new IllegalStateException("broker down");
         });
         failing.start(ID);
@@ -108,7 +108,7 @@ class MatchesTests {
         var broken = new AtomicBoolean();
         var decks = new TestDecks();
         var working = decks.catalog();
-        var fragile = new Matches(Optional.of(new DemoDecks() {
+        var fragile = new Matches(new DemoDecks() {
             @Override
             public List<CardId> hostDeck() {
                 return decks.hostDeck();
@@ -128,7 +128,7 @@ class MatchesTests {
                     return working.card(id);
                 };
             }
-        }), event -> published.add((MatchUpdated) event));
+        }, event -> published.add((MatchUpdated) event));
         fragile.start(ID);
         for (PlayerId player : List.of(HOST, GUEST)) {
             var active = fragile.current(ID, player).view().own().hand().getFirst().instanceId();
@@ -154,12 +154,12 @@ class MatchesTests {
     }
 
     @Test
-    void withoutDemoDecksNoMatchStarts() {
-        var withoutDecks = new Matches(Optional.empty(), event -> {
+    void noMatchStartsBeforeTheCardImport() {
+        var notImported = new Matches(new CatalogDemoDecks(new CatalogCards(ids -> List.of())), event -> {
         });
 
-        assertThatThrownBy(() -> withoutDecks.start(ID))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("DemoDecks");
-        assertThatThrownBy(() -> withoutDecks.current(ID, HOST)).hasMessage("MATCH_NOT_STARTED");
+        assertThatThrownBy(() -> notImported.start(ID))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("Cards missing from the catalog");
+        assertThatThrownBy(() -> notImported.current(ID, HOST)).hasMessage("MATCH_NOT_STARTED");
     }
 }

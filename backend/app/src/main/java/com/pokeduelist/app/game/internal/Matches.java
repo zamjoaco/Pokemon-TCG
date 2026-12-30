@@ -46,8 +46,8 @@ class Matches implements MatchService {
     private final DemoDecks decks;
     private final ApplicationEventPublisher publisher;
 
-    Matches(Optional<DemoDecks> decks, ApplicationEventPublisher publisher) {
-        this.decks = decks.orElseGet(MissingDemoDecks::new);
+    Matches(DemoDecks decks, ApplicationEventPublisher publisher) {
+        this.decks = decks;
         this.publisher = publisher;
     }
 

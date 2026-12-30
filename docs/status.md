@@ -1,6 +1,6 @@
 ---
 tags: [pokeduelist, estado]
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 # Estado actual
@@ -39,9 +39,9 @@ updated: 2026-12-26
 
 ## En revisión
 - HU-07-03a (issue #51): canal en tiempo real de la partida. En `app`, STOMP en `/ws` dentro del módulo `game`: la clave del jugador en el `CONNECT`, suscripciones solo a `/user/queue/match` y `/user/queue/errors` (exactas), envíos solo a `/app/**`, comandos en `/app/matches/{id}/commands`, la vista de cada jugador en `/user/queue/match` y los rechazos solo a la conexión que mandó el comando. En Angular, `MatchSocket` (`frontend/src/app/match-socket/`) con `@stomp/rx-stomp`: regla de versión, estado de la conexión, sin cola de comandos sin conexión, reintentos de la vista y corte con una clave inválida. Todavía no lo usa ninguna pantalla: lo conecta el tablero (HU-08-02a).
-- HU-08-01a (issue #57): lobby en Angular para crear una sala y unirse con el código (normalizado: mayúsculas y sin espacios). La clave del jugador se guarda por pestaña en `sessionStorage` y viaja solo en `X-Player-Key`. Mientras no exista STOMP (HU-07-03a), la pantalla de la partida consulta cada 2 s si entró el rival; el tablero (HU-08-02a) la reemplaza. De fondo, el video del modo amistoso con botón de pausa (se recuerda; con movimiento reducido queda el primer cuadro). Primeros tokens, fuentes y botones de `DESIGN.md` en `frontend/src/styles/`. Proxy de desarrollo de `/api` a `app` en el puerto 8081. Probado con un servidor que simula el contrato: las salas (#112) ya están en `develop`; falta probarlo contra `app` cuando entren los mazos de demostración (#106). Los textos de la interfaz están fijos en inglés: pasan por i18n (es/en, ADR-006) en HU-08-07.
-- Sprint 4, carril A: mergeados el [contrato de la partida](match-contract.md) (PR #109, TT-07-02), la partida completa en el engine (PR #110, #30 parte 2, #31, #32, #35, #38 y #39), las partidas en memoria (PR #111, #49) y las salas por código con una clave por jugador (PR #112, #48). En revisión, el PR #113 (parte de #106): el catálogo del engine se arma desde MongoDB.
-- Pendiente del carril A: las listas de los dos mazos de demostración (#106). La importación (HU-03-01) ya está, pero solo 20 de las 146 cartas de `xy1` pasan el filtro del catálogo (11 Pokémon y 9 Energías, ver la revisión del PR #113): el PO decide el alcance antes de armarlas. Hasta entonces, unirse a una sala devuelve HTTP 500.
+- HU-08-01a (issue #57): lobby en Angular para crear una sala y unirse con el código (normalizado: mayúsculas y sin espacios). La clave del jugador se guarda por pestaña en `sessionStorage` y viaja solo en `X-Player-Key`. Mientras no exista STOMP (HU-07-03a), la pantalla de la partida consulta cada 2 s si entró el rival; el tablero (HU-08-02a) la reemplaza. De fondo, el video del modo amistoso con botón de pausa (se recuerda; con movimiento reducido queda el primer cuadro). Primeros tokens, fuentes y botones de `DESIGN.md` en `frontend/src/styles/`. Proxy de desarrollo de `/api` a `app` en el puerto 8081. Probado con un servidor que simula el contrato: las salas (#112) ya están en `develop`; falta probarlo contra `app` en ejecución, ahora que están los mazos de demostración (#106). Los textos de la interfaz están fijos en inglés: pasan por i18n (es/en, ADR-006) en HU-08-07.
+- Sprint 4, carril A: mergeados el [contrato de la partida](match-contract.md) (PR #109, TT-07-02), la partida completa en el engine (PR #110, #30 parte 2, #31, #32, #35, #38 y #39), las partidas en memoria (PR #111, #49) y las salas por código con una clave por jugador (PR #112, #48) y el catálogo del engine armado desde MongoDB (PR #113, parte de #106).
+- TT-04-01 (issue #106): los dos mazos de demostración. Se eligió la opción 1 del issue: solo cartas de `xy1` que el catálogo ya acepta (Básicos con ataques de solo daño y Energías), así que no cambia el engine. El anfitrión juega Planta, Fuego y Metal; el invitado, Agua, Oscuridad, Psíquico y Hada. Implementar efectos de cartas (opción 3) queda pendiente. Si alguien se une antes de que termine la importación de cartas, sigue recibiendo HTTP 500 y la sala queda esperando. Falta jugar una partida contra la app en ejecución con el catálogo importado.
 - Límites conocidos: solo existe la fase `MAIN`, sin las clases de fases (State) del diseño; el ataque aplica daño impreso, debilidad y resistencia, sin efectos; el catálogo rechaza los ataques con texto, las evoluciones y los Entrenadores, así que los mazos solo pueden tener Energías y Pokémon Básicos sin texto; las salas no expiran ni limitan intentos y las partidas terminadas no se liberan de memoria (resolver antes de publicar).
 - HU-05-01, parte 1 (issue #30): mulligan y robos extra del rival (los mulligans simultáneos se anulan). `start` resuelve los mulligans y `ResolveChoice` responde `EXTRA_DRAWS`; el engine recibe un `CardCatalog`. La parte 2 se mergeó con el PR #110.
 - ADR-015 queda aceptada al aprobarse el PR #82 (prototipo y ADR-018).
@@ -55,7 +55,7 @@ updated: 2026-12-26
 2. Desarrollar el frontend Angular en `frontend/` tomando como base `design/prototype/` y `DESIGN.md`. El prototipo es referencia visual, no código para copiar; sus datos y reglas son de demostración.
 3. Llevar la dirección visual a lo que falta: panel admin y el constructor de mazos.
 4. En el frontend real quedan por conectar idioma (EX-09) y volumen: en el prototipo solo se guardan.
-5. Revisar y mergear el PR #113 (carril A).
+5. Revisar y mergear los mazos de demostración (#106) y jugar una partida completa entre dos navegadores contra la app.
 6. Marcar el check `CI` como obligatorio en `develop` y `main` (lo configura quien administra el repo).
 7. Fijar por SHA las acciones `actions/*` del CI y pasarlas a una versión que no corra sobre Node 20 (deprecado) cuando se sume Dependabot.
 8. Sprint 4 (MVP con una partida jugable en local, ver [plan de sprints](backlog/sprints.md)): falta el carril B (STOMP, lobby, tablero) y la prueba E2E.
