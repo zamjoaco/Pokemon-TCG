@@ -349,6 +349,8 @@
 
   // The attacker charges; the damage lands at the far end of the charge.
   async function charge(attacker, target, land) {
+    // The 3D trainer gives the order (trainers-3d/main.js)
+    document.dispatchEvent(new CustomEvent('pd:attack', { detail: { side: attacker === me.active ? 'me' : 'foe' } }));
     var push = attacker === me.active ? 'translate(90px,-60px)' : 'translate(-90px,60px)';
     if (moves()) {
       var node = monNode(attacker);

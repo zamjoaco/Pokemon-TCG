@@ -1,15 +1,14 @@
 // Trial: the trainers and their platforms of the match board in 3D, over the arena and under the cards.
-// Built into js/pages/trainers-3d.js (see README.md). The trainer is a stand-in made in code; the final one is another model.
+// Built into js/pages/trainers-3d.js (see README.md). The trainer is made in code (trainer.js); the final one may be another model.
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { BROWN_INK, bake, outlineMaterial, part, toon } from './look.js';
+import { buildTrainer } from './trainer.js';
 import * as Stone from './stone.js';
 import { broken, crackable, topCracks, sideCracks, stepCracks } from './cracks.js';
 
-const INK = 0x16120f;
 const viewport = document.querySelector('.bd-viewport');
 const canvas = document.createElement('canvas');
 canvas.className = 't3d';
@@ -21,72 +20,6 @@ renderer.setClearColor(0, 0);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.autoClear = false;
-
-/* ---------- Look: three flat tones and an ink outline, like the drawn arena ---------- */
-const tones = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat);
-tones.minFilter = tones.magFilter = THREE.NearestFilter;
-tones.needsUpdate = true;
-const toon = (color, extra) => new THREE.MeshToonMaterial({ color, gradientMap: tones, ...extra });
-
-function outlineMaterial(width) {
-  const material = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normalize(normal) * ${width.toFixed(4)};`);
-  };
-  material.customProgramCacheKey = () => 'ink' + width;
-  return material;
-}
-
-// Shared normals, so the outline does not open at hard edges.
-function smooth(geometry) {
-  const copy = geometry.clone();
-  copy.deleteAttribute('normal');
-  copy.deleteAttribute('uv');
-  const merged = mergeVertices(copy, 1e-3);
-  merged.computeVertexNormals();
-  return merged;
-}
-
-function part(parent, geometry, material, ink, [x = 0, y = 0, z = 0] = [], [rx = 0, ry = 0, rz = 0] = []) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  mesh.rotation.set(rx, ry, rz);
-  mesh.castShadow = mesh.receiveShadow = true;
-  if (ink) mesh.add(new THREE.Mesh(smooth(geometry), ink));
-  parent.add(mesh);
-  return mesh;
-}
-
-// One mesh per material and moving group, instead of one per part: far fewer draw calls.
-function bake(group) {
-  const buckets = new Map();
-  for (const mesh of [...group.children]) {
-    if (!mesh.isMesh) { bake(mesh); continue; }
-    mesh.updateMatrix();
-    for (const [source, casts] of [[mesh, mesh.castShadow], ...mesh.children.map((hull) => [hull, false])]) {
-      const whole = (source.geometry.index ? source.geometry.toNonIndexed() : source.geometry.clone()).applyMatrix4(mesh.matrix);
-      const many = Array.isArray(source.material);
-      for (const { start, count, materialIndex } of many ? whole.groups : [{ start: 0, count: Infinity, materialIndex: 0 }]) {
-        const material = many ? source.material[materialIndex] : source.material;
-        const geometry = new THREE.BufferGeometry();
-        for (const name of material.map ? ['position', 'normal', 'uv'] : ['position', 'normal']) {
-          const { array, itemSize } = whole.attributes[name];
-          geometry.setAttribute(name, new THREE.BufferAttribute(array.slice(start * itemSize, (start + count) * itemSize), itemSize));
-        }
-        const key = material.uuid + casts;
-        if (!buckets.has(key)) buckets.set(key, { material, casts, parts: [] });
-        buckets.get(key).parts.push(geometry);
-      }
-    }
-    group.remove(mesh);
-  }
-  for (const { material, casts, parts } of buckets.values()) {
-    const mesh = new THREE.Mesh(mergeGeometries(parts), material);
-    mesh.castShadow = casts;
-    mesh.receiveShadow = material.isMeshToonMaterial === true;
-    group.add(mesh);
-  }
-}
 
 /* ---------- Platform ---------- */
 function buildPlatform() {
@@ -109,100 +42,6 @@ function buildPlatform() {
   return group;
 }
 
-/* ---------- Trainer made in code ---------- */
-function limb(parent, from, to, radius, material, ink) {
-  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
-  const mesh = part(parent, new THREE.CapsuleGeometry(radius, a.distanceTo(b), 4, 12), material, ink);
-  mesh.position.copy(a).lerp(b, 0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-  return mesh;
-}
-
-function buildTrainer(colors) {
-  const root = new THREE.Group();
-  const ink = outlineMaterial(0.016);
-  const m = {
-    jacket: toon(colors.jacket), dark: toon(0x23262e), pants: toon(0x2b3346), skin: toon(0xd9a47c), hair: toon(colors.hair),
-    trim: toon(0xe9e6de), pack: toon(0xb8862f), shoe: toon(0x1d2026)
-  };
-  // Wide stance, weight on the back leg
-  for (const side of [-1, 1]) {
-    const knee = [side * 0.21, 0.5, side * 0.05 + 0.07];
-    limb(root, [side * 0.12, 0.92, 0], knee, 0.105, m.pants, ink);
-    limb(root, knee, [side * 0.27, 0.13, side * 0.07], 0.085, m.pants, ink);
-    part(root, new RoundedBoxGeometry(0.17, 0.13, 0.34, 3, 0.05), m.shoe, ink, [side * 0.28, 0.065, side * 0.07 + 0.06], [0, side * 0.3, 0]);
-    part(root, new RoundedBoxGeometry(0.18, 0.04, 0.35, 2, 0.015), m.trim, null, [side * 0.28, 0.02, side * 0.07 + 0.06], [0, side * 0.3, 0]);
-  }
-  const torso = new THREE.Group();
-  torso.position.y = 0.92;
-  root.add(torso);
-  // Jacket: broad shoulders, narrow waist
-  const chest = part(torso, new THREE.CylinderGeometry(0.29, 0.19, 0.56, 16), m.jacket, ink, [0, 0.3, 0]);
-  chest.scale.z = 0.68;
-  part(torso, new THREE.CylinderGeometry(0.2, 0.2, 0.08, 16), m.dark, ink, [0, 0.01, 0]).scale.z = 0.72;
-  part(torso, new THREE.TorusGeometry(0.115, 0.045, 8, 18), m.trim, ink, [0, 0.6, 0.01], [Math.PI / 2 - 0.15, 0, 0]);
-  part(torso, new RoundedBoxGeometry(0.035, 0.5, 0.03, 1, 0.01), m.trim, null, [0, 0.31, 0.175], [-0.12, 0, 0]);
-  part(torso, new RoundedBoxGeometry(0.36, 0.44, 0.2, 3, 0.07), m.pack, ink, [0, 0.33, -0.26]);
-  part(torso, new RoundedBoxGeometry(0.25, 0.17, 0.08, 2, 0.03), m.dark, ink, [0, 0.23, -0.37]);
-
-  const arms = [-1, 1].map((side) => {
-    const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.29, 0.5, 0);
-    torso.add(shoulder);
-    part(shoulder, new THREE.SphereGeometry(0.115, 16, 12), m.jacket, ink);
-    limb(shoulder, [0, 0, 0], [side * 0.1, -0.27, -0.02], 0.082, m.jacket, ink);
-    const elbow = new THREE.Group();
-    elbow.position.set(side * 0.1, -0.27, -0.02);
-    shoulder.add(elbow);
-    limb(elbow, [0, 0, 0], [side * 0.01, -0.22, 0.1], 0.07, m.jacket, ink);
-    part(elbow, new THREE.CylinderGeometry(0.082, 0.082, 0.05, 14), m.trim, ink, [side * 0.012, -0.24, 0.11], [-0.42, 0, 0]);
-    part(elbow, new RoundedBoxGeometry(0.13, 0.14, 0.14, 3, 0.05), m.dark, ink, [side * 0.012, -0.33, 0.15], [-0.42, 0, 0]);
-    return { side, shoulder, elbow };
-  });
-
-  const head = new THREE.Group();
-  head.position.set(0, 0.64, 0.02);
-  torso.add(head);
-  part(head, new THREE.CylinderGeometry(0.07, 0.08, 0.12, 12), m.skin, ink, [0, 0, 0]);
-  part(head, new THREE.SphereGeometry(0.175, 24, 18), m.skin, ink, [0, 0.2, 0.01]).scale.set(0.93, 1.08, 0.98);
-  // Hair behind and at the sides, under the cap
-  part(head, new THREE.SphereGeometry(0.19, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.68), m.hair, ink, [0, 0.205, -0.025], [-0.42, 0, 0]);
-  for (let i = -2; i <= 2; i++) part(head, new THREE.ConeGeometry(0.05, 0.15, 6), m.hair, ink, [i * 0.065, 0.09, -0.16 + Math.abs(i) * 0.022], [Math.PI + 0.35, 0, i * 0.12]);
-  // Cap low over the eyes
-  part(head, new THREE.SphereGeometry(0.202, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), m.jacket, ink, [0, 0.245, 0], [0.1, 0, 0]);
-  part(head, new THREE.CylinderGeometry(0.17, 0.17, 0.022, 24, 1, false, -Math.PI / 2, Math.PI), m.dark, ink, [0, 0.265, 0.12], [0.06, 0, 0]).castShadow = false; // it would leave the face black
-  part(head, new THREE.CircleGeometry(0.055, 16), m.trim, null, [0, 0.335, 0.187], [-0.42, 0, 0]);
-  // Eyes and brows: narrow, looking straight at the rival
-  for (const side of [-1, 1]) {
-    part(head, new RoundedBoxGeometry(0.05, 0.022, 0.012, 1, 0.005), m.shoe, null, [side * 0.066, 0.185, 0.178], [0, side * 0.3, side * 0.28]);
-  }
-  part(head, new RoundedBoxGeometry(0.06, 0.009, 0.01, 1, 0.003), m.shoe, null, [0.008, 0.098, 0.168], [0, 0, 0.1]);
-
-  bake(root);
-
-  let point = 0, sway = 0, lean = 0;
-  return {
-    root, materials: m, ink,
-    command() { point = 1.6; },
-    update(time, delta, [sx, sy] = [0, 0]) {
-      // Braces against the quake: leans the other way, arms out
-      sway += (Math.hypot(sx, sy) / 9 - sway) * Math.min(1, delta * 9);
-      lean += (-sx * 0.028 - lean) * Math.min(1, delta * 14);
-      point = Math.max(0, point - delta);
-      const raise = THREE.MathUtils.smoothstep(Math.min(point / 0.35, (1.6 - point) / 0.22), 0, 1);
-      const breath = Math.sin(time * 1.9);
-      torso.scale.y = 1 + breath * 0.012;
-      torso.rotation.set(0.07 + breath * 0.008 + sway * 0.22, Math.sin(time * 0.6) * 0.035 - colors.arm * raise * 0.25, lean);
-      head.rotation.set(-0.06, Math.sin(time * 0.45) * 0.09 + colors.arm * raise * 0.2, 0);
-      for (const { side, shoulder, elbow } of arms) {
-        const up = side === colors.arm ? raise : 0;
-        shoulder.rotation.set(-0.08 + breath * 0.02 - up * 1.6, 0, side * (0.1 + breath * 0.012) * (1 - up) + side * up * 0.75 + side * sway * 0.55 * (1 - up));
-        elbow.rotation.x = -0.32 * (1 - up) + up * 0.4;
-      }
-    }
-  };
-}
-
 /* ---------- One small scene per trainer ---------- */
 // Where the stone is inside each 2D platform image (without its painted shadow), so the 3D one covers the same floor.
 const BOX = { me: [68 / 1380, 68 / 924, 1320 / 1380, 878 / 924], foe: [88 / 1330, 97 / 840, 1230 / 1330, 738 / 840] };
@@ -220,6 +59,7 @@ function createActor(name, { colors, pitch, facing, turn, size }) {
   Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2.6, bottom: -1.6, near: 0.5, far: 10 });
   sun.shadow.bias = -0.004;
   sun.shadow.normalBias = 0.05;
+  sun.shadow.autoUpdate = false; // draw() asks for it
   const fill = new THREE.HemisphereLight(0xdfeaf5, 0x8a6a50, FILL);
   const lava = new THREE.PointLight(0xff6a1f, 0, 6, 1.2);
   lava.position.set(1.7, 0.1, 1.2);
@@ -246,8 +86,8 @@ function createActor(name, { colors, pitch, facing, turn, size }) {
 
 // You stand with your back to us, turned to the rival; the rival looks back at you.
 const actors = {
-  me: createActor('me', { colors: { jacket: 0xb52a1c, hair: 0x2a1d18, arm: -1 }, pitch: 0.42, facing: Math.PI - 0.5, turn: -0.12, size: 0.96 }),
-  foe: createActor('foe', { colors: { jacket: 0x2f5fa8, hair: 0x1c1a22, arm: -1 }, pitch: 0.34, facing: -0.42, turn: 0.14, size: 0.79 })
+  me: createActor('me', { colors: { vest: 0xbd4433, pants: 0x6c9fb6, hair: 0x5a4034, strap: 0xd2a448, pack: 0xa07a46 }, pitch: 0.42, facing: Math.PI - 0.5, turn: -0.12, size: 0.96 }),
+  foe: createActor('foe', { colors: { vest: 0x44709f, pants: 0x6a6c7c, hair: 0x3d3338, strap: 0xc9c8c2, pack: 0x858a90 }, pitch: 0.34, facing: -0.42, turn: 0.14, size: 0.79 })
 };
 
 /* ---------- Placing: the 3D platform takes the box of the 2D one, which board.js already keeps off the circle ---------- */
@@ -331,22 +171,28 @@ let on = false;
 let frame = 0;
 let still = true; // draw one frame even without motion
 let drawn = 0;
+let shadows = false;
 const CAP = 1000 / 30 - 4; // the figures move slowly: 30 per second look the same and cost half
+
+const isQuiet = () => viewport.classList.contains('no-motion') || PD.reducedMotion.matches;
 
 function draw(now) {
   frame = requestAnimationFrame(draw);
-  const quiet = viewport.classList.contains('no-motion') || PD.reducedMotion.matches;
+  const quiet = isQuiet();
   if (quiet && !still) return;
   const quake = follow();
-  if (!still && !quake && now - drawn < CAP) return;
+  const busy = Object.values(actors).some((actor) => actor.trainer.busy); // a fast gesture needs every frame
+  if (!still && !quake && !busy && now - drawn < CAP) return;
   const step = Math.min(0.1, (now - drawn) / 1000);
   drawn = now;
+  shadows = still || !shadows; // every other frame: they barely move, and they cost as much as the figure
   still = false;
   const art = parseFloat(viewport.style.getPropertyValue('--arena-w')) / 1262;
   renderer.setScissorTest(false);
   renderer.clear();
   renderer.setScissorTest(true);
   for (const actor of Object.values(actors)) {
+    actor.sun.shadow.needsUpdate = shadows;
     actor.trainer.update(quiet ? 0 : now / 1000, quiet ? 0 : step, arena.shake);
     // Same pixels as the floor of the art, so the stone never slides on it
     const { w, h } = actor.rect, x = actor.rect.x + arena.shake[0] * art, y = actor.rect.y + arena.shake[1] * art;
@@ -371,10 +217,10 @@ new MutationObserver(() => { if (on) show(true); }).observe(document.documentEle
 canvas.addEventListener('webglcontextlost', () => show(false));
 
 window.addEventListener('resize', () => { if (on) layout(); });
-document.addEventListener('pd:turn', (event) => actors[event.detail.turn % 2 ? 'me' : 'foe'].trainer.command());
+document.addEventListener('pd:attack', (event) => { if (on && !isQuiet()) actors[event.detail.side].trainer.command(); });
 new MutationObserver(() => { still = true; }).observe(viewport, { attributes: true, attributeFilter: ['data-stage', 'class'] });
 // Same hint as the 2D figure: the rival opens the profile
-viewport.addEventListener('pointerover', (event) => { actors.foe.trainer.ink.color.set(event.target.closest('.bd-rival') ? 0xff6a3a : INK); still = true; });
+viewport.addEventListener('pointerover', (event) => { actors.foe.trainer.ink.color.set(event.target.closest('.bd-rival') ? 0xff6a3a : BROWN_INK); still = true; });
 
 light(0);
 PD.trainers3d = { show, actors, arena };
