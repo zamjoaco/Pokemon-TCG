@@ -72,6 +72,8 @@
 .mk-form .shop-seg { justify-self: start; }
 .mk-form__row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: var(--space-3); align-items: end; }
 .mk-form__row--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Card options wrap: a note naming a deck must not be cut off on a narrow phone. */
+.mk-form .pick option { white-space: normal; }
 .mk-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; }
 .mk-chips:empty { display: none; }
 .mk-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); font-weight: 700; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); transition: transform var(--dur-fast) var(--ease-out); }

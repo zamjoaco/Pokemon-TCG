@@ -28,6 +28,33 @@
   function step(amount) { return Math.max(10, Math.round(amount * 0.05 / 10) * 10); }
   function minBid(l) { return l.bidder ? l.bid + step(l.bid) : l.price; }
 
+  // Sample finish levels (ADR-016): a copy that has one never leaves the collection.
+  var LEVELLED = {};
+  LEVELLED[cardId('Rhydon')] = 1;
+  LEVELLED[cardId('Beedrill')] = 1;
+
+  // What may be listed or offered (ADR-023): copies with no finish level that no saved deck
+  // uses. Decks share copies, so the one using most of a card sets how many stay.
+  function holding(id) {
+    var most = 0, decks = [], why = [];
+    PD.getDecks().forEach(function (deck) {
+      var n = deck.cardIds.filter(function (c) { return c === id; }).length;
+      if (n > most) { most = n; decks = [deck.name]; } else if (n && n === most) decks.push(deck.name);
+    });
+    var have = owned(id), levelled = Math.min(LEVELLED[id] || 0, have);
+    if (most) why.push('used by ' + (decks.length > 2 ? decks[0] + ' and ' + (decks.length - 1) + ' more decks' : decks.join(' and ')));
+    if (levelled) why.push(levelled < have ? levelled + ' with a finish level' : have === 1 ? 'has a finish level' : 'all have a finish level');
+    return { free: Math.max(0, have - levelled - most), why: why.join(' · ') };
+  }
+  function free(id) { return holding(id).free; }
+  function kept(id) { return !free(id); }
+  // "You have 4", "1 of 4 free · used by Blaze Rush" or, when none can leave, only the reason.
+  function giveNote(id) {
+    var h = holding(id), have = owned(id);
+    if (h.free === have) return 'You have ' + have;
+    return h.free ? h.free + ' of ' + have + ' free · ' + h.why : shop.capital(h.why);
+  }
+
   /* ---------- State ---------- */
   var state;
 
@@ -52,13 +79,13 @@
       listing('Mika', 'Xerneas', 'sale', { price: 540 }),
       listing('Ari', 'Emolga', 'sale', { price: 110 }),
       listing('Juno', 'Professor Sycamore', 'sale', { price: 240, qty: 3 }),
-      auction('Ari', 'Delphox', 150, 300, 'Juno', 4, 11 * HOUR),
+      auction('Ari', 'Delphox', 150, 300, 'Juno', 4, 11 * HOUR, 310),
       listing('Theo', 'Rainbow Energy', 'trade', { want: cardId('Shadow Circle') }),
-      listing('me', 'Fennekin', 'sale', { price: 120, qty: 2, offers: [
+      listing('me', 'Honedge', 'sale', { price: 120, qty: 2, offers: [
         { id: 'o1', from: 'Mika', coins: 90, cards: [] },
         { id: 'o2', from: 'Nova', coins: 0, cards: [cardId('Goomy')] }
       ] }),
-      auction('me', 'Magcargo', 100, 260, 'Ari', 4, 5 * HOUR),
+      auction('me', 'Rhyhorn', 100, 260, 'Ari', 4, 5 * HOUR),
       listing('me', 'Snorlax', 'sale', { price: 300, status: 'sold', note: 'Theo bought it. You received 285 coins after the fee.' })
     ];
     var greninja = listings[6];
@@ -182,14 +209,6 @@
       onClose: function () { if (accepted) run(); }
     });
   }
-  // Decks that would be left short of a card if `qty` copies went away.
-  function shortDecks(id, qty) {
-    var left = owned(id) - qty;
-    return PD.getDecks().filter(function (deck) {
-      return deck.cardIds.filter(function (c) { return c === id; }).length > left;
-    }).map(function (deck) { return deck.name; });
-  }
-
   // On phones the counter sits under the list: bring it into view when something is chosen.
   function reveal(id) {
     if (window.matchMedia('(max-width: 700px)').matches) $(id).scrollIntoView({ block: 'start' });
@@ -274,16 +293,15 @@
         buy.setAttribute('aria-disabled', String(short));
         box.appendChild(buy);
       } else {
-        var want = card(l.want), has = owned(l.want);
+        var want = card(l.want), has = owned(l.want), give = holding(l.want);
         var wanted = el('div', 'mk-wanted'), text = el('span');
         text.append(el('small', null, 'The seller asks for'), el('strong', null, want.name), el('small', null, 'You have ' + has));
         wanted.append(thumb(l.want), text);
         box.appendChild(wanted);
-        var broken = has ? shortDecks(l.want, 1) : [];
-        if (broken.length) box.appendChild(el('p', 'shop-reason', 'Trading it leaves ' + broken.join(', ') + ' incomplete.'));
-        if (!has) box.appendChild(el('p', 'shop-reason', 'You have no ' + want.name + ' to give. Make an offer instead.'));
+        var why = !has ? 'You have no ' + want.name + ' to give.' : !give.free ? shop.capital(give.why) + '.' : '';
+        if (why) box.appendChild(el('p', 'shop-reason', why + ' Make an offer instead.'));
         var trade = action('Trade for it', 'pd-btn--primary pd-btn--lg', function () { tradeNow(l); });
-        trade.setAttribute('aria-disabled', String(!has));
+        trade.setAttribute('aria-disabled', String(!give.free));
         box.appendChild(trade);
       }
       if (mine) {
@@ -307,55 +325,75 @@
     box.append(head, el('p', leading ? 'mk-sent' : 'pd-muted', (l.bids ? plural(l.bids, 'bid') + '. ' : '') + who));
 
     var next = minBid(l), held = leading ? l.bid : 0;
-    var field = el('label', 'mk-field', 'Your bid, ' + fmt(next) + ' or more');
-    var input = el('input', 'pd-input');
-    input.type = 'number';
-    input.min = next;
-    input.step = 10;
-    input.value = next;
-    input.dataset.focus = 'bid-input';
-    field.appendChild(input);
-    var reason = el('p', 'shop-reason');
-    var place = action(leading ? 'Raise my bid' : 'Place bid', 'pd-btn--primary pd-btn--lg', function () { placeBid(l, Math.floor(Number(input.value))); }, 'place-bid');
-    function check() {
-      var value = Math.floor(Number(input.value));
-      var short = value - held > coins();
-      var low = !(value >= next);
-      reason.textContent = low ? 'The next bid starts at ' + fmt(next) + ' coins.' : short ? shop.shortMessage(value - held) : '';
-      place.setAttribute('aria-disabled', String(low || short));
-    }
-    input.addEventListener('input', check);
-    box.append(field, reason, place);
-    check();
-    if (l.buyout && l.buyout > (l.bidder ? l.bid : 0)) {
-      var out = action('Buy out for ' + fmt(l.buyout), '', function () { buyNow(l, l.buyout); }, 'buyout');
-      out.setAttribute('aria-disabled', String(l.buyout - held > coins()));
+    // The buy out price is the ceiling: when the next bid would pass it, only buying is left.
+    var bidding = !l.buyout || next <= l.buyout;
+    if (bidding) paintBidField(box, l, next, held);
+    else box.appendChild(el('p', 'pd-muted', 'The next bid would pass the buy out price.'));
+    if (l.buyout) {
+      var short = l.buyout - held > coins();
+      if (short && !bidding) box.appendChild(el('p', 'shop-reason', shop.shortMessage(l.buyout - held)));
+      var out = action('Buy out for ' + fmt(l.buyout), bidding ? '' : 'pd-btn--primary pd-btn--lg', function () { buyNow(l, l.buyout); }, 'buyout');
+      out.setAttribute('aria-disabled', String(short));
       box.appendChild(out);
     }
   }
 
+  function paintBidField(box, l, next, held) {
+    var raise = l.bidder === 'me' ? 'Raise my bid' : 'Place bid';
+    var range = 'Your bid, ' + fmt(next) + (l.buyout ? ' to ' + fmt(l.buyout) : ' or more');
+    var field = el('label', 'mk-field');
+    // What is wrong with a bid takes the caption's place, so the counter does not grow.
+    var caption = el('span');
+    caption.setAttribute('aria-live', 'polite');
+    var input = el('input', 'pd-input');
+    input.type = 'number';
+    input.min = next;
+    if (l.buyout) input.max = l.buyout;
+    input.step = 10;
+    input.value = next;
+    input.dataset.focus = 'bid-input';
+    field.append(caption, input);
+    var place = action(raise, 'pd-btn--primary pd-btn--lg', function () { placeBid(l, Math.floor(Number(input.value))); }, 'place-bid');
+    function check() {
+      var value = Math.floor(Number(input.value));
+      var short = value - held > coins();
+      var low = !(value >= next);
+      var over = l.buyout > 0 && value > l.buyout;
+      var wrong = low ? 'The next bid starts at ' + fmt(next) + ' coins.'
+        : over ? 'No bid can go above ' + fmt(l.buyout) + ' coins.'
+          : short ? shop.shortMessage(value - held) : '';
+      caption.textContent = wrong || range;
+      caption.className = wrong ? 'shop-reason' : '';
+      place.textContent = l.buyout > 0 && value === l.buyout ? 'Bid and buy' : raise;
+      place.setAttribute('aria-disabled', String(low || over || short));
+    }
+    input.addEventListener('input', check);
+    box.append(field, place);
+    check();
+  }
+
   /* ---------- Exchanges ---------- */
   // A dialog can outlive its listing: check again before anything changes hands.
-  function refused(l, price) {
+  function refused(l) {
     settle(); // closes it here if its time ran out since the last tick
-    var why = l.status !== 'active' ? 'That listing has closed. Nothing was charged or traded.'
-      : l.kind === 'auction' && l.bid >= price ? 'Bids reached the buy out price. Nothing was charged.' : '';
-    if (!why) return false;
+    if (l.status === 'active') return false;
     paint();
-    PD.toast(why, 'error');
+    PD.toast('That listing has closed. Nothing was charged or traded.', 'error');
     return true;
   }
 
   function buyNow(l, price) {
     var name = card(l.card).name;
     confirm('Confirm purchase', 'Buy ' + name + (l.qty > 1 ? ' ×' + l.qty : '') + ' from ' + l.seller + ' for ' + fmt(price) + ' coins?', 'Buy for ' + fmt(price) + ' coins', function () {
-      if (refused(l, price)) return;
+      if (refused(l)) return;
       var mine = pending(l.id);
       if (mine) release(mine, 'withdrawn');
       var held = l.bidder === 'me' ? l.bid : 0;
       pay(price - held);
       move(l.card, l.qty);
       l.status = 'sold';
+      // A bought out auction shows in My offers as won, at that price.
+      if (l.kind === 'auction') { l.bid = l.myBid = price; l.bidder = 'me'; }
       save();
       paint();
       PD.toast(name + ' is in your collection.', 'success');
@@ -366,6 +404,8 @@
     var give = card(l.want).name, get = card(l.card).name;
     confirm('Confirm trade', 'Give your ' + give + ' to ' + l.seller + ' and receive ' + get + '? This cannot be undone.', 'Trade ' + give, function () {
       if (refused(l)) return;
+      // A deck saved in another tab may have taken the copy meanwhile.
+      if (!free(l.want)) { paint(); PD.toast('Your ' + give + ' cannot be traded now. Nothing was traded.', 'error'); return; }
       var mine = pending(l.id);
       if (mine) release(mine, 'withdrawn');
       move(l.want, -1);
@@ -380,6 +420,8 @@
   function placeBid(l, value) {
     var now = Date.now();
     if (l.status !== 'active' || now >= l.endsAt) { PD.toast('That auction is over.', 'error'); return; }
+    // A bid that reaches the buy out price is a purchase.
+    if (l.buyout && value >= l.buyout) { buyNow(l, l.buyout); return; }
     var held = l.bidder === 'me' ? l.bid : 0;
     pay(value - held);
     l.bid = value;
@@ -398,6 +440,8 @@
   function outbid(l) {
     if (l.status !== 'active' || l.bidder !== 'me' || l.answered || Date.now() >= l.endsAt) return;
     var rival = l.seller === 'Theo' ? 'Kai' : 'Theo';
+    // The demo rival never bids up to the buy out price.
+    if (l.buyout && l.bid + step(l.bid) >= l.buyout) return;
     pay(-l.bid);
     l.bid += step(l.bid);
     l.bidder = rival;
@@ -628,7 +672,7 @@
   }
 
   /* ---------- Forms ---------- */
-  function picker(label, ids, onChange, noteFor) {
+  function picker(label, ids, onChange, noteFor, blocked) {
     var wrap = el('div', 'mk-field');
     var caption = el('span', null, label);
     var select = el('select', 'pd-select pick');
@@ -644,6 +688,9 @@
       ids.forEach(function (id) {
         var c = card(id);
         var option = PD.pickOption(id, c.name, PD.typeIcon(c.types[0] || 'trainer', 32), noteFor(id));
+        // The plain fallback lowercases the note, which would lowercase deck names.
+        if (!option.firstElementChild) option.textContent = c.name + ' (' + noteFor(id) + ')';
+        option.disabled = !!blocked && blocked(id);
         option.selected = id === value;
         select.appendChild(option);
       });
@@ -662,8 +709,10 @@
     return field;
   }
   function byRarity(a, b) { return shop.rarities.indexOf(card(b).rarity) - shop.rarities.indexOf(card(a).rarity); }
+  // Rarest first; the cards that have to stay go last and cannot be picked.
   function mineToGive() {
-    return PD.data.cards.filter(function (c) { return tradable(c) && owned(c.id) > 0; }).map(function (c) { return c.id; }).sort(byRarity);
+    var mine = PD.data.cards.filter(function (c) { return tradable(c) && owned(c.id) > 0; }).map(function (c) { return c.id; }).sort(byRarity);
+    return mine.filter(free).concat(mine.filter(kept));
   }
 
   function offerForm(l) {
@@ -676,9 +725,11 @@
     var ids = mineToGive();
     var add = picker('Add a card, up to ' + MAX_OFFER_CARDS, [''].slice(1).concat(ids), function (id) {
       var used = draft.cards.filter(function (c) { return c === id; }).length;
-      if (draft.cards.length < MAX_OFFER_CARDS && used < owned(id)) draft.cards.push(id);
+      var none = used >= free(id);
+      if (draft.cards.length < MAX_OFFER_CARDS && !none) draft.cards.push(id);
       refresh();
-    }, function (id) { return 'You have ' + owned(id); });
+      if (none) error.textContent = 'No other copy of ' + card(id).name + ' is free.';
+    }, giveNote, kept);
 
     function refresh() {
       chosenList.replaceChildren.apply(chosenList, draft.cards.map(function (id, i) {
@@ -689,12 +740,7 @@
         item.appendChild(remove);
         return item;
       }));
-      var broken = [];
-      draft.cards.forEach(function (id) {
-        var n = draft.cards.filter(function (c) { return c === id; }).length;
-        shortDecks(id, n).forEach(function (name) { if (broken.indexOf(name) === -1) broken.push(name); });
-      });
-      error.textContent = draft.coins > coins() ? shop.shortMessage(draft.coins) : broken.length ? 'If accepted, ' + broken.join(', ') + ' will be incomplete.' : '';
+      error.textContent = draft.coins > coins() ? shop.shortMessage(draft.coins) : '';
       summary.textContent = draft.coins || draft.cards.length
         ? goodsText(draft.coins, draft.cards) + ' will be set aside until ' + l.seller + ' answers.'
         : 'Offer coins, cards or both.';
@@ -732,11 +778,11 @@
     var active = state.listings.filter(function (l) { return l.seller === 'me' && l.status === 'active'; }).length;
     if (active >= MAX_LISTINGS) { PD.toast('You have ' + MAX_LISTINGS + ' active listings, the most allowed. Take one back first.', 'error'); return; }
     var ids = mineToGive();
-    if (!ids.length) { PD.toast('You have no card that can be listed.', 'error'); return; }
+    if (!ids.some(free)) { PD.toast('You have no card that can be listed.', 'error'); return; }
     var wanted = PD.data.cards.filter(tradable).map(function (c) { return c.id; }).sort(byRarity);
     var draft = { card: ids[0], qty: 1, mode: 'sale', ask: 'coins', price: 100, want: wanted[0], buyout: 0, hours: 24 };
     var body = el('div', 'mk-form'), rest = el('div', 'mk-form');
-    var summary = el('p', 'pd-muted'), error = el('p', 'shop-reason'), warning = el('p', 'shop-reason');
+    var summary = el('p', 'pd-muted'), error = el('p', 'shop-reason');
     error.setAttribute('role', 'alert');
 
     var qty = numberField('Copies', 1, function (value) { draft.qty = value; refresh(); });
@@ -746,7 +792,7 @@
       draft.qty = 1;
       qty.querySelector('input').value = 1;
       refresh();
-    }, function (id) { return 'You have ' + owned(id); });
+    }, giveNote, kept);
     var head = el('div', 'mk-form__row');
     head.append(mine, qty);
 
@@ -783,21 +829,21 @@
     }
 
     function problem() {
-      if (draft.qty < 1 || draft.qty > owned(draft.card)) return 'You can list 1 to ' + owned(draft.card) + ' copies.';
+      var most = free(draft.card);
+      if (draft.qty < 1 || draft.qty > most) return most === 1 ? 'You can list only 1 copy.' : 'You can list 1 to ' + most + ' copies.';
       if (draft.mode === 'sale' && draft.ask === 'card') return draft.want === draft.card ? 'Ask for a different card.' : '';
       if (draft.price < 1) return 'Set a price of at least 1 coin.';
       if (draft.mode === 'auction' && draft.buyout && draft.buyout <= draft.price) return 'The buy out price has to be higher than the starting price.';
       return '';
     }
     function refresh() {
-      var broken = shortDecks(draft.card, draft.qty);
-      warning.textContent = broken.length ? 'Listing it leaves ' + broken.join(', ') + ' incomplete.' : '';
+      qty.querySelector('input').max = free(draft.card);
       if (draft.mode === 'sale' && draft.ask === 'card') summary.textContent = 'You receive ' + card(draft.want).name + '. No coins change hands.';
       else summary.textContent = 'Market fee ' + Math.round(FEE * 100) + '%. ' + (draft.mode === 'auction' ? 'At the starting price' : 'When it sells') + ' you receive ' + fmt(draft.price - fee(draft.price)) + ' coins.';
       error.textContent = '';
     }
 
-    body.append(head, mode, rest, summary, warning, error);
+    body.append(head, mode, rest, summary, error);
     PD.openModal({
       title: 'Sell a card',
       body: body,
