@@ -223,6 +223,7 @@ function draw(now) {
   renderer.setScissorTest(true);
   for (const actor of Object.values(actors)) {
     actor.sun.shadow.needsUpdate = shadows;
+    if (quiet) actor.trainer.rest();
     actor.trainer.update(quiet ? 0 : now / 1000, quiet ? 0 : step, arena.shake);
     // Same pixels as the floor of the art, so the stone never slides on it
     const { w, h } = actor.rect, x = actor.rect.x + arena.shake[0] * art, y = actor.rect.y + arena.shake[1] * art;
@@ -257,6 +258,7 @@ canvas.addEventListener('webglcontextrestored', () => { if (wanted) show(true); 
 window.addEventListener('resize', () => { if (on) layout(); });
 document.addEventListener('pd:attack', (event) => { if (on && !isQuiet()) actors[event.detail.side].trainer.command(); });
 new MutationObserver(() => { still = true; }).observe(viewport, { attributes: true, attributeFilter: ['data-stage', 'class'] });
+PD.reducedMotion.addEventListener('change', () => { still = true; }); // the system setting changes no class
 // Same hint as the 2D figure: the rival lights up on hover and on keyboard focus, and opens the profile
 function hint() {
   if (!actors) return;

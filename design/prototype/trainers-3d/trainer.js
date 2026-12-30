@@ -361,6 +361,8 @@ export function buildTrainer(colors) {
       from = [ready, order]; // it may start in the middle of the last one
       clock = 0;
     },
+    // Without motion: ends any gesture and stands still, so a still frame never keeps the arm in the air
+    rest() { clock = Infinity; ready = 0; order = 0; sway = 0; lean = 0; },
     get busy() { return clock < DRAW + THRUST + HOLD + FALL; },
     update(time, delta, [sx, sy] = [0, 0]) {
       // Braces against the quake: leans the other way, arms out
