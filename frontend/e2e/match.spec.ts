@@ -96,9 +96,10 @@ async function placeOpening(player: Page): Promise<void> {
   await expect(opening(player)).toBeHidden();
 }
 
-/** Attaches an Energy to the Active, then attacks when it can and ends the turn when it can't. */
+/** Benches the Basics in hand, attaches an Energy to the Active, then attacks or ends the turn. */
 async function playTurn(player: Page): Promise<void> {
   const active = player.getByRole('button', { name: /^Your Active / });
+  await benchBasics(player);
 
   const energy = player
     .getByRole('group', { name: /^Your hand/ })
@@ -127,4 +128,27 @@ async function playTurn(player: Page): Promise<void> {
     await endTurn(player).click();
   }
   await expect(endTurn(player)).toBeHidden();
+}
+
+/**
+ * Puts the Basics of the hand on the Bench while there is room, so a knockout leaves something to
+ * promote and the match can end by Prizes. The demo decks have only Basic Pokémon and Energy.
+ */
+async function benchBasics(player: Page): Promise<void> {
+  const hand = player.getByRole('group', { name: /^Your hand/ });
+  const basic = hand.getByRole('button', { name: /^(?!.*Energy$)/ }).first();
+  // A Bench of five, so it never takes more than that.
+  for (let placed = 0; placed < 5 && (await basic.isVisible()); placed++) {
+    const before = (await hand.getAttribute('aria-label')) ?? '';
+    // The focus unfolds the hand. The cards overlap, and only the left edge of each one is free.
+    await basic.focus();
+    await basic.click({ position: { x: 8, y: 40 } });
+    const put = player.getByRole('button', { name: /^Put on Bench/, disabled: false });
+    if (!(await put.isVisible())) {
+      await player.keyboard.press('Escape');
+      return;
+    }
+    await put.click();
+    await expect(hand).not.toHaveAttribute('aria-label', before);
+  }
 }

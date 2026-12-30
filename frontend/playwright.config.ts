@@ -10,6 +10,9 @@ const mvnw = process.platform === 'win32' ? '.\\mvnw.cmd' : './mvnw';
 // The backend reads the credentials of the data services from the environment.
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 const env = process.env;
+// The same Java that `mvnw` builds with; the one on PATH may be another version.
+const javaHome = env['JAVA_HOME'];
+const java = javaHome ? `"${join(javaHome, 'bin', 'java')}"` : 'java';
 
 export default defineConfig({
   testDir: './e2e',
@@ -26,10 +29,11 @@ export default defineConfig({
     {
       name: 'backend',
       // The jar and not `spring-boot:run`, which with `-am` would also try to run the engine.
-      // The wildcard class path keeps the version of the jar out of here.
+      // The wildcard class path keeps the version of the jar out of here; `clean` makes sure it is
+      // the only jar there, so an older one can't be loaded instead.
       command:
-        `${mvnw} -B -q -pl backend/app -am -Dmaven.test.skip=true package && ` +
-        'java -cp "backend/app/target/*" org.springframework.boot.loader.launch.JarLauncher',
+        `${mvnw} -B -q -pl backend/app -am -Dmaven.test.skip=true clean package && ` +
+        `${java} -cp "backend/app/target/*" org.springframework.boot.loader.launch.JarLauncher`,
       cwd: root,
       // `app` has no data source of its own yet; the defaults are the ones of `.env.example`.
       env: {
