@@ -27,6 +27,9 @@ node_modules/
 dist/
 .angular/
 coverage/
+test-results/
+playwright-report/
+blob-report/
 
 # Docker local overrides
 docker-compose.override.yml
