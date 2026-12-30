@@ -50,6 +50,7 @@ docs/             esta documentación
 | `game` | Lobby, matchmaking, orquestación de partidas, WebSocket, persistencia de estado. Usa `engine` | PG, Redis |
 | `economy` | Moneda, libro mayor (ledger), recompensas | PG |
 | `store` | Colección de cartas, sobres, apertura, fusión y acabados | PG |
+| `market` | Venta, canje y subastas entre jugadores, posterior a la v1.0 ([ADR-023](decisions/023-mercado-entre-jugadores.md)) | PG |
 | `moderation` | Reportes, baneos, regalos de moneda/cartas, auditoría | PG |
 | `admin` | Métricas de negocio y accesos a paneles | PG, Prometheus |
 
