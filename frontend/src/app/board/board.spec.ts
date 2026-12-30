@@ -249,6 +249,17 @@ describe('Board', () => {
     expect(socket.sent()).toHaveLength(2);
   });
 
+  it('keeps the keyboard focus on the board when Concede cannot be sent', async () => {
+    await show(MY_TURN);
+    socket.connectionState.set('disconnected');
+    await click('app-match-settings button');
+    await click('app-match-settings .menu .pd-btn--danger');
+    await click('app-match-settings .confirm');
+
+    expect(find('[role="alert"]').textContent).toContain('You are offline.');
+    expect(document.activeElement).toBe(find('.end button'));
+  });
+
   it('says so when a command cannot be sent, or the connection is lost', async () => {
     await show(MY_TURN);
     socket.connectionState.set('disconnected');

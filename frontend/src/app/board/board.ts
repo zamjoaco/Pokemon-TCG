@@ -127,13 +127,16 @@ export class Board {
   protected readonly endReason = computed(() => blockedText(this.endTurn()));
   protected readonly concede = computed(() => this.options('Concede')[0]);
 
-  /** The match may have ended while the dialog was open. */
-  /** Not held back by an answer still on its way: `Concede` has no `expectedVersion` to go stale. */
+  /**
+   * Not held back by an answer still on its way: `Concede` has no `expectedVersion` to go stale.
+   * There is no option when the match ended while the dialog was open.
+   */
   protected concedeMatch(): void {
     const option = this.concede();
     if (!option) return;
     if (!this.socket.send(option.command)) {
       this.feed.report('You are offline. Try again once you are connected.');
+      this.focusStableControl();
     }
   }
 
