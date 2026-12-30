@@ -239,6 +239,7 @@ function draw(now) {
 let wanted = false;
 function show(next, reason = '') {
   if (!reason) wanted = next;
+  if (reason === 'slow') wanted = false; // it stays off, even if the graphics card drops the 3D and restores it
   const lost = renderer.getContext().isContextLost();
   next = next && !document.documentElement.hasAttribute('data-performance') && !lost;
   if (next !== on) {

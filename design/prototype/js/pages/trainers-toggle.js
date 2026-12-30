@@ -21,7 +21,10 @@
   var state = { available: hasWebGL(), on: false, loading: false, note: '' };
   if (!state.available) state.note = NOTES.unavailable;
   // The settings ask for it to paint the 3D option.
-  PD.trainers3dState = function () { return { available: state.available, on: state.on || state.loading, note: state.note }; };
+  // While it loads, the option shows what the player chose, so turning it off is not lost.
+  PD.trainers3dState = function () {
+    return { available: state.available, on: state.on || (state.loading && PD.settings().trainers3d), note: state.note };
+  };
 
   function tell() { document.dispatchEvent(new CustomEvent('pd:trainers3d', { detail: { on: state.on } })); }
 
