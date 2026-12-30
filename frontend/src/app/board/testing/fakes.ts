@@ -2,23 +2,23 @@ import { signal } from '@angular/core';
 import { Observable, of, Subject } from 'rxjs';
 import { CardCatalog } from '../../cards/card-catalog';
 import { CardData, CardImageSize } from '../../cards/card.models';
-import { MatchConnectionState, MatchSocket } from '../../match-socket/match-socket';
+import { DeliveredUpdate, MatchConnectionState, MatchSocket } from '../../match-socket/match-socket';
 import { Command, MatchSocketMessage, MatchUpdate } from '../../match-socket/match.models';
 import { CARDS } from './fixtures';
 
 /** A match without a server: the test decides what arrives and reads what was sent. */
 export class FakeMatchSocket extends MatchSocket {
   override readonly update = signal<MatchUpdate | null>(null);
-  override readonly updates$ = new Subject<MatchUpdate>();
+  override readonly updates$ = new Subject<DeliveredUpdate>();
   override readonly connectionState = signal<MatchConnectionState>('disconnected');
   override readonly messages$ = new Subject<MatchSocketMessage>();
   readonly sent = signal<readonly Command[]>([]);
   readonly connections: [matchId: string, key: string][] = [];
 
-  /** An update from STOMP, with its events. */
-  push(update: MatchUpdate): void {
+  /** An update with its events: live from STOMP, or recovered with the `GET`. */
+  push(update: MatchUpdate, recovered = false): void {
     this.update.set(update);
-    this.updates$.next(update);
+    this.updates$.next({ update, recovered });
   }
 
   override connect(matchId: string, key: string): void {

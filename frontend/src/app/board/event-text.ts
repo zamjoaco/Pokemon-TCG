@@ -94,6 +94,41 @@ export function eventLine(
   }
 }
 
+/**
+ * One sentence for all the events that were missed: how many lines the log gained, and the
+ * knockouts, Prizes and end of the match among them.
+ */
+export function recoveredText(
+  events: readonly GameEvent[],
+  me: string,
+  name: (instanceId: string) => string,
+): string {
+  const lines = events.filter((event) => eventLine(event, me, name)).length;
+  if (!lines) return '';
+
+  const knockouts = events
+    .filter((event) => event.type === 'KNOCKED_OUT')
+    .map(
+      (event) =>
+        `${event.actor === me ? 'your' : "your opponent's"} ${name(String(event.payload['target']))}`,
+    );
+  const prizes = events.filter((event) => event.type === 'PRIZE_TAKEN');
+  const total = (taken: readonly GameEvent[]) =>
+    taken.reduce((sum, event) => sum + count(event.payload), 0);
+  const mine = total(prizes.filter((event) => event.actor === me));
+  const theirs = total(prizes) - mine;
+
+  return [
+    `${plural(lines, 'event')} added to the log.`,
+    knockouts.length ? `Knocked Out: ${knockouts.join(', ')}.` : '',
+    mine ? `You took ${plural(mine, 'Prize card')}.` : '',
+    theirs ? `Your opponent took ${plural(theirs, 'Prize card')}.` : '',
+    events.some((event) => event.type === 'GAME_ENDED') ? 'The match ended.' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 function count(payload: Record<string, unknown>): number {
   return Number(payload['count'] ?? 0);
 }

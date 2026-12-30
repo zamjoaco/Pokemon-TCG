@@ -17,7 +17,7 @@ import {
   RejectedCode,
   RejectedMessage,
 } from './match.models';
-import { MatchSocket, MatchConnectionState } from './match-socket';
+import { DeliveredUpdate, MatchSocket, MatchConnectionState } from './match-socket';
 
 export interface StompClient {
   readonly connected$: Observable<unknown>;
@@ -72,7 +72,7 @@ export class StompMatchSocket extends MatchSocket {
   private readonly currentUpdate = signal<MatchUpdate | null>(null);
   private readonly connection = signal<MatchConnectionState>('disconnected');
   private readonly messageSubject = new Subject<MatchSocketMessage>();
-  private readonly updateSubject = new Subject<MatchUpdate>();
+  private readonly updateSubject = new Subject<DeliveredUpdate>();
   private subscriptions = new Subscription();
   private snapshotTimer: Subscription | null = null;
   private followupPending = false;
@@ -83,12 +83,20 @@ export class StompMatchSocket extends MatchSocket {
   private fatalErrorReported = false;
   private transientErrorReported = false;
   private malformedFrameReported = false;
-  private lastEventVersion = -1;
+  /** The last event delivered, or -1 before the first one. */
+  private lastSeq = -1;
+  /**
+   * Every event up to this version was delivered. A match starts at version 0. Snapshots count too:
+   * after one, the next push is not a gap.
+   */
+  private coveredVersion = -1;
+  /** Pushed updates that arrived after a gap, by version. They wait for the missing events. */
+  private heldUpdates: MatchUpdate[] = [];
 
   override readonly update: Signal<MatchUpdate | null> = this.currentUpdate.asReadonly();
   override readonly connectionState: Signal<MatchConnectionState> = this.connection.asReadonly();
   override readonly messages$: Observable<MatchSocketMessage> = this.messageSubject.asObservable();
-  override readonly updates$: Observable<MatchUpdate> = this.updateSubject.asObservable();
+  override readonly updates$: Observable<DeliveredUpdate> = this.updateSubject.asObservable();
 
   override connect(matchId: string, key: string): void {
     this.disconnect();
@@ -97,7 +105,9 @@ export class StompMatchSocket extends MatchSocket {
     this.fatalErrorReported = false;
     this.transientErrorReported = false;
     this.malformedFrameReported = false;
-    this.lastEventVersion = -1;
+    this.lastSeq = -1;
+    this.coveredVersion = -1;
+    this.heldUpdates = [];
     this.connection.set('connecting');
 
     const client = this.factory.create();
@@ -161,12 +171,13 @@ export class StompMatchSocket extends MatchSocket {
     const matchId = this.activeMatchId;
     const key = this.activeKey;
     if (!matchId || !key || this.snapshotRequest || this.fatalErrorReported) return;
-    this.snapshotRequest = this.api.matchSnapshot(matchId, key).pipe(timeout(SNAPSHOT_TIMEOUT_MS)).subscribe({
+    const afterSeq = this.lastSeq < 0 ? undefined : this.lastSeq;
+    this.snapshotRequest = this.api.matchSnapshot(matchId, key, afterSeq).pipe(timeout(SNAPSHOT_TIMEOUT_MS)).subscribe({
       next: (update) => {
         this.snapshotRequest = null;
         this.transientErrorReported = false;
         if (!this.followupPending) this.cancelSnapshotTimer();
-        if (this.isMatchUpdate(update)) this.acceptUpdate(update, false);
+        if (this.isMatchUpdate(update)) this.acceptSnapshot(update);
         else this.reportFatal('MALFORMED_MESSAGE', {});
       },
       error: (error: unknown) => {
@@ -190,7 +201,7 @@ export class StompMatchSocket extends MatchSocket {
     if (error.failure === 'MATCH_NOT_STARTED') {
       // The server answered: a later outage is a new one and has to be reported again.
       this.transientErrorReported = false;
-      if (!this.currentUpdate()) this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
+      if (!this.currentUpdate() || this.heldUpdates.length) this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
       return;
     }
     if (error.failure === 'NETWORK' || error.status >= 500 || error.status === 408 || error.status === 429) {
@@ -232,7 +243,7 @@ export class StompMatchSocket extends MatchSocket {
       this.reportMalformedFrame();
       return;
     }
-    this.acceptUpdate(parsed, true);
+    this.acceptUpdate(parsed);
   }
 
   private receiveMessage(frame: IMessage): void {
@@ -293,18 +304,66 @@ export class StompMatchSocket extends MatchSocket {
     this.messageSubject.next({ type: 'ERROR', code: 'MALFORMED_MESSAGE', details: {} });
   }
 
-  private acceptUpdate(update: MatchUpdate, deliverEvents: boolean): void {
-    const currentVersion = this.currentUpdate()?.view.version ?? -1;
-    if (update.view.version > currentVersion) this.currentUpdate.set(update);
-    // Snapshots refresh the view but do not consume event delivery; a same-version push may still carry events.
-    if (deliverEvents && update.view.version > this.lastEventVersion) {
-      this.lastEventVersion = update.view.version;
-      this.updateSubject.next(update);
+  private acceptUpdate(update: MatchUpdate): void {
+    this.showView(update);
+    const version = update.view.version;
+    if (version > this.coveredVersion + 1) {
+      const recovering = this.heldUpdates.length > 0;
+      this.heldUpdates = [...this.heldUpdates, update].sort((a, b) => a.view.version - b.view.version);
+      // A recovery that is already running, or waiting for its retry, serves this gap too.
+      if (!recovering) this.fetchSnapshot();
+      return;
     }
-    if (update.view.version <= currentVersion) return;
+    const advances = version > this.coveredVersion;
+    this.deliver(update, false);
+    this.releaseHeld();
+    if (!advances || this.heldUpdates.length) return;
+    // Nothing is missing any more, so neither is the snapshot.
     if (!this.followupPending) this.cancelSnapshotTimer();
     this.snapshotRequest?.unsubscribe();
     this.snapshotRequest = null;
+  }
+
+  private acceptSnapshot(snapshot: MatchUpdate): void {
+    this.showView(snapshot);
+    // The snapshot repeats the events of the held updates it covers, but those arrived live.
+    while (this.heldUpdates.length && this.heldUpdates[0]!.view.version <= snapshot.view.version) {
+      const pushed = this.heldUpdates.shift()!;
+      if (pushed.events.length) {
+        const firstSeq = Math.min(...pushed.events.map((event) => event.seq));
+        const missed = snapshot.events.filter((event) => event.seq < firstSeq);
+        this.deliver({ ...snapshot, events: missed }, true);
+      }
+      this.deliver(pushed, false);
+    }
+    this.deliver(snapshot, true);
+    this.releaseHeld();
+    // The answer was older than the gap: ask again, without a tight loop.
+    if (this.heldUpdates.length) this.scheduleSnapshot(SNAPSHOT_RETRY_MS);
+  }
+
+  /** The view only moves forward. */
+  private showView(update: MatchUpdate): void {
+    const currentVersion = this.currentUpdate()?.view.version ?? -1;
+    if (update.view.version > currentVersion) this.currentUpdate.set(update);
+  }
+
+  /** Delivers the held updates that no longer have a gap before them. */
+  private releaseHeld(): void {
+    while (this.heldUpdates.length && this.heldUpdates[0]!.view.version <= this.coveredVersion + 1) {
+      this.deliver(this.heldUpdates.shift()!, false);
+    }
+  }
+
+  /** Emits the events that were not delivered yet. */
+  private deliver(update: MatchUpdate, recovered: boolean): void {
+    this.coveredVersion = Math.max(this.coveredVersion, update.view.version);
+    const events = update.events
+      .filter((event) => event.seq > this.lastSeq)
+      .sort((a, b) => a.seq - b.seq);
+    if (!events.length) return;
+    this.lastSeq = events.at(-1)!.seq;
+    this.updateSubject.next({ update: { ...update, events }, recovered });
   }
 
   private isMatchUpdate(value: unknown): value is MatchUpdate {

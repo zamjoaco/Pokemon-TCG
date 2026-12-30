@@ -10,6 +10,9 @@ export abstract class RoomApi {
   /** POST /api/rooms/{code}/join. Normalizes the code first. */
   abstract joinRoom(code: string): Observable<Admission>;
 
-  /** GET /api/matches/{matchId} with the key: the current view of the player, or 409 MATCH_NOT_STARTED. */
-  abstract matchSnapshot(matchId: string, key: string): Observable<MatchUpdate>;
+  /**
+   * GET /api/matches/{matchId} with the key: the current view of the player and the events after
+   * `afterSeq` (all of them without it), or 409 MATCH_NOT_STARTED.
+   */
+  abstract matchSnapshot(matchId: string, key: string, afterSeq?: number): Observable<MatchUpdate>;
 }

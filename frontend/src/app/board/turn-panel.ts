@@ -54,7 +54,7 @@ const PHASES: { id: TurnView['phase']; label: string }[] = [
               }
             </ul>
           } @empty {
-            <p>What happens from now on shows up here.</p>
+            <p>Nothing has happened yet.</p>
           }
         </div>
       </section>

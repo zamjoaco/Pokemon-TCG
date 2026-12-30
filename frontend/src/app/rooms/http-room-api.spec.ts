@@ -46,6 +46,10 @@ describe('HttpRoomApi', () => {
     req.flush(snapshot);
     expect(await result).toEqual(snapshot);
   });
+  it('asks only for the events after a seq, including seq 0', () => {
+    api.matchSnapshot('m1', 'secret', 0).subscribe();
+    http.expectOne('/api/matches/m1?afterSeq=0').flush({});
+  });
   it('reports a match that has not started as MATCH_NOT_STARTED', async () => {
     const result = firstValueFrom(api.matchSnapshot('m1', 'secret'));
     http

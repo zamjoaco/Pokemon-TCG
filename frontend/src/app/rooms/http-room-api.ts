@@ -32,10 +32,11 @@ export class HttpRoomApi extends RoomApi {
       .pipe(catchError((error: unknown) => throwError(() => toRoomError(error))));
   }
 
-  override matchSnapshot(matchId: string, key: string): Observable<MatchUpdate> {
+  override matchSnapshot(matchId: string, key: string, afterSeq?: number): Observable<MatchUpdate> {
     const headers = new HttpHeaders({ 'X-Player-Key': key });
+    const params = afterSeq === undefined ? undefined : { afterSeq };
     return this.http
-      .get<MatchUpdate>(`/api/matches/${encodeURIComponent(matchId)}`, { headers })
+      .get<MatchUpdate>(`/api/matches/${encodeURIComponent(matchId)}`, { headers, params })
       .pipe(catchError((error: unknown) => throwError(() => toRoomError(error))));
   }
 }

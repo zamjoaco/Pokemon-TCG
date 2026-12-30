@@ -20,6 +20,9 @@ import { MatchFeed } from './match-feed';
         }
       </div>
       <div class="group events" aria-live="polite">
+        @if (feed.recovered(); as recovered) {
+          <p class="notice">{{ recovered }}</p>
+        }
         @for (notice of feed.notices(); track notice.seq) {
           <p class="notice">{{ notice.text }}</p>
         }

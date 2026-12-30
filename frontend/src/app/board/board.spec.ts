@@ -57,14 +57,14 @@ describe('Board', () => {
     vi.restoreAllMocks();
   });
 
-  async function show(update: MatchUpdate): Promise<void> {
+  async function show(update: MatchUpdate, recovered = false): Promise<void> {
     if (!fixture || fixture.componentRef.hostView.destroyed) {
       TestBed.inject(MatchFeed);
       fixture = TestBed.createComponent(Board);
       page = fixture.nativeElement as HTMLElement;
       document.body.append(page);
     }
-    socket.push(update);
+    socket.push(update, recovered);
     fixture.componentRef.setInput('update', update);
     await settle();
   }
@@ -382,14 +382,32 @@ describe('Board', () => {
     expect(page.querySelector('app-notices .events .notice')).toBeNull();
   });
 
-  it('does not log the events of a snapshot', async () => {
-    await show(THEIR_TURN);
-    const snapshot = { ...ENERGY_USED, view: { ...ENERGY_USED.view, version: 11 } };
-    socket.update.set(snapshot);
-    fixture.componentRef.setInput('update', snapshot);
-    await settle();
+  it('logs recovered events with a single notice and no animations', async () => {
+    const template = MY_TURN.events[0]!;
+    const drawn = Array.from({ length: 10 }, (_, seq) => ({
+      ...template,
+      seq,
+      type: 'CARDS_DRAWN',
+      payload: { count: 2 },
+    }));
+    const events = [...drawn, ...KNOCKOUT.events];
+    expect(events).toHaveLength(15);
+    await show({ ...KNOCKOUT, events }, true);
+
+    const notices = () =>
+      [...page.querySelectorAll('app-notices .events .notice')].map((notice) => notice.textContent);
+    expect(notices()).toEqual([
+      '15 events added to the log. Knocked Out: your Froakie. Your opponent took 1 Prize card.',
+    ]);
+    expect(page.querySelector('.hit')).toBeNull();
     await click('.turn');
-    expect(find('.log').textContent).not.toContain('Water Energy');
+    expect(page.querySelectorAll('.log .lines li')).toHaveLength(15);
+
+    await settle(6000);
+    expect(notices()).toEqual([]);
+
+    await show(FINISHED);
+    expect(notices()).toEqual(['The match ended.']);
   });
 
   it('shows the result with the way back to the lobby', async () => {

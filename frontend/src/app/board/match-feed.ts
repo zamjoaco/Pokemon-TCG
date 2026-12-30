@@ -1,15 +1,16 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatchSocket } from '../match-socket/match-socket';
-import { GameEvent, MatchUpdate } from '../match-socket/match.models';
+import { DeliveredUpdate, MatchSocket } from '../match-socket/match-socket';
+import { GameEvent } from '../match-socket/match.models';
 import { BoardCards } from './board-cards';
-import { COUNTER, eventLine, EventLine } from './event-text';
+import { COUNTER, eventLine, EventLine, recoveredText } from './event-text';
 import { messageText } from './rejection-text';
 
 const NOTICE_MS = 2600;
 const HIT_MS = 1200;
-/** Reasons take longer to read than events. */
+/** Reasons and the summary of missed events take longer to read than one event. */
 const PROBLEM_MS = 6000;
+const RECOVERED_MS = 6000;
 const MAX_NOTICES = 3;
 /** Events waiting for a free place. When more arrive, the oldest are left to the log. */
 const MAX_WAITING = 6;
@@ -43,9 +44,16 @@ export class MatchFeed {
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private waiting: GameEvent[] = [];
   private problemTimer?: ReturnType<typeof setTimeout>;
+  private readonly missed = signal<readonly GameEvent[]>([]);
+  private recoveredTimer?: ReturnType<typeof setTimeout>;
 
   /** Texts are computed, so a name appears as soon as its card data arrives. */
   readonly notices = computed(() => this.lines(this.visible()));
+
+  /** The only notice of the events that were missed, or empty. */
+  readonly recovered = computed(() =>
+    recoveredText(this.missed(), this.me(), (instanceId) => this.cards.name(instanceId)),
+  );
 
   readonly hits = signal<readonly Hit[]>([]);
 
@@ -65,7 +73,7 @@ export class MatchFeed {
 
   constructor() {
     const socket = inject(MatchSocket);
-    socket.updates$.pipe(takeUntilDestroyed()).subscribe((update) => this.receive(update));
+    socket.updates$.pipe(takeUntilDestroyed()).subscribe((delivered) => this.receive(delivered));
     socket.messages$
       .pipe(takeUntilDestroyed())
       .subscribe((message) => this.report(messageText(message)));
@@ -84,15 +92,20 @@ export class MatchFeed {
     this.waiting = [];
     this.events.set([]);
     this.visible.set([]);
+    this.missed.set([]);
     this.hits.set([]);
     this.problem.set('');
   }
 
-  private receive(update: MatchUpdate): void {
+  private receive({ update, recovered }: DeliveredUpdate): void {
     this.me.set(update.view.own.id);
     this.cards.learn(update.view);
     this.cards.learn(update.events);
     this.events.update((events) => [...events, ...update.events]);
+    if (recovered) {
+      this.summarize(update.events);
+      return;
+    }
 
     this.waiting = [...this.waiting, ...update.events.filter((event) => this.line(event))].slice(
       -MAX_WAITING,
@@ -109,6 +122,13 @@ export class MatchFeed {
       this.hits.update((hits) => [...hits, hit]);
       this.later(HIT_MS, () => this.hits.update((hits) => hits.filter((other) => other !== hit)));
     }
+  }
+
+  /** Events recovered while the notice is still up join it. */
+  private summarize(events: readonly GameEvent[]): void {
+    clearTimeout(this.recoveredTimer);
+    this.missed.update((missed) => [...missed, ...events]);
+    this.recoveredTimer = setTimeout(() => this.missed.set([]), RECOVERED_MS);
   }
 
   private showNext(): void {
@@ -143,6 +163,7 @@ export class MatchFeed {
 
   private stopTimers(): void {
     clearTimeout(this.problemTimer);
+    clearTimeout(this.recoveredTimer);
     this.timers.forEach((timer) => clearTimeout(timer));
     this.timers.clear();
   }
