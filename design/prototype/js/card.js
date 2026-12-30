@@ -69,6 +69,9 @@
     minus: '<path d="M5 12h14"/>',
     pause: '<rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/>',
     play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+    market: '<path d="M8 3 4 7l4 4"/> <path d="M4 7h16"/> <path d="m16 21 4-4-4-4"/> <path d="M20 17H4"/>',
+    gavel: '<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/> <path d="m16 16 6-6"/> <path d="m21.5 10.5-8-8"/> <path d="m8 8 6-6"/> <path d="m8.5 7.5 8 8"/>',
+    clock: '<circle cx="12" cy="12" r="10"/> <path d="M12 6v6l4 2"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/>',
     flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
     droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/>',
@@ -288,6 +291,7 @@
         var button = el('button', 'pd-btn pd-btn--' + (action.variant || 'secondary'), action.label);
         button.type = 'button';
         button.addEventListener('click', function () {
+          if (closed) return; // a double click must not run the action again while the dialog fades out
           if (action.onClick) action.onClick(close);
           else close();
         });
