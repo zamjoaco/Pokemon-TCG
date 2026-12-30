@@ -120,7 +120,9 @@ Tras cada comando aceptado, en una sola transacción: se agrega la entrada a `ma
 
 **Apertura de sobre:** `store` verifica saldo → `economy` registra el débito en el ledger con clave de idempotencia → RNG por rareza en el servidor → inserta en `owned_cards` → todo en una transacción.
 
-**Fusión de repetidas ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)):** `store` verifica que queden al menos 4 copias después de fusionar → descuenta las sobrantes de `owned_cards` → sube el nivel en `card_finishes` → todo en una transacción, con clave de idempotencia. El acabado es cosmético: el `engine` no lo conoce.
+**Fusión de repetidas ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)):** el jugador elige cuál de sus copias sube → `store` verifica que queden al menos 4 copias después de fusionar y que las copias a gastar no estén reservadas por un mazo guardado → descuenta las sobrantes de `owned_cards` → crea o actualiza la fila de esa copia en `card_finishes` (una por copia con nivel) → publica `CardCopyUpgraded`, que `decks` atiende en la misma transacción para que los mazos que usaban esa copia la sigan usando en `deck_cards` → todo en una transacción, con clave de idempotencia. El acabado es cosmético: el `engine` no lo conoce.
+
+**Descarte de sobrantes (ADR-016):** el jugador confirma → `store` verifica que queden al menos 4 copias y que las que se descartan no estén reservadas por un mazo guardado → descuenta de `owned_cards` → en una transacción, con clave de idempotencia. La Energía básica es ilimitada y no se descarta.
 
 ## 8. Seguridad
 - Pipeline del gateway: correlation id → logging → guard de ruta pública/privada → validación del JWT (firma, expiración, emisor) → sesión en Redis → estado de cuenta → rate limit → propagación de identidad (se eliminan headers `X-*` entrantes y se inyectan los propios).

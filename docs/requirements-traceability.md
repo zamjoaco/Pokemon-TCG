@@ -1,7 +1,7 @@
 ---
 tags: [pokeduelist, requisitos]
 status: borrador
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Matriz de trazabilidad de requisitos
@@ -37,10 +37,10 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | RF-05a | Estado persistido mínimo (tablero, manos, mazos con orden, descartes, Premios, daño, condiciones, flags) | game | Integración | Pendiente |
 | RF-05b | Reconstrucción completa sin pérdida | game | Integración | Pendiente |
 | RF-05c | Log inmutable con turno, jugador, acción y resultado | game | Integración | Pendiente |
-| RF-06a | WebSocket bidireccional | game | Integración | En curso (mensajes y destinos STOMP definidos en [match-contract](match-contract.md), TT-07-02; falta implementarlo) |
-| RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | Pendiente |
+| RF-06a | WebSocket bidireccional | game | Integración | En revisión (STOMP en `game` y cliente `MatchSocket` en Angular, HU-07-03a; contrato en [match-contract](match-contract.md)) |
+| RF-06b | Sincronización a ambos clientes tras cada acción | game | Integración | En curso (cada jugador recibe su vista tras cada comando, HU-07-03a; falta mostrarla en el tablero, HU-08-02a) |
 | RF-06c | Notificaciones de eventos relevantes | game | E2E | Pendiente |
-| RF-06d | Reconexión robusta | game | Integración | Pendiente |
+| RF-06d | Reconexión robusta | game | Integración | En curso (heartbeats, reconexión automática y recarga de la vista al reconectar, HU-07-03a; falta probarla de punta a punta, HU-12-02a) |
 | RF-07a | Lobby: crear y unirse a partidas | frontend, game | E2E | En curso (REST para crear y unirse a una sala, HU-07-01a; lobby y espera en el frontend, HU-08-01a; falta el E2E contra `app`, HU-12-02a) |
 | RF-07b | Tablero por zonas (oponente, jugador, Estadio, mano) | frontend | E2E | Pendiente |
 | RF-07c | Drag & drop (Banca, energías, Herramientas, Entrenadores con target) | frontend | E2E | Pendiente |
@@ -105,7 +105,7 @@ Estado: `Pendiente` · `En curso` · `Hecho`. Cada fila se actualiza al cerrar l
 | EX-10 | 3D con Three.js (cartas, apertura de sobres, avatar) | frontend | Pendiente |
 | EX-11 | Despliegue público y versionado de releases | infra | Pendiente |
 | EX-12 | Expansiones adicionales y Megaevolución | catalog, engine | Pendiente |
-| EX-13 | Acabados de carta por fusión de repetidas, 5 niveles ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)) | store, frontend | Pendiente |
+| EX-13 | Acabados de carta por fusión de repetidas, 5 niveles, y descarte de sobrantes ([ADR-016](decisions/016-acabados-de-carta-por-fusion.md)) | store, decks, game, frontend | Pendiente |
 | EX-14 | Partidas contra bots en tres niveles (fácil, medio, difícil) | game, engine | Pendiente |
 | EX-15 | Amigos: lista con estado (en línea, en partida, desconectado) y chat privado | users, frontend | Pendiente |
 | EX-16 | Modo rendimiento: opción en Ajustes que quita todas las animaciones | frontend | Pendiente |

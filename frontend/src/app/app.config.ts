@@ -6,6 +6,8 @@ import { HttpRoomApi } from './rooms/http-room-api';
 import { RoomApi } from './rooms/room-api';
 import { PlayerSession } from './rooms/player-session';
 import { SessionStoragePlayerSession } from './rooms/session-storage-player-session';
+import { MatchSocket } from './match-socket/match-socket';
+import { MatchStompClientFactory, RxMatchStompClientFactory, StompMatchSocket } from './match-socket/stomp-match-socket';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -14,5 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch()),
     { provide: RoomApi, useClass: HttpRoomApi },
     { provide: PlayerSession, useClass: SessionStoragePlayerSession },
+    { provide: MatchStompClientFactory, useClass: RxMatchStompClientFactory },
+    { provide: MatchSocket, useClass: StompMatchSocket },
   ],
 };

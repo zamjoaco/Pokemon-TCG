@@ -17,7 +17,39 @@ export type RoomErrorCode =
 export interface ServerError {
   type: 'ERROR';
   code: RoomErrorCode;
-  details?: Record<string, unknown>;
+  details: Record<string, unknown> | null;
+}
+
+const ROOM_ERROR_CODES: readonly RoomErrorCode[] = [
+  'ROOM_NOT_FOUND',
+  'ROOM_FULL',
+  'INVALID_KEY',
+  'MATCH_NOT_STARTED',
+  'MALFORMED_MESSAGE',
+];
+
+/** Parses and validates a contract ERROR body shared by room and match calls. */
+export function parseServerError(value: unknown): ServerError | null {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    value.type === 'ERROR' &&
+    'code' in value &&
+    typeof value.code === 'string' &&
+    ROOM_ERROR_CODES.includes(value.code as RoomErrorCode)
+  ) {
+    const details = 'details' in value ? value.details : null;
+    return {
+      type: 'ERROR',
+      code: value.code as RoomErrorCode,
+      details:
+        typeof details === 'object' && details !== null
+          ? (details as Record<string, unknown>)
+          : null,
+    };
+  }
+  return null;
 }
 
 /** Why a room call failed: a contract code, no answer at all, or anything else. */
@@ -28,6 +60,7 @@ export class RoomError extends Error {
   constructor(
     readonly failure: RoomFailure,
     readonly status: number,
+    readonly serverError: ServerError | null = null,
   ) {
     super(`Room call failed: ${failure} (HTTP ${status})`);
     this.name = 'RoomError';
