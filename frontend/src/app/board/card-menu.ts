@@ -2,8 +2,10 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  effect,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
 } from '@angular/core';
@@ -135,17 +137,27 @@ export interface MenuEntry {
   `,
 })
 export class CardMenu {
+  /** The card instance the menu is for. */
+  readonly subject = input.required<string>();
   readonly title = input.required<string>();
   readonly entries = input.required<MenuEntry[]>();
   readonly view = output<void>();
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    afterNextRender(() => {
-      const first =
-        host.querySelector<HTMLElement>('.option:not([aria-disabled])') ??
-        host.querySelector<HTMLElement>('.view');
-      first?.focus({ preventScroll: true });
+    const injector = inject(Injector);
+    // The board keeps the same menu when another card is picked, so focus follows each new card.
+    effect(() => {
+      this.subject();
+      afterNextRender(
+        () => {
+          const first =
+            host.querySelector<HTMLElement>('.option:not([aria-disabled])') ??
+            host.querySelector<HTMLElement>('.view');
+          first?.focus({ preventScroll: true });
+        },
+        { injector },
+      );
     });
   }
 }

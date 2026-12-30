@@ -205,6 +205,7 @@
       class="menu"
       [class.menu--active]="open.step.kind === 'active-menu'"
       [style.left.px]="open.step.kind === 'hand-menu' ? open.step.x : null"
+      [subject]="open.subject"
       [title]="open.title"
       [entries]="open.entries"
       (view)="viewCard(open.cardId)"

@@ -63,6 +63,7 @@ describe('Match', () => {
     expect(socket.connections).toEqual([['m-1', 'secret-key']]);
 
     socket.connectionState.set('connected');
+    socket.notStarted.set(true);
     await tick();
     expect(page.querySelector('.match__code')?.textContent).toBe('K7M2QX');
     expect(page.querySelector('[aria-live="polite"]')?.textContent).toContain(
@@ -100,10 +101,24 @@ describe('Match', () => {
     expect(page.querySelector('.match__code')).toBeNull();
   });
 
+  it('stays on the loading state after a reload until the server says the match has not started', async () => {
+    const page = await open();
+    socket.connectionState.set('connected');
+    await tick();
+
+    expect(page.textContent).toContain('Loading the match…');
+    expect(page.querySelector('.match__code')).toBeNull();
+
+    socket.push(MY_TURN);
+    await tick();
+    expect(page.querySelector('app-board')).not.toBeNull();
+  });
+
   it('never shows the waiting room to the guest', async () => {
     session.find.mockReturnValue({ ...ADMISSION, playerId: 'p2' });
     const page = await open();
     socket.connectionState.set('connected');
+    socket.notStarted.set(true);
     await tick();
 
     expect(page.textContent).toContain('Loading the match…');
@@ -179,6 +194,7 @@ describe('Match', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     const page = await open();
     socket.connectionState.set('connected');
+    socket.notStarted.set(true);
     await tick();
 
     page.querySelector('button')!.click();
@@ -194,6 +210,7 @@ describe('Match', () => {
     const page = await open();
     document.body.append(page);
     socket.connectionState.set('connected');
+    socket.notStarted.set(true);
     await tick();
 
     page.querySelector('button')!.click();

@@ -12,6 +12,7 @@ export class FakeMatchSocket extends MatchSocket {
   override readonly updates$ = new Subject<DeliveredUpdate>();
   override readonly connectionState = signal<MatchConnectionState>('disconnected');
   override readonly messages$ = new Subject<MatchSocketMessage>();
+  override readonly notStarted = signal(false);
   readonly sent = signal<readonly Command[]>([]);
   readonly connections: [matchId: string, key: string][] = [];
 
@@ -23,6 +24,7 @@ export class FakeMatchSocket extends MatchSocket {
 
   override connect(matchId: string, key: string): void {
     this.connections.push([matchId, key]);
+    this.notStarted.set(false);
     this.connectionState.set('connecting');
   }
 

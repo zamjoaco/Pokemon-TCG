@@ -172,6 +172,14 @@ describe('Board', () => {
       expect(socket.sent()).toEqual([command(7)]);
     });
 
+    it('Concede, even while another command waits for its answer', async () => {
+      await click('.end button');
+      await click('app-match-settings button');
+      await click('app-match-settings .menu .pd-btn--danger');
+      await click('app-match-settings .confirm');
+      expect(socket.sent()).toEqual([command(6), command(7)]);
+    });
+
     it('closes the question when the match ends while it is open', async () => {
       await click('app-match-settings button');
       await click('app-match-settings .menu .pd-btn--danger');
@@ -275,6 +283,28 @@ describe('Board', () => {
     find('app-card-zoom dialog').dispatchEvent(new Event('close'));
     await settle();
     expect(page.querySelector('app-card-zoom')).toBeNull();
+  });
+
+  it('closes the large image when the match ends', async () => {
+    await show(MY_TURN);
+    await click(handCard(0));
+    await click('app-card-menu .view');
+    expect(page.querySelector('app-card-zoom')).not.toBeNull();
+
+    await show(FINISHED);
+    expect(page.querySelector('app-card-zoom')).toBeNull();
+    expect(page.querySelector('app-result')).not.toBeNull();
+  });
+
+  it('moves the focus to the menu again when the keyboard picks another hand card', async () => {
+    await show(MY_TURN);
+    await click(handCard(0));
+    expect(document.activeElement?.closest('app-card-menu')).not.toBeNull();
+
+    find(handCard(1)).focus();
+    await click(handCard(1));
+    expect(page.querySelectorAll('app-card-menu')).toHaveLength(1);
+    expect(document.activeElement?.closest('app-card-menu')).not.toBeNull();
   });
 
   it('only unfolds the hand on the first tap', async () => {
