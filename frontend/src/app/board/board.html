@@ -133,9 +133,10 @@
     <app-match-settings
       [canConcede]="!!concede()"
       [canPause]="!reducedMotion()"
-      [(paused)]="backdropPaused"
+      [paused]="backdropPaused()"
+      (pausedChange)="pauseBackdrop($event)"
       [(open)]="settingsOpen"
-      (concede)="send(concede()!.command)"
+      (concede)="concedeMatch()"
     />
   </div>
 

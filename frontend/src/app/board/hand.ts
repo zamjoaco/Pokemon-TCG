@@ -37,7 +37,7 @@ export interface HandPick {
     '(pointerleave)': 'hover($event, false)',
     '(focusin)': 'reached.set(true)',
     '(focusout)': 'leave($event)',
-    '(pointerdown)': 'tapOnFolded = !open()',
+    '(pointerdown)': 'tapOnFolded = !open() && !folded()',
     '(document:pointerdown)': 'pressAnywhere($event)',
   },
   styleUrl: './hand.css',
@@ -73,7 +73,7 @@ export class Hand {
   protected readonly open = computed(
     () => this.picks() !== null || this.held() || (this.reached() && !this.folded()),
   );
-  /** Touch has no hover: the first tap only unfolds the hand. */
+  /** Touch has no hover: the first tap only unfolds the hand, when it can unfold. */
   protected tapOnFolded = false;
 
   protected readonly openStep = computed(() =>

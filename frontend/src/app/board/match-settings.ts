@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   ElementRef,
   input,
   model,
@@ -105,6 +106,13 @@ export class MatchSettings {
   readonly open = model(false);
   readonly concede = output<void>();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  constructor() {
+    // The match can end while the question is open: nothing left to concede.
+    effect(() => {
+      if (!this.canConcede()) this.dialog().nativeElement.close?.();
+    });
+  }
 
   protected confirm(): void {
     this.dialog().nativeElement.close();

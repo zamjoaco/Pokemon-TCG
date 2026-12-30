@@ -126,6 +126,18 @@ export class Board {
   protected readonly endTurn = computed(() => this.options('EndTurn')[0]);
   protected readonly endReason = computed(() => blockedText(this.endTurn()));
   protected readonly concede = computed(() => this.options('Concede')[0]);
+
+  /** The match may have ended while the dialog was open. */
+  protected concedeMatch(): void {
+    const option = this.concede();
+    if (option) this.send(option.command);
+  }
+
+  /** Only the player's own Pause or Play is remembered; an autoplay the browser refused is not. */
+  protected pauseBackdrop(paused: boolean): void {
+    this.backdropPaused.set(paused);
+    saveBackdropPaused(paused);
+  }
   protected readonly canAttack = computed(() =>
     this.options('Attack').some(({ blockedBy }) => !blockedBy),
   );
@@ -227,8 +239,6 @@ export class Board {
     effect(() => {
       if (this.targets().size) this.afterRender(() => this.focusFirstTarget());
     });
-
-    effect(() => saveBackdropPaused(this.backdropPaused()));
 
     const motion = motionQuery();
     const follow = () => this.reducedMotion.set(prefersReducedMotion());

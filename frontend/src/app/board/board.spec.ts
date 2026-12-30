@@ -171,6 +171,16 @@ describe('Board', () => {
       await click('app-match-settings .confirm');
       expect(socket.sent()).toEqual([command(7)]);
     });
+
+    it('closes the question when the match ends while it is open', async () => {
+      await click('app-match-settings button');
+      await click('app-match-settings .menu .pd-btn--danger');
+      expect((find('app-match-settings dialog') as HTMLDialogElement).open).toBe(true);
+      await show(FINISHED);
+      expect((find('app-match-settings dialog') as HTMLDialogElement).open).toBe(false);
+      await click('app-match-settings .confirm');
+      expect(socket.sent()).toEqual([]);
+    });
   });
 
   it('shows why an action is blocked and sends nothing', async () => {
@@ -280,6 +290,17 @@ describe('Board', () => {
     card.click();
     await settle();
     expect(page.querySelector('app-card-menu')).not.toBeNull();
+  });
+
+  it('opens a hand card with the first tap while a board target is being chosen', async () => {
+    await show(KNOCKOUT);
+    expect(find('app-hand').classList).not.toContain('is-open');
+    const card = find(handCard(0));
+    card.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    card.click();
+    await settle();
+    // No play for a hand card while choosing: it opens large
+    expect(page.querySelector('app-card-zoom')).not.toBeNull();
   });
 
   it('builds ChooseOpening from the Basic Pokémon of the hand', async () => {
@@ -427,6 +448,15 @@ describe('Board', () => {
     await show({ ...FINISHED, view: { ...FINISHED.view, result: { winner, reason } } });
     expect(find('app-result').textContent).toContain(title);
     expect(find('app-result').textContent).toContain(text);
+  });
+
+  it('does not remember an autoplay the browser refused', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError'));
+    await show(MY_TURN);
+    await settle();
+    await click('app-match-settings button');
+    expect(find('app-match-settings .menu').textContent).toContain('Play background');
+    expect(localStorage.getItem('pd.boardBackdropPaused')).toBeNull();
   });
 
   it('plays the arena, remembers a pause and keeps the still under reduced motion', async () => {
