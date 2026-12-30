@@ -13,6 +13,8 @@ on:
   schedule:
     # Nightly full verification of develop (ADR-019). Scheduled runs start on the default branch.
     - cron: "0 4 * * *"
+  # On demand, mainly for the end-to-end tests, which do not run on pull requests.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -136,6 +138,44 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+
+  # Nightly and on demand only, so it is not one of the jobs that `CI` requires.
+  e2e:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: cp .env.example .env
+      - name: Start the data services
+        # garage-init is a one-shot container, so it runs on its own instead of under --wait.
+        run: |
+          docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres mongodb garage
+          docker compose --env-file .env -f infra/docker-compose.yml run --rm garage-init
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          if-no-files-found: ignore
 
   CI:
     if: always()
