@@ -28,6 +28,8 @@ export abstract class MatchSocket {
   abstract readonly updates$: Observable<DeliveredUpdate>;
 
   abstract readonly connectionState: Signal<MatchConnectionState>;
+  /** The server answered that the second player has not joined yet. False again on each `connect()`. */
+  abstract readonly notStarted: Signal<boolean>;
   abstract readonly messages$: Observable<MatchSocketMessage>;
   abstract connect(matchId: string, key: string): void;
   abstract send(command: Command): boolean;

@@ -127,10 +127,17 @@ export class Board {
   protected readonly endReason = computed(() => blockedText(this.endTurn()));
   protected readonly concede = computed(() => this.options('Concede')[0]);
 
-  /** The match may have ended while the dialog was open. */
+  /**
+   * Not held back by an answer still on its way: `Concede` has no `expectedVersion` to go stale.
+   * There is no option when the match ended while the dialog was open.
+   */
   protected concedeMatch(): void {
     const option = this.concede();
-    if (option) this.send(option.command);
+    if (!option) return;
+    if (!this.socket.send(option.command)) {
+      this.feed.report('You are offline. Try again once you are connected.');
+      this.focusStableControl();
+    }
   }
 
   /** Only the player's own Pause or Play is remembered; an autoplay the browser refused is not. */
@@ -209,14 +216,20 @@ export class Board {
       const entries = this.handEntries(step.card);
       const cardId = this.view().own.hand.find((card) => card.instanceId === step.card)?.cardId;
       return cardId && entries.length
-        ? { step, title: this.cards.name(step.card), cardId, entries }
+        ? { step, subject: step.card, title: this.cards.name(step.card), cardId, entries }
         : null;
     }
     if (step?.kind === 'active-menu' && active) {
       const top = active.stack.at(-1)!;
       const entries = this.attackEntries(top.cardId);
       return entries.length
-        ? { step, title: this.cards.name(top.instanceId), cardId: top.cardId, entries }
+        ? {
+            step,
+            subject: top.instanceId,
+            title: this.cards.name(top.instanceId),
+            cardId: top.cardId,
+            entries,
+          }
         : null;
     }
     return null;
@@ -233,6 +246,11 @@ export class Board {
     });
     effect(() => {
       if (!this.busy() && this.returnFocus) this.focusStableControl();
+    });
+
+    // The result has to be the first thing seen and announced, not a card still open in large view.
+    effect(() => {
+      if (this.view().result) untracked(() => this.zoomed.set(null));
     });
 
     // Focus the first target when a choice starts, so the keyboard does not have to look for it.

@@ -1,0 +1,1047 @@
+[
+  {
+    "id": "xy1-6",
+    "name": "Ledyba",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Grass"
+    ],
+    "evolvesTo": [
+      "Ledian"
+    ],
+    "attacks": [
+      {
+        "name": "Spinning Attack",
+        "cost": [
+          "Grass",
+          "Grass"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "30",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "6",
+    "artist": "Mizue",
+    "rarity": "Common",
+    "flavorText": "When the weather turns cold, lots of Ledyba gather from everywhere to cluster and keep each other warm.",
+    "nationalPokedexNumbers": [
+      165
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/6.png",
+      "large": "https://images.pokemontcg.io/xy1/6_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-15",
+    "name": "Scatterbug",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "40",
+    "types": [
+      "Grass"
+    ],
+    "evolvesTo": [
+      "Spewpa"
+    ],
+    "attacks": [
+      {
+        "name": "Bug Bite",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "15",
+    "artist": "5ban Graphics",
+    "rarity": "Common",
+    "flavorText": "When under attack from bird Pokémon, it spews a poisonous black powder that causes paralysis on contact.",
+    "nationalPokedexNumbers": [
+      664
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/15.png",
+      "large": "https://images.pokemontcg.io/xy1/15_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-24",
+    "name": "Fennekin",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "50",
+    "types": [
+      "Fire"
+    ],
+    "evolvesTo": [
+      "Braixen"
+    ],
+    "attacks": [
+      {
+        "name": "Will-O-Wisp",
+        "cost": [
+          "Fire"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "20",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "24",
+    "artist": "5ban Graphics",
+    "rarity": "Common",
+    "flavorText": "Eating a twig fills it with energy, and its roomy ears give vent to air hotter than 390 degrees Fahrenheit.",
+    "nationalPokedexNumbers": [
+      653
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/24.png",
+      "large": "https://images.pokemontcg.io/xy1/24_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-31",
+    "name": "Shellder",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Water"
+    ],
+    "evolvesTo": [
+      "Cloyster"
+    ],
+    "attacks": [
+      {
+        "name": "Rain Splash",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Grass",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "31",
+    "artist": "Naoyo Kimura",
+    "rarity": "Common",
+    "flavorText": "Its hard shell repels any kind of attack. It is vulnerable only when its shell is open.",
+    "nationalPokedexNumbers": [
+      90
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/31.png",
+      "large": "https://images.pokemontcg.io/xy1/31_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-47",
+    "name": "Ekans",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Psychic"
+    ],
+    "evolvesTo": [
+      "Arbok"
+    ],
+    "attacks": [
+      {
+        "name": "Bite",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Psychic",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 2,
+    "number": "47",
+    "artist": "Shigenori Negishi",
+    "rarity": "Common",
+    "flavorText": "The older it gets, the longer it grows. At night, it wraps its long body around tree branches to rest.",
+    "nationalPokedexNumbers": [
+      23
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/47.png",
+      "large": "https://images.pokemontcg.io/xy1/47_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-49",
+    "name": "Spoink",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Psychic"
+    ],
+    "evolvesTo": [
+      "Grumpig"
+    ],
+    "attacks": [
+      {
+        "name": "Splash",
+        "cost": [
+          "Psychic"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Psychic",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "49",
+    "artist": "Atsuko Nishida",
+    "rarity": "Common",
+    "flavorText": "It bounces constantly, using its tail like a spring. The shock of bouncing keeps its heart beating.",
+    "nationalPokedexNumbers": [
+      325
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/49.png",
+      "large": "https://images.pokemontcg.io/xy1/49_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-69",
+    "name": "Sandile",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "70",
+    "types": [
+      "Darkness"
+    ],
+    "evolvesTo": [
+      "Krokorok"
+    ],
+    "attacks": [
+      {
+        "name": "Ram",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      },
+      {
+        "name": "Darkness Fang",
+        "cost": [
+          "Darkness",
+          "Darkness",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "50",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Psychic",
+        "value": "-20"
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 3,
+    "number": "69",
+    "artist": "Sumiyoshi Kizuki",
+    "rarity": "Common",
+    "flavorText": "It moves along below the sand's surface, except for its nose and eyes. A dark membrane shields its eyes from the sun.",
+    "nationalPokedexNumbers": [
+      551
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/69.png",
+      "large": "https://images.pokemontcg.io/xy1/69_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-83",
+    "name": "Honedge",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Metal"
+    ],
+    "evolvesTo": [
+      "Doublade"
+    ],
+    "attacks": [
+      {
+        "name": "Pierce",
+        "cost": [
+          "Metal"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Psychic",
+        "value": "-20"
+      }
+    ],
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "convertedRetreatCost": 2,
+    "number": "83",
+    "artist": "5ban Graphics",
+    "rarity": "Common",
+    "flavorText": "Apparently this Pokémon is born when a departed spirit inhabits a sword. It attaches itself to people and drinks their life force.",
+    "nationalPokedexNumbers": [
+      679
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/83.png",
+      "large": "https://images.pokemontcg.io/xy1/83_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-94",
+    "name": "Swirlix",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "60",
+    "types": [
+      "Fairy"
+    ],
+    "evolvesTo": [
+      "Slurpuff"
+    ],
+    "attacks": [
+      {
+        "name": "Tackle",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Fairy Wind",
+        "cost": [
+          "Fairy",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Darkness",
+        "value": "-20"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "94",
+    "artist": "5ban Graphics",
+    "rarity": "Common",
+    "flavorText": "To entangle its opponents in battle, it extrudes white threads as sweet and as sticky as cotton candy.",
+    "nationalPokedexNumbers": [
+      684
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/94.png",
+      "large": "https://images.pokemontcg.io/xy1/94_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-108",
+    "name": "Lillipup",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ],
+    "hp": "50",
+    "types": [
+      "Colorless"
+    ],
+    "evolvesTo": [
+      "Herdier"
+    ],
+    "attacks": [
+      {
+        "name": "Tackle",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Bite",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "retreatCost": [
+      "Colorless"
+    ],
+    "convertedRetreatCost": 1,
+    "number": "108",
+    "artist": "match",
+    "rarity": "Common",
+    "flavorText": "The long hair around its face provides an amazing radar that lets it sense subtle changes in its surroundings.",
+    "nationalPokedexNumbers": [
+      506
+    ],
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/108.png",
+      "large": "https://images.pokemontcg.io/xy1/108_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-130",
+    "name": "Double Colorless Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Special"
+    ],
+    "rules": [
+      "Double Colorless Energy provides ColorlessColorless Energy."
+    ],
+    "number": "130",
+    "artist": "5ban Graphics",
+    "rarity": "Uncommon",
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/130.png",
+      "large": "https://images.pokemontcg.io/xy1/130_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-132",
+    "name": "Grass Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "132",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/132.png",
+      "large": "https://images.pokemontcg.io/xy1/132_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-133",
+    "name": "Fire Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "133",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/133.png",
+      "large": "https://images.pokemontcg.io/xy1/133_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-134",
+    "name": "Water Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "134",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/134.png",
+      "large": "https://images.pokemontcg.io/xy1/134_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-136",
+    "name": "Psychic Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "136",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/136.png",
+      "large": "https://images.pokemontcg.io/xy1/136_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-138",
+    "name": "Darkness Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "138",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/138.png",
+      "large": "https://images.pokemontcg.io/xy1/138_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-139",
+    "name": "Metal Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "139",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "standard": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/139.png",
+      "large": "https://images.pokemontcg.io/xy1/139_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  },
+  {
+    "id": "xy1-140",
+    "name": "Fairy Energy",
+    "supertype": "Energy",
+    "subtypes": [
+      "Basic"
+    ],
+    "number": "140",
+    "rarity": "Common",
+    "legalities": {
+      "unlimited": "Legal",
+      "expanded": "Legal"
+    },
+    "images": {
+      "small": "https://images.pokemontcg.io/xy1/140.png",
+      "large": "https://images.pokemontcg.io/xy1/140_hires.png"
+    },
+    "set": {
+      "id": "xy1",
+      "name": "XY",
+      "series": "XY",
+      "printedTotal": 146,
+      "total": 146,
+      "legalities": {
+        "unlimited": "Legal",
+        "expanded": "Legal"
+      },
+      "ptcgoCode": "XY",
+      "releaseDate": "2014/02/05",
+      "updatedAt": "2018/03/04 10:35:00",
+      "images": {
+        "symbol": "https://images.pokemontcg.io/xy1/symbol.png",
+        "logo": "https://images.pokemontcg.io/xy1/logo.png"
+      }
+    }
+  }
+]

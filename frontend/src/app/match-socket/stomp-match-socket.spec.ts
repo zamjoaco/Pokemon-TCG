@@ -329,11 +329,13 @@ describe('StompMatchSocket', () => {
     socket.connect('m1', 'secret');
     const client = factory.clients[0]!;
     client.connect();
+    expect(socket.notStarted()).toBe(false);
     http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
       status: 409,
       statusText: 'Conflict',
     });
     expect(messages).toEqual([]);
+    expect(socket.notStarted()).toBe(true);
     await vi.advanceTimersByTimeAsync(2_000);
     http.expectOne('/api/matches/m1').flush(serverError('MATCH_NOT_STARTED'), {
       status: 409,

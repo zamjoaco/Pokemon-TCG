@@ -7,7 +7,6 @@ import com.pokeduelist.app.game.GameException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
@@ -16,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 class RoomsTests {
 
-    private final Rooms rooms = new Rooms(new Matches(Optional.of(new TestDecks()), event -> {
+    private final Rooms rooms = new Rooms(new Matches(new TestDecks(), event -> {
     }));
 
     @Test
@@ -62,13 +61,13 @@ class RoomsTests {
 
     @Test
     void theRoomKeepsWaitingWhenTheMatchCannotStart() {
-        var withoutDecks = new Rooms(new Matches(Optional.empty(), event -> {
+        var notImported = new Rooms(new Matches(new CatalogDemoDecks(new CatalogCards(ids -> List.of())), event -> {
         }));
-        String code = withoutDecks.create().code();
+        String code = notImported.create().code();
 
         for (int attempt = 0; attempt < 2; attempt++) {
-            assertThatThrownBy(() -> withoutDecks.join(code))
-                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("DemoDecks");
+            assertThatThrownBy(() -> notImported.join(code))
+                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("Cards missing from the catalog");
         }
     }
 }

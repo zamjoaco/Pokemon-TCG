@@ -13,7 +13,6 @@ import com.pokeduelist.engine.model.MatchId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -69,7 +68,7 @@ class GameJsonTests {
     @Test
     void writesMessagesAsTheContractSays() {
         List<MatchUpdated> published = new ArrayList<>();
-        var matches = new Matches(Optional.of(new TestDecks()), event -> published.add((MatchUpdated) event));
+        var matches = new Matches(new TestDecks(), event -> published.add((MatchUpdated) event));
         matches.start(new MatchId("m-1"));
 
         JsonNode update = json.readTree(json.writeValueAsString(published.get(0).update()));

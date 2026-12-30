@@ -22,6 +22,31 @@
     return Math.min(LAST, Math.max(Math.floor((turn - 1) / TURNS_PER_STAGE), prizesTaken));
   }
 
+  // The quake of the art: percent of its 3.6 s, x and y, in pixels of the art. It starts at 0.4 s of every change video.
+  var QUAKE = [[0, 0, 0], [2, -4, 3], [4, 5, -3], [6, -4, -2], [8, 3, 3], [11, -2, -1], [15, 1, 1], [20, 0, 0], [25, 0, 0], [27, 5, 3], [29, -6, -3], [31, 5, -3], [34, -4, 3], [38, 2, -2], [44, -1, 1],
+    [52, 0, 0], [57, 0, 0], [59, -7, 4], [61, 8, -4], [63, -7, -4], [66, 6, 4], [69, -5, 2], [73, 4, -3], [78, -3, 2], [84, 2, -1], [91, -1, 1], [100, 0, 0]];
+
+  function quakeAt(seconds) {
+    var at = (seconds - 0.4) / 3.6 * 100;
+    if (at <= 0 || at >= 100) return [0, 0];
+    var next = QUAKE.findIndex(function (key) { return key[0] > at; });
+    var a = QUAKE[next - 1];
+    var b = QUAKE[next];
+    var k = (at - a[0]) / (b[0] - a[0]);
+    return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  }
+
+  // The trainers and their platforms are not in the art, so they are moved with its floor, by the clock of the video.
+  function shake(change, node) {
+    var over = node !== latest || !change.isConnected || change.currentTime >= 4;
+    var move = over ? [0, 0] : quakeAt(change.currentTime);
+    var size = parseFloat(viewport.style.getPropertyValue('--arena-w')) / 1262 / parseFloat(viewport.style.getPropertyValue('--scale'));
+    viewport.querySelectorAll('.bd-platform, .bd-trainer svg').forEach(function (part) {
+      part.style.translate = move[0] || move[1] ? move[0] * size + 'px ' + move[1] * size + 'px' : '';
+    });
+    if (!over) requestAnimationFrame(function () { shake(change, node); });
+  }
+
   function still() {
     return viewport.classList.contains('no-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -78,7 +103,7 @@
       loop.addEventListener('playing', function () { change.remove(); }, { once: true });
       start(loop, node, stage);
     });
-    return start(change, node, stage);
+    return start(change, node, stage).then(function () { shake(change, node); });
   }
 
   // Back to stage 0: the arena under the layers. Only the preview bar does this.

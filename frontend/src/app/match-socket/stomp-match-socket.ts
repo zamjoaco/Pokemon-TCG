@@ -71,6 +71,7 @@ export class StompMatchSocket extends MatchSocket {
   private readonly factory = inject(MatchStompClientFactory);
   private readonly currentUpdate = signal<MatchUpdate | null>(null);
   private readonly connection = signal<MatchConnectionState>('disconnected');
+  private readonly waitingForOpponent = signal(false);
   private readonly messageSubject = new Subject<MatchSocketMessage>();
   private readonly updateSubject = new Subject<DeliveredUpdate>();
   private subscriptions = new Subscription();
@@ -95,6 +96,7 @@ export class StompMatchSocket extends MatchSocket {
 
   override readonly update: Signal<MatchUpdate | null> = this.currentUpdate.asReadonly();
   override readonly connectionState: Signal<MatchConnectionState> = this.connection.asReadonly();
+  override readonly notStarted: Signal<boolean> = this.waitingForOpponent.asReadonly();
   override readonly messages$: Observable<MatchSocketMessage> = this.messageSubject.asObservable();
   override readonly updates$: Observable<DeliveredUpdate> = this.updateSubject.asObservable();
 
@@ -108,6 +110,7 @@ export class StompMatchSocket extends MatchSocket {
     this.lastSeq = -1;
     this.coveredVersion = -1;
     this.heldUpdates = [];
+    this.waitingForOpponent.set(false);
     this.connection.set('connecting');
 
     const client = this.factory.create();
@@ -199,6 +202,7 @@ export class StompMatchSocket extends MatchSocket {
       return;
     }
     if (error.failure === 'MATCH_NOT_STARTED') {
+      this.waitingForOpponent.set(true);
       // The server answered: a later outage is a new one and has to be reported again.
       this.transientErrorReported = false;
       if (!this.currentUpdate() || this.heldUpdates.length) this.scheduleSnapshot(SNAPSHOT_RETRY_MS);

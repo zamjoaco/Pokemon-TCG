@@ -19,7 +19,7 @@ Scrum con sprints de 1 semana ([proceso](proceso/scrum.md); ADR-007 decía "1 a 
 | v0.5 | Producto | Economía, colección, tienda y sobres, fusión de repetidas (5 niveles), mazo inicial |
 | v0.6 | Operación | Roles y moderación, observabilidad con Grafana, WAF |
 | **v1.0** | **Lanzamiento** | Todo lo anterior, requisitos del documento base completos, E2E, cobertura, mazo temático, despliegue público |
-| v1.x | Mejoras | 3D y avatar, diseño visual de los niveles de carta, animaciones, chat, ranking, expansiones, Megaevolución |
+| v1.x | Mejoras | 3D y avatar, diseño visual de los niveles de carta, animaciones, chat, ranking, expansiones, Megaevolución, mercado entre jugadores |
 
 ## Carriles
 

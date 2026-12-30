@@ -50,8 +50,9 @@ export class Match {
     if (this.socket.connectionState() === 'invalid key') return 'REJECTED';
     if (this.failed()) return 'FAILED';
     if (this.update()) return 'STARTED';
+    // Only once the server says so: a reload of a running match must not flash the waiting room.
     // The match starts when the guest joins, so a guest never waits for an opponent.
-    return this.wasConnected() && this.room()?.playerId !== 'p2' ? 'WAITING' : 'LOADING';
+    return this.socket.notStarted() && this.room()?.playerId !== 'p2' ? 'WAITING' : 'LOADING';
   });
   protected readonly reconnecting = computed(
     () => this.wasConnected() && this.socket.connectionState() !== 'connected',

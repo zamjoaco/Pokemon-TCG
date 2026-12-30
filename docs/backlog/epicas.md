@@ -91,7 +91,7 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 
 ## EP-09 Economía y tienda (v0.5)
 - HU-09-01 · Moneda, billetera y libro mayor · 8 · Should
-- HU-09-02 · Colección de cartas del jugador · 5 · Should
+- HU-09-02 · Colección de cartas del jugador; guarda el origen de cada copia (mazo inicial, sobre, regalo) para EP-14 · 5 · Should
 - HU-09-03 · Tienda y apertura de sobres con RNG por rareza · 8 · Should
 - HU-09-04 · Recompensas por partida con reglas anti-abuso · 5 · Should
 - HU-09-05 · Moneda idempotente (compras sin duplicar) · 3 · Should
@@ -122,9 +122,27 @@ Formato: `ID · título · puntos · prioridad`. Los criterios de aceptación co
 ## EP-13 3D, avatar y extras (v1.x)
 A estimar después de v1.0: apertura de sobres en 3D, avatar con ítems, animaciones, chat, ranking, Megaevolución, expansiones.
 
-- HU-13-01 · Llevar al componente de carta el diseño elegido de los 5 niveles de acabado, comprobando que el marco de las EX no tape las etiquetas, los HP ni la Herramienta ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
+- HU-13-01 · Llevar al componente de carta el diseño elegido de los 5 niveles de acabado, comprobando que el marco de las EX no tape el nombre, los HP, los ataques, las etiquetas de condición, la Herramienta ni los íconos de Energía ([ADR-016](../decisions/016-acabados-de-carta-por-fusion.md)) · a estimar · Could
 
 **EX-14 — Partidas contra bots** · a estimar · Could
 - Como jugador quiero jugar contra un bot fácil, medio o difícil para practicar sin esperar rival.
   - El bot juega en el backend con las mismas reglas y solo ve la información que vería un jugador.
   - Pendiente de decidir: si dan monedas y si avanzan misiones.
+
+## EP-14 Mercado entre jugadores (v1.x)
+EX-18, reglas en [ADR-023](../decisions/023-mercado-entre-jugadores.md). Depende de HU-09-01 y HU-09-02, y de las reservas de copias y niveles de [ADR-016](../decisions/016-acabados-de-carta-por-fusion.md). Puntos a refinar entre los dos.
+
+- HU-14-01 · Publicar, comprar y canjear al instante, con retención · 8 · Could
+  - Dada una carta publicada, cuando dos jugadores la compran a la vez, entonces solo uno la recibe y al otro no se le cobra.
+  - Dada una copia con nivel de acabado o que usa un mazo guardado en modo colección, cuando se intenta publicar, canjear u ofrecer, entonces se rechaza, y si la usa un mazo se indica cuál.
+- HU-14-02 · Vidriera: explorar, mis publicaciones y mis ofertas · 8 · Could
+  - Dado el prototipo `market.html`, cuando se arma la pantalla, entonces cada lista se pagina en el backend.
+- HU-14-03 · Contraofertas · 5 · Could
+  - Dadas dos ofertas, cuando se acepta una, entonces la otra se rechaza y lo reservado vuelve a su dueño.
+- HU-14-04 · Subastas · 8 · Could
+  - Dada una puja en los últimos 2 minutos, cuando se acepta, entonces quedan 2 minutos; la puja superada recupera sus monedas en el momento.
+  - Dada una subasta con «comprar ya», cuando una puja alcanza ese precio, entonces se cierra como compra; una puja mayor se rechaza.
+- HU-14-05 · Límites contra cuentas falsas y retiro por el gestor · 3 · Could
+  - Dada una carta del mazo inicial o regalada, cuando se intenta publicar, entonces se rechaza.
+- HU-14-06 · Chat de la publicación, con bloqueo y reporte · 5 · Could
+  - Dado un jugador bloqueado, cuando escribe, entonces el mensaje no llega.

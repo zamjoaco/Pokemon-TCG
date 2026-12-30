@@ -1097,6 +1097,21 @@
     if (picking) stage.querySelector('.bd-bench--me button.bd-slot').focus({ preventScroll: true });
   }
 
+  // Corners of each platform that face the large circle of the arena, from the top left of its trainer (see board-arena.css).
+  var ME_CORNERS = [[65, 144], [130, 144], [168, 163], [170, 174], [189, 183], [192, 204]];
+  var FOE_CORNERS = [[-16, 130], [-17, 145], [-9, 167], [46, 182], [59, 196], [115, 196], [152, 168]];
+
+  // Moves a trainer away from the center until the platform is off the circle: first to the side, then up or down.
+  // A window has spare room in one of the two, never in both.
+  function offCircle(corners, x, y, circle, away, roomX, roomY) {
+    function touches() {
+      return corners.some(function (c) { return Math.hypot((x + c[0] - circle.x) / circle.rx, (y + c[1] - circle.y) / circle.ry) < 1; });
+    }
+    for (; roomX > 0 && touches(); roomX -= 2) x += 2 * away;
+    for (; roomY > 0 && touches(); roomY -= 2) y -= 2 * away;
+    return { x: x, y: y };
+  }
+
   function fit() {
     var scale = Math.min(window.innerWidth / 1310, window.innerHeight / 714);
     stage.parentNode.style.setProperty('--scale', scale);
@@ -1110,6 +1125,18 @@
     stage.parentNode.style.setProperty('--arena-w', 1262 * art + 'px');
     stage.parentNode.style.setProperty('--arena-x', (window.innerWidth - 1262 * art) / 2 + 'px');
     stage.parentNode.style.setProperty('--arena-y', line - 455.5 * art + 'px');
+    // The circle of the art in scene units, with its painted line and a small gap. It grows with the art, the platforms do not.
+    var ratio = art / scale;
+    var circle = { x: 655 - ratio, y: 340 + 28.5 * ratio, rx: 462 * ratio, ry: 192 * ratio };
+    var edge = (window.innerHeight / scale - 714) / 2;
+    var side = (window.innerWidth / scale - 1310) / 2;
+    var out = Math.min(side, 200);
+    var mine = offCircle(ME_CORNERS, 47 - out, 329, circle, -1, side - out, edge);
+    var theirs = offCircle(FOE_CORNERS, 1124 + out, 117, circle, 1, side - out, edge);
+    stage.style.setProperty('--me-x', mine.x + 'px');
+    stage.style.setProperty('--me-y', mine.y + 'px');
+    stage.style.setProperty('--foe-x', theirs.x + 'px');
+    stage.style.setProperty('--foe-y', theirs.y + 'px');
   }
 
   document.addEventListener('pointermove', function (event) {

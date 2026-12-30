@@ -12,12 +12,18 @@ import tools.jackson.databind.node.ObjectNode;
 /** The xy1 sample, mapped as an import would, for tests of other modules. */
 public final class XySampleCards {
 
+    private static final String SAMPLE = "/catalog/pokemontcg-xy1-sample.json";
+
     private XySampleCards() {
     }
 
     public static void save(MongoTemplate mongo) {
-        var mapper = new PokemonTcgCardMapper();
-        read().forEach(json -> mongo.save(mapper.mapCard(json)));
+        save(mongo, read(SAMPLE));
+    }
+
+    /** The cards of the two demo decks (TT-04-01), as the public data repository has them. */
+    public static void saveDemoDeckCards(MongoTemplate mongo) {
+        save(mongo, read("/catalog/pokemontcg-xy1-demo-decks.json"));
     }
 
     /**
@@ -25,7 +31,7 @@ public final class XySampleCards {
      * Pokemon.
      */
     public static void saveWithoutCardText(MongoTemplate mongo, String sampleId, String newId) {
-        ObjectNode copy = (ObjectNode) read().stream()
+        ObjectNode copy = (ObjectNode) read(SAMPLE).stream()
                 .filter(json -> json.path("id").asString().equals(sampleId))
                 .findFirst().orElseThrow();
         copy.put("id", newId).put("number", newId);
@@ -37,8 +43,13 @@ public final class XySampleCards {
         mongo.save(new PokemonTcgCardMapper().mapCard(copy));
     }
 
-    private static List<JsonNode> read() {
-        try (InputStream stream = XySampleCards.class.getResourceAsStream("/catalog/pokemontcg-xy1-sample.json")) {
+    private static void save(MongoTemplate mongo, List<JsonNode> cards) {
+        var mapper = new PokemonTcgCardMapper();
+        cards.forEach(json -> mongo.save(mapper.mapCard(json)));
+    }
+
+    private static List<JsonNode> read(String resource) {
+        try (InputStream stream = XySampleCards.class.getResourceAsStream(resource)) {
             return JsonMapper.builder().build().readTree(stream).valueStream().toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
