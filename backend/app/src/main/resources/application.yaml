@@ -1,6 +1,12 @@
 spring:
   application:
     name: pokeduelist-app
+  datasource:
+    # Defaults match infra/docker-compose.yml and .env.example. SPRING_DATASOURCE_URL, _USERNAME and _PASSWORD,
+    # when set, replace them.
+    url: jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5432}/${POSTGRES_DB:pokeduelist}
+    username: ${POSTGRES_USER:pokeduelist}
+    password: ${POSTGRES_PASSWORD:change-me}
   mongodb:
     # Separate properties need no percent-encoding. Defaults match infra/docker-compose.yml and .env.example.
     # SPRING_MONGODB_URI, when set, replaces host, port and credentials.
